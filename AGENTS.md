@@ -9,7 +9,7 @@
 - `assets/portraits/`：八张 Anima 原创人物立绘 WebP（640×853，源 PNG 留在 Anima 项目），构建前素材，不直接打进 HTML。
 - `docs/CONTENT_GUIDE.md`：内容扩展指南（schema、DSL、新增法律/科技/事件/关系/工具/承诺/内容包）。
 - `游戏设计说明.md`：机制、数值口径、法律/科技/工具/施政报告/身份演化表、结局条件与设计原则。
-- `tests/`：v5 数值口径的 22 场景黄金基线（日志含 v6 文案）、内容校验、引擎机制、选举制度（`elections.test.ts`）、持久化测试（共 51 项）。
+- `tests/`：v6.3 数值口径的 22 场景黄金基线（日志含 v6/v6.3 文案）、内容校验、引擎机制、选举制度（`elections.test.ts`）、持久化测试（共 57 项）。
 - `scripts/`：build（esbuild 打包 + 内联模板）、test（递归运行 `tests/**/*.test.ts`）、validate-content。
 - Git：仓库已初始化 `main` 分支，`.gitignore` 排除 `node_modules/`、`dist/`、`*.log` 与系统文件；每个可验证检查点提交一次，临时脚本/截图不入库。当前无 remote。
 
@@ -62,9 +62,9 @@ npm run check               # typecheck + validate:content + test + build（提�
 - `state.ts`：`createInitialState(content)`（含开局 `reportBaseline` 与动态国号开局日志）、`normalizeState(state, content)`（清洗报告/待阅/承诺字段，不对已有有限 `policies` 做 clamp）、`addLog(state, text, type, opts)`（含 `title/category/details/data` 与 `logSeq`）。
 - `selectors.ts`：`selectSnapshot`、`currentMacro`、`recalculateSnapshot`、`settleSnapshot`。
 - `rules/`：`conditions.ts`、`modifiers.ts`（`createBaseRules` 初始化 `elections.groupMult` 各人群为 1；`applyModifier` 对 `elections.groupMult` 按 `group` 施加 `applyOp`；`resolveRules(state, content, options)` 支持 `options.overrideLaw = {groupId, lawId}` 做不改状态的预览）、`requirements.ts`、`effects.ts`。
-- `systems/`：`production.ts`（生产力/适配度/投入产出率/维护/分配 `distributionFor`/`effectiveWageShare`）、`economy.ts`（`computeEconomy`、`makeMetrics`，含比例税/财产税/奢侈税/出口/国营上缴）、`politics.ts`（`computePowers` 公式：`(人口×人口权重 + 财富份额×60×财富权重 + 组织度×0.35×组织权重) × 人群选举倍率 × 生产关系权力倍率`，各人群 raw 最低 0.1；`previewPowers(state, content, groupId, lawId)` 返回改法前后 `{before, after}` 两套份额且不改 state；`supportFor`、`reformCost`、`reformDuration`、`toolCost`、政体与劳动法传导、`REFORM_SUPPORT_FLOOR = 25` 与 `reformSupportFloor(kind,key)`（`law`+`polity` 返回 0，其余返回 25））、`tech.ts`、`events.ts`、`reforms.ts`（`startReform/completeReform`，完成后写冷却；年金按年额记录、按季付 1/4）、`tools.ts`（`canUseTool/useTool` 六项政策工具）、`ending.ts`、`report.ts`（`maybeGenerateReport` 每 16 季生成待阅报告与七群体感悟、`buildReportMetrics` 16 项指标、`recommendedPromises`、`commandChoosePromise` 承诺约定、`commandDismissReport` 阅毕并结算承诺奖惩）、`advance.ts`（`pendingReport` 推进门禁、身份变化日志、调用报告生成；法律态度权重只统计 `Object.values(def.prefs).some(v => v !== 0)` 的“有倾向法律组”，均分 `0.36 / activeLawDefs.length`，`prefs` 全 0 的选举/框架法治组不稀释旧权重）、`commands.ts`（含 `commandSetPolicy` 区间与步长收敛、`commandSetPolicyLock` 防误触锁定、`commandUseTool`、`commandChoosePromise`、`commandDismissReport`）。
+- `systems/`：`production.ts`（生产力/适配度/投入产出率/维护/分配 `distributionFor`/`effectiveWageShare`）、`economy.ts`（`computeEconomy`、`makeMetrics`，含比例税/财产税/奢侈税/出口/国营上缴）、`politics.ts`（`computePowers` 公式：`(人口×人口权重 + 财富份额×60×财富权重 + 组织度×0.35×组织权重) × 人群选举倍率 × 生产关系权力倍率`，各人群 raw 最低 0.1；`previewPowers(state, content, groupId, lawId)` 返回改法前后 `{before, after}` 两套份额且不改 state；`supportFor`、`reformCost`、`reformDuration`、`toolCost`、政体与劳动法传导、`REFORM_SUPPORT_FLOOR = 25` 与 `reformSupportFloor(kind,key)`（`law`+`polity` 返回 0，其余返回 25）、`REFORM_PASS_CHANCE_MIN/MAX = 0.1/0.9` 与 `reformPassChance(support) = clamp(support / 100, 10%, 90%)`）、`rng.ts`（`nextSeed`、`pickWithSeed` 与确定性 `reformRoll(seed, turn, kind, key, target)`，FNV-1a + `nextSeed` 归一化到 `[0,1)`，不推进事件 seed）、`tech.ts`、`events.ts`、`reforms.ts`（`startReform`：校验/门槛/资本 → 扣全额政治资本 → 掷值，失败 `reform_rejected` 不退资本、不损耗稳定、写 2 季冷却与日志；成功写 `pendingReform`、低支持稳定损耗与日志；`completeReform` 完成后写冷却；年金按年额记录、按季付 1/4）、`tools.ts`（`canUseTool/useTool` 六项政策工具）、`ending.ts`、`report.ts`（`maybeGenerateReport` 每 16 季生成待阅报告与七群体感悟、`buildReportMetrics` 16 项指标、`recommendedPromises`、`commandChoosePromise` 承诺约定、`commandDismissReport` 阅毕并结算承诺奖惩）、`advance.ts`（`pendingReport` 推进门禁、身份变化日志、调用报告生成；法律态度权重只统计 `Object.values(def.prefs).some(v => v !== 0)` 的“有倾向法律组”，均分 `0.36 / activeLawDefs.length`，`prefs` 全 0 的选举/框架法治组不稀释旧权重）、`commands.ts`（含 `commandSetPolicy` 区间与步长收敛、`commandSetPolicyLock` 防误触锁定、`commandUseTool`、`commandChoosePromise`、`commandDismissReport`）。
 - `identity.ts`：`resolveIdentity(state, content)` 按年代/政体/生产关系/法律推导国号、中央机构与六部会名；`diffIdentity(before, after)` 输出变化明细（不落盘）。
-- `explain.ts`：`explainMetric(key, state, snapshot, content)` 生成可点击数值解释（`kpi:/prod:/market:/fin:/tech:/policy:/tool:/group:/law:/relation:` 键族）；改革支持度解释列出当前政体、当前选举制度、生效权重、精英否决、最低支持门槛与成本/时长。
+- `explain.ts`：`explainMetric(key, state, snapshot, content)` 生成可点击数值解释（`kpi:/prod:/market:/fin:/tech:/policy:/tool:/group:/law:/relation:` 键族）；改革支持度解释列出当前政体、当前选举制度、生效权重、精英否决、最低支持门槛、通过概率、失败代价与成本/时长。
 - `diagnostics.ts`：`diagnose(state, snapshot, content)` 主要矛盾诊断。
 - `index.ts`：引擎公共出口（含 report/identity API）。
 
@@ -109,7 +109,7 @@ npm run check               # typecheck + validate:content + test + build（提�
 - 先读 `src/shared/dsl.ts` 与 `src/engine/rules/*`；新增修正键/路径/效果目标要同时更新 `shared` 清单、规则执行与校验。
 - `advanceQuarter` 内部已处理 reference、季度末 `metrics` 结算、结构化日志与冷却递减；不要在命令或 store 中额外调用 `recalculateSnapshot`（财政页与政策预览的即时试算除外）。
 - `computeEconomy` 单位口径：实际 GDP 用于增长与民生评价；名义 GDP 用于财政预算、税基与债务占比；比例税提高征收效率；财产税按财富存量征税、进入 `taxRevenue/treasuryNet`，行政低时打折；奢侈税来自工具箱或税制；土地年金按年额记录、按季支付 1/4，退回庄园终止。
-- 法律/生产关系改革：硬前置不满足、目标等于现行制度、冷却中或已有待决改革必须被 `startReform` 拒绝；**加权支持低于 `reformSupportFloor(kind,key)`（默认 25%，仅 `law`+`polity` 豁免为 0）时必须返回 `support_too_low`**（在承载检查之后、扣资本之前），不扣政治资本、不改稳定、不写 `pendingReform`；法律 4 季、生产关系 3 季（内容可覆盖 `duration`）；完成后同组冷却 8 季 / 同部门生产关系冷却 16 季。支持率门槛只作用于准入，禁止改动 `supportFor/reformCost/reformDuration` 公式；政体/选举制度通过权力份额与精英否决影响支持率从而决定能否改革。
+- 法律/生产关系改革：硬前置不满足、目标等于现行制度、冷却中或已有待决改革必须被 `startReform` 拒绝；**加权支持低于 `reformSupportFloor(kind,key)`（默认 25%，仅 `law`+`polity` 豁免为 0）时必须返回 `support_too_low`**（在承载检查之后、扣资本之前），不扣政治资本、不改稳定、不写 `pendingReform`。通过门槛且资本足够后，先扣全额政治资本，再按 `reformPassChance(support) = clamp(support / 100, 10%, 90%)` 与 `reformRoll(state.seed, state.turn, kind, key, target)` 判定：**掷值 ≥ 概率时返回 `reform_rejected`**，不退还资本、不损耗稳定、不写 `pendingReform`，该法律组/生产部门 `lawCooldowns`/`relationCooldowns` 设为 2 并写「改革未获通过」日志（`polity` 组同样参与概率判定）；掷值 < 概率才写 `pendingReform` 并结算低支持稳定损耗。`reformRoll` 不推进 `state.seed`，同存档/回合/目标结果一致，不得改成推进事件 seed 或引入新状态字段。法律 4 季、生产关系 3 季（内容可覆盖 `duration`）；完成后同组冷却 8 季 / 同部门生产关系冷却 16 季。支持率门槛与通过概率只作用于准入与启动判定，禁止改动 `supportFor/reformCost/reformDuration` 公式；政体/选举制度通过权力份额与精英否决影响支持率与通过概率。失败分支已在 `actions.ts` 以 `persist: true` 刷新，避免已扣资本/冷却/日志丢失。
 - 政策工具统一走 `canUseTool/useTool`：消耗政治资本（受政体倍率影响）与国库，写入临时修正、冷却、工具历史与日志；鼓动类工具必须指定有效人群。
 - 财政滑杆与数字输入统一走 `commandSetPolicy`（min/max/step 收敛、锁定拒绝、NaN 拒绝）；锁定走 `commandSetPolicyLock`。
 - 施政报告每 16 季（`state.turn % 16 === 0`，`dueTurn = turn + 16`）由 `maybeGenerateReport` 在季度结算后生成，写入 `state.reports`（上限 24）与 `pendingReport`；存在 `pendingReport` 时 `advanceQuarter` 返回 `pending_report`，只有 `commandDismissReport` 可清除待阅并同时验收 `activePromise`（兑现/失信只作用于政治资本、稳定与目标群体支持）。报告只读历史/基线，不参与经济数值结算；禁止让承诺奖惩直接改产出、税率或库存，否则破坏黄金基线。
@@ -132,8 +132,8 @@ npm run check               # typecheck + validate:content + test + build（提�
 
 改完后至少运行 `npm run check`，并按涉及范围补充：
 
-1. **自动测试**：`tests/golden.test.ts`（22 场景基线，`golden-v5.json` 数值口径 + v6 日志文本）、`tests/content/content.test.ts`（内容校验、扩展包、法律 stage/言论四档、施政承诺、report/group 弹窗、选举法弹窗权力推演冒烟）、`tests/engine/mechanics.test.ts`（40 法律/分阶校验/24 科技/27 事件/工具/锁定/农产公司/解释器/结局、v6 报告门禁与承诺奖惩、身份演化、25% 支持率门槛与政体组豁免）、`tests/engine/elections.test.ts`（五档选举、默认中性、权力份额增量前二、预览与实装一致、加权支持与解释器、跨门槛、承载门槛）、`tests/persistence/persistence.test.ts`（v3/v4/v5→v6 迁移、v6 往返、缺 `election` 旧 v6 补 `none`、未知选举法 reconcile、损坏回退、reconcile 报告与承诺）。
-2. **浏览器冒烟/E2E**：加载无控制台报错；六页切换；每页 SVG 非零尺寸；研究科技；打开法律弹窗查看阶段演进条并启动改革；打开选举制度弹窗核对 5 张卡、4 份推演、28 行、主要受益顺序（地主→自耕农、资本家→小市民、工人→雇农）与弹窗纵向滚动无横向溢出；打开地主权力 `ⓘ` 核对当前选举与人群选举倍率；生产关系弹窗（含农产公司）；财政数字输入与锁定实时预览；使用政策工具（含选择鼓动群体）；点击数值打开解释弹窗；处理事件；推进 16 季触发首份施政报告（16 指标、7 群体感悟、承诺选择、关闭强制与 next 禁用）；打开群体档案；在历史页回看报告档案与日志筛选 `report`；验证国号副标题动态更新；写入 v6 存档；提前结算→结局弹窗→关闭回看历史→重新开局；日志导出。
+1. **自动测试**：`tests/golden.test.ts`（22 场景基线，`golden-v5.json` 数值口径 + v6 日志文本；v6.3 起按改革通过概率重建）、`tests/content/content.test.ts`（内容校验、扩展包、法律 stage/言论四档、施政承诺、report/group 弹窗、选举法弹窗权力推演与通过概率/失败代价提示冒烟）、`tests/engine/mechanics.test.ts`（40 法律/分阶校验/24 科技/27 事件/工具/锁定/农产公司/解释器/结局、v6 报告门禁与承诺奖惩、身份演化、25% 支持率门槛与政体组豁免、通过概率/确定性掷值/失败扣款与 2 季冷却）、`tests/engine/elections.test.ts`（五档选举、默认中性、权力份额增量前二、预览与实装一致、加权支持与解释器、跨门槛、承载门槛）、`tests/persistence/persistence.test.ts`（v3/v4/v5→v6 迁移、v6 往返、缺 `election` 旧 v6 补 `none`、未知选举法 reconcile、损坏回退、reconcile 报告与承诺）。
+2. **浏览器冒烟/E2E**：加载无控制台报错；六页切换；每页 SVG 非零尺寸；研究科技；打开法律弹窗查看阶段演进条、通过概率、失败代价提示并启动改革（含构造一次必败尝试验证 toast/扣资本/「冷却中」/日志/存档持久化与 2 季后恢复）；打开选举制度弹窗核对 5 张卡、4 份推演、28 行、主要受益顺序（地主→自耕农、资本家→小市民、工人→雇农）与弹窗纵向滚动无横向溢出；打开地主权力 `ⓘ` 核对当前选举与人群选举倍率；生产关系弹窗（含农产公司）；财政数字输入与锁定实时预览；使用政策工具（含选择鼓动群体）；点击数值打开解释弹窗（含通过概率与失败代价分项）；处理事件；推进 16 季触发首份施政报告（16 指标、7 群体感悟、承诺选择、关闭强制与 next 禁用）；打开群体档案；在历史页回看报告档案与日志筛选 `report`；验证国号副标题动态更新；写入 v6 存档；提前结算→结局弹窗→关闭回看历史→重新开局；日志导出。
 3. **响应式**：1410×758、492×702（Windows 实测宽随窗口/钳制变化，按 `shot.py` 输出记录）六个标签无横向溢出，法律（尤其选举弹窗）/群体/施政报告弹窗内容与按钮在视口内且仅纵向滚动。
 4. **旧档迁移**：`tests/fixtures/v3-save.json` 经仓库加载后 `migratedFrom='v3'`、7 群体含 intellectuals、法律映射（polity/expression）与回合保留、补 v6 报告字段、可继续推进。
 5. **清理**：临时脚本、截图、调试文件放 agent 工作区，不留在项目目录。
@@ -145,9 +145,13 @@ npm run check               # typecheck + validate:content + test + build（提�
 - 交付说明只说清改了什么、验证了什么；不要在回复正文粘贴线上链接，使用 `present_files` 交付 `online_url`。
 - 不要为了让页面“看起来更丰富”而堆砌装饰：新增 SVG 或动效必须服务于信息层级，且不得遮挡数据、按钮或弹窗。
 
-## 8. 经验教训（v6.1 增补，操作版）
+## 8. 经验教训（v6.1/v6.3 增补，操作版）
 
 - **先基线、后改数值**：新增法律组/参数前先确认 22 场景黄金基线不变；默认档必须完全中性。若为中性档放宽了校验（`modifiers: []`），不要反过来把无效修正塞进默认档凑校验。
+- **确定性掷值不扰动事件 seed**：v6.3 的改革通过概率用 `reformRoll(seed, turn, kind, key, target)`（FNV-1a 哈希 + `nextSeed`），只读 `state.seed`、不推进它；既保证同存档同回合重试结果一致（防读档刷概率），又不改变事件抽签序列。不要改成消耗 `state.seed` 或新增独立 RNG 状态字段。
+- **概率机制是有意改变黄金基线**：`reform_rejected` 会让原黄金场景的改革路径变化；`tests/helpers/goldenScenarios.ts` 对 `reform_rejected` 在 2 季冷却结束后重试同一步，永久失败仍记 `no`；`tests/fixtures/golden-v5.json` 已按新机制整体重建。后续改概率/失败代价需同步重建并说明。
+- **测试改革成功要控制掷值**：单测/内容测试用 `tests/helpers/reformAttempt.ts` 的 `startReformWithRoll(..., 'pass'|'fail')` 临时选择命中/不命中 seed，调用后恢复原 seed；不要依赖初始 seed 碰巧通过，也不要在生产代码里留测试后门。
+- **失败分支必须落盘**：`reform_rejected` 已扣资本、写冷却和日志；`actions.ts` 的 `choose-law`/`choose-relation` 失败分支须 `store.refresh({ persist: true })`，否则刷新页面会丢状态。
 - **默认档不能稀释旧态度**：`advanceQuarter` 的态度权重只看“有非零 prefs 的法律组”，新框架法 `prefs` 全 0 时不会分走旧组的 0.36；改动此逻辑必须跑黄金基线。
 - **归一化份额的公因子必然失效**：`turnout` 这类对所有人群同乘的因子在 `raw/Σraw` 中约掉，已删除；选举效果只通过权重覆盖与 `elections.groupMult` 表达，并靠 `previewPowers` + 单元测试实测 delta 排序（而非只改文案）。
 - **文案与机制对齐**：“先利地主、次利自耕农”“先利资本家、次利小市民”“先利工人、次利雇农”均以相对现行制度的份额增量前二验收，同时校验 `effect` 中的倍率/权重数字与 `election.ts` 一致；改倍率要同步改文案与测试。

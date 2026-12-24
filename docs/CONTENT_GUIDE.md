@@ -85,7 +85,7 @@ interface ContentPack {
 - 政体组的选项 ID 会进入政体画像（合法性与压制、改革成本/时长、工具成本倍率）；新增政体时同时检查 `src/engine/rules/modifiers.ts` 与 `src/engine/systems/politics.ts`。
 - 选举组（`laws/election.ts`）是权重覆盖型法律组的范例：选项用 `elections.popWeight/wealthWeight/orgWeight`（`op: 'set'`）覆盖三项权重，用 `elections.groupMult`（`op: 'mul'`, `group: <GroupId>`）给特定人群乘选举倍率；默认 `none` 不覆盖、不加倍率。权力份额公式会归一化，**不要加对所有人群同乘的全局参数**（如 turnout），它会在 `raw/Σraw` 中抵消。新增或调整这类选项后，用 `previewPowers(state, content, 'election', lawId)` 核对各人群 delta，并同步 `effect` 文案中的倍率/权重、`README.md`/`游戏设计说明.md` 的标定表与 `tests/engine/elections.test.ts` 的受益前二断言。
 - 言论组当前四档：`prohibit` 禁止出版（stage 1）、`censorship` 出版审查（stage 2）、`license` 出版许可（stage 3）、`free` 出版与结社自由（stage 4）。`prohibit` 仍是默认选项，旧 v3/v4 存档的 `expression='censorship'` 在迁移层落到 `prohibit`，不要改动这一历史映射。
-- 法律选项的 `prefs` 会经当前权力结构加权得到支持率；加权支持低于 `REFORM_SUPPORT_FLOOR`（25%）的选项会被 `startReform` 以 `support_too_low` 拒绝，弹窗标「支持不足」并禁用。`polity` 政体组豁免门槛（可由强制力推动）。政体与选举制度通过权力份额、精英否决影响支持率，因此不需要为选项声明额外制度字段；新增高争议选项时可用 `supportFor` 检查其在极化政体/选举制度组合下是否仍可启动。
+- 法律选项的 `prefs` 会经当前权力结构加权得到支持率；加权支持低于 `REFORM_SUPPORT_FLOOR`（25%）的选项会被 `startReform` 以 `support_too_low` 拒绝，弹窗标「支持不足」并禁用。`polity` 政体组豁免门槛（可由强制力推动），但仍同样参与通过概率判定。达到门槛且资本足够后，每次尝试先扣全额政治资本，按 `reformPassChance(support) = clamp(support / 100, 10%, 90%)` 判定：确定性掷值 `reformRoll(state.seed, state.turn, kind, key, target)` 不小于概率时返回 `reform_rejected`，不退资本、不损耗稳定、该法律组/部门冷却 2 季。政体与选举制度通过权力份额、精英否决影响支持率与通过概率，因此不需要为选项声明额外制度字段；新增高争议选项时可用 `supportFor` 检查其在极化政体/选举制度组合下是否仍可启动、并估算通过概率。v6.3 引入该机制后 22 场景黄金基线已重建，`goldenScenarios` 对 `reform_rejected` 在冷却后重试。
 
 ### 新增施政承诺
 

@@ -5,7 +5,7 @@ import { getCoreSectorIds } from './sectorUtils';
 import {
   distributionFor, getActiveRelation, productiveForce, relationFit, sectorLaborPool
 } from './systems/production';
-import { computePowers, REFORM_SUPPORT_FLOOR, reformCost, reformDuration, reformSupportFloor, supportFor, toolCost } from './systems/politics';
+import { computePowers, REFORM_PASS_CHANCE_MAX, REFORM_PASS_CHANCE_MIN, REFORM_SUPPORT_FLOOR, reformCost, reformDuration, reformPassChance, reformSupportFloor, supportFor, toolCost } from './systems/politics';
 import { techPointGain } from './systems/tech';
 import { describeEffects } from '../shared/effectTargets';
 import { namingFromRegistry } from '../content/format';
@@ -212,6 +212,7 @@ function reformExplain(key: string, state: GameState, snapshot: WorldSnapshot, c
   const rules = snapshot.rules;
   const powers = computePowers(state, content, rules).shares;
   const support = supportFor(state, kind, groupOrSector, target, content, rules);
+  const chance = reformPassChance(support);
   const cost = reformCost(support, rules);
   const baseDuration = kind === 'relation' ? 3 : ((def as any).duration ?? 4);
   const duration = reformDuration(baseDuration, rules);
@@ -227,20 +228,22 @@ function reformExplain(key: string, state: GameState, snapshot: WorldSnapshot, c
     note: `态度 ${(def.prefs[k] ?? 0) >= 0 ? '+' : ''}${def.prefs[k] ?? 0}`
   }));
   return make(key, `${def.name} · 改革支持与成本`, `${P(support, 0)}%`, '支持率',
-    '50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；成本 = (12 + max(0, 55 − 支持) × 0.65) × 政体倍率 × 共识系数',
-    `当前政体「${polityName}」与选举制度「${electionName}」决定七类人群的权力份额与精英否决强度，从而影响支持率与所需成本；加权支持低于 ${REFORM_SUPPORT_FLOOR}% 的改革无法启动（政体变更除外）。本次需要 ${cost} 政治资本、${duration} 季完成。`,
+    '50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；成本 = (12 + max(0, 55 − 支持) × 0.65) × 政体倍率 × 共识系数；通过概率 = clamp(支持率, 10%, 90%)，先扣全额政治资本再掷值判定',
+    `当前政体「${polityName}」与选举制度「${electionName}」决定七类人群的权力份额与精英否决强度，从而影响支持率、通过概率与所需成本；加权支持低于 ${REFORM_SUPPORT_FLOOR}% 的改革无法启动（政体变更除外）。本次需要 ${cost} 政治资本、${duration} 季完成；按当前支持率，通过概率约 ${Math.round(chance * 100)}%，未通过仍消耗全额政治资本并进入 2 季冷却。`,
     [
       ...terms,
       { label: '精英否决惩罚', value: `−${P(50 + terms.reduce((s, t) => s + Number(t.value), 0) - support, 1)}`, note: `精英否决强度 ${P(rules.regime.eliteVeto, 2)}（当前政体：${polityName}）` },
       { label: '当前政体', value: polityName, note: `设定基础权重与精英否决；成本倍率 ×${P(rules.regime.reformCostMult, 2)}，时长修正 ${rules.regime.reformDurationMod >= 0 ? '+' : ''}${rules.regime.reformDurationMod} 季，共识门槛 ${P(rules.regime.consensus, 2)}` },
       { label: '当前选举制度', value: electionName, note: `以权重覆盖与人群选举倍率重排七类人群权力份额；当前生效权重：人口 ${P(rules.elections.popWeight, 2)} / 财富 ${P(rules.elections.wealthWeight, 2)} / 组织 ${P(rules.elections.orgWeight, 2)}` },
       { label: '最低支持门槛', value: floor > 0 ? `${floor}%` : '不设门槛', note: floorNote },
+      { label: '通过概率', value: `${Math.round(chance * 100)}%`, note: `= 加权支持率（下限 ${Math.round(REFORM_PASS_CHANCE_MIN * 100)}%、上限 ${Math.round(REFORM_PASS_CHANCE_MAX * 100)}%）；每次尝试先扣全额政治资本，再用确定性掷值判定，同存档同回合重试结果一致` },
+      { label: '失败代价', value: `${cost} 政治资本 + 2 季冷却`, note: '政治资本不退；不损耗稳定、不进入待决改革；该法律组/部门冷却 2 季后可重新尝试' },
       { label: '改革成本', value: `${cost} 政治资本`, note: `成本倍率 ×${P(rules.regime.reformCostMult, 2)}，共识门槛 ${P(rules.regime.consensus, 2)}` },
       { label: '改革时长', value: `${duration} 季`, note: `基础 ${baseDuration} 季 + 政体修正 ${rules.regime.reformDurationMod} 季` }
     ],
     [
-      `同一改革会因当前政体与选举制度决定的权力份额、精英否决不同而得到不同的加权支持；低于 ${REFORM_SUPPORT_FLOOR}% 门槛时无法启动（政体变更除外）。`,
-      '支持率低于 45% 时强推会额外损耗稳定，损耗受共识门槛缓冲。',
+      `同一改革会因当前政体与选举制度决定的权力份额、精英否决不同而得到不同的加权支持与通过概率；低于 ${REFORM_SUPPORT_FLOOR}% 门槛时无法启动（政体变更除外）。`,
+      '每次尝试先扣全额政治资本：通过后进入推行，支持率低于 45% 会额外损耗稳定；未通过不退资本并进入 2 季冷却，但稳定不受损。',
       '改革完成后：法律组冷却 8 季，生产关系冷却 16 季。'
     ]
   );

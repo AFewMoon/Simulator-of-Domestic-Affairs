@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { createBaseRegistry } from '../../src/content/index';
 import {
   commandStartReform, computePowers, createInitialState, explainMetric, previewPowers,
-  recalculateSnapshot, REFORM_SUPPORT_FLOOR, resolveRules, supportFor, type GameState
+  recalculateSnapshot, reformPassChance, REFORM_SUPPORT_FLOOR, resolveRules, supportFor, type GameState
 } from '../../src/engine/index';
+import { startReformWithRoll } from '../helpers/reformAttempt';
 
 const registry = createBaseRegistry();
 const fresh = (over: Partial<GameState> = {}): GameState => Object.assign(createInitialState(registry), over);
@@ -104,7 +105,8 @@ test('election system moves another policy across the reform support floor', () 
   assert.ok(landedSupport >= REFORM_SUPPORT_FLOOR, `landed support ${landedSupport}`);
   assert.ok(universalSupport < REFORM_SUPPORT_FLOOR, `universal support ${universalSupport}`);
   assert.ok(landedSupport - universalSupport > 10, 'election system shifts support by more than 10 points');
-  assert.equal(commandStartReform(landed, 'law', 'labor', 'ban', registry).ok, true);
+  assert.ok(reformPassChance(landedSupport) > reformPassChance(universalSupport), 'higher weighted support gives higher pass chance');
+  assert.equal(startReformWithRoll(landed, 'law', 'labor', 'ban', registry).ok, true);
   assert.equal(commandStartReform(universal, 'law', 'labor', 'ban', registry).reason, 'support_too_low');
   assert.equal(universal.pendingReform, null);
 });
@@ -113,9 +115,9 @@ test('election options unlock by administrative and educational capacity', () =>
   const low = fresh({ politicalCapital: 100 });
   assert.equal(low.education < 35, true, '初始教育低于普选门槛');
   assert.equal(commandStartReform(low, 'law', 'election', 'universal', registry).reason, 'requirement_unmet');
-  assert.equal(commandStartReform(low, 'law', 'election', 'wealth', registry).ok, true, '初始条件可启动资产选举制');
+  assert.equal(startReformWithRoll(low, 'law', 'election', 'wealth', registry).ok, true, '初始条件可启动资产选举制');
   const high = fresh({ politicalCapital: 100, admin: 100, education: 100, stability: 80 });
-  assert.equal(commandStartReform(high, 'law', 'election', 'universal', registry).ok, true);
+  assert.equal(startReformWithRoll(high, 'law', 'election', 'universal', registry).ok, true);
   assert.equal(high.pendingReform?.key, 'election');
   assert.equal(high.pendingReform?.target, 'universal');
 });

@@ -111,6 +111,15 @@ export function reformSupportFloor(kind: 'law' | 'relation', key: string): numbe
   return kind === 'law' && key === 'polity' ? 0 : REFORM_SUPPORT_FLOOR;
 }
 
+/** 改革尝试通过概率的下限与上限（与加权支持率线性正相关）。 */
+export const REFORM_PASS_CHANCE_MIN = 0.1;
+export const REFORM_PASS_CHANCE_MAX = 0.9;
+
+/** 通过概率 = clamp(支持率 / 100, 10%, 90%)；政体组同样参与判定。 */
+export function reformPassChance(support: number): number {
+  return clamp(support / 100, REFORM_PASS_CHANCE_MIN, REFORM_PASS_CHANCE_MAX);
+}
+
 export function reformCost(support: number, rules?: RuleSnapshot): number {
   const base = 12 + Math.max(0, 55 - support) * 0.65;
   if (!rules) return Math.round(base);

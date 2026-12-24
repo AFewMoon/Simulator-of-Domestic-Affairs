@@ -450,6 +450,7 @@ export type CommandFailReason =
   | 'same_as_current'
   | 'requirement_unmet'
   | 'support_too_low'
+  | 'reform_rejected'
   | 'insufficient_capital'
   | 'insufficient_tech_points'
   | 'insufficient_treasury'

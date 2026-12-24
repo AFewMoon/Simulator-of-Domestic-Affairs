@@ -223,18 +223,43 @@ export function runScenario(cfg: ScenarioConfig): Record<string, unknown> {
     }
   }
   const maxTurns = cfg.turns || 320;
+  const reforms = [...(cfg.reforms || [])].sort((a, b) => a.turn - b.turn);
+  let reformIndex = 0;
+  let waitingRetry = false;
   for (let i = 0; i < maxTurns; i++) {
     if (state.currentEvent) commandResolveEvent(state, cfg.eventChoice ?? 0, registry);
     if (state.pendingReport) commandDismissReport(state);
     if (state.gameOver) break;
     pickTech();
-    for (const r of cfg.reforms || []) {
-      if (state.turn === r.turn && !state.pendingReform) {
-        const def = r.kind === 'relation' ? registry.getRelation(r.key, r.target) : registry.getLaw(r.key, r.target);
-        const nameR = def?.name ?? r.target;
-        commandStartReform(state, r.kind, r.key, r.target, registry);
-        const pendingAfter = state.pendingReform as { name?: string } | null;
-        log.push(`${state.turn} ${pendingAfter && pendingAfter.name === nameR ? 'ok' : 'no'} ${nameR}`);
+    while (reformIndex < reforms.length && state.turn >= reforms[reformIndex].turn && !state.pendingReform) {
+      const r = reforms[reformIndex];
+      const def = r.kind === 'relation' ? registry.getRelation(r.key, r.target) : registry.getLaw(r.key, r.target);
+      const nameR = def?.name ?? r.target;
+      const cooldown = r.kind === 'relation'
+        ? (state.relationCooldowns[r.key] ?? 0)
+        : (state.lawCooldowns[r.key] ?? 0);
+      if (waitingRetry) {
+        // 上一次尝试被表决否决：等 2 季冷却归零后重试同一步。
+        if (cooldown > 0) break;
+        waitingRetry = false;
+      } else if (cooldown > 0) {
+        // 与旧行为一致：完成后冷却导致的排期冲突记为 no 并前进。
+        log.push(`${state.turn} no ${nameR}`);
+        reformIndex++;
+        continue;
+      }
+      const res = commandStartReform(state, r.kind, r.key, r.target, registry);
+      const pendingAfter = state.pendingReform as { name?: string } | null;
+      if (res.ok && pendingAfter && pendingAfter.name === nameR) {
+        log.push(`${state.turn} ok ${nameR}`);
+        reformIndex++;
+      } else if (res.reason === 'reform_rejected') {
+        log.push(`${state.turn} rejected ${nameR}`);
+        waitingRetry = true;
+        break;
+      } else {
+        log.push(`${state.turn} no ${nameR}`);
+        reformIndex++;
       }
     }
     advanceQuarter(state, registry);

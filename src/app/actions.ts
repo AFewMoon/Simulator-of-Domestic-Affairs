@@ -43,6 +43,7 @@ function failText(reason?: CommandFailReason): string {
     case 'same_as_current': return '已是现行制度';
     case 'requirement_unmet': return '承载条件不足';
     case 'support_too_low': return '支持率低于门槛，无法启动改革';
+    case 'reform_rejected': return '改革未获通过：政治资本已消耗，需等待 2 季冷却后重试';
     case 'insufficient_capital': return '政治资本不足';
     case 'insufficient_tech_points': return '科技点不足';
     case 'insufficient_treasury': return '国库不足';
@@ -236,7 +237,7 @@ export function bindActions(store: AppStore, content: ContentRegistry): () => vo
         toast('生产关系改革已进入推行阶段');
       } else {
         toast(failText(res.reason));
-        store.refresh();
+        store.refresh({ persist: res.reason === 'reform_rejected' });
       }
     } else if (action === 'choose-law') {
       const groupId = btn.dataset.law || '';
@@ -248,7 +249,7 @@ export function bindActions(store: AppStore, content: ContentRegistry): () => vo
         toast('法律改革已进入推行阶段');
       } else {
         toast(failText(res.reason));
-        store.refresh();
+        store.refresh({ persist: res.reason === 'reform_rejected' });
       }
     } else if (action === 'event-choice') {
       const index = Number(btn.dataset.index);

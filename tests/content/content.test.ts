@@ -5,6 +5,7 @@ import { BASE_PACK } from '../../src/content/packs/base/index';
 import { buildContentRegistry } from '../../src/content/registry';
 import { validateRegistry } from '../../src/content/validate';
 import type { ContentPack, LawDef, TechDef, EventDef } from '../../src/content/schema';
+import { startReformWithRoll } from '../helpers/reformAttempt';
 
 test('base content pack counts and static validation', () => {
   const registry = createBaseRegistry();
@@ -93,7 +94,7 @@ test('extension pack: new law option, tech, event and tool work without engine o
   });
   assert.equal(validateRegistry(buildContentRegistry([pack])).filter((i) => i.level === 'error').length, 0);
 
-  const { createInitialState, commandResearchTech, commandStartReform, commandResolveEvent, commandAdvanceTurn, commandUseTool, selectSnapshot } = await import('../../src/engine/index');
+  const { createInitialState, commandResearchTech, commandResolveEvent, commandAdvanceTurn, commandUseTool, selectSnapshot } = await import('../../src/engine/index');
   const { renderModal } = await import('../../src/app/modals/registry');
   const { techView } = await import('../../src/app/views/tech');
   const { financeView } = await import('../../src/app/views/finance');
@@ -115,7 +116,7 @@ test('extension pack: new law option, tech, event and tool work without engine o
 
   state.politicalCapital = 100;
   state.treasury = 200;
-  const reform = commandStartReform(state, 'law', pack.lawGroups[0].id, 'testOption', content);
+  const reform = startReformWithRoll(state, 'law', pack.lawGroups[0].id, 'testOption', content);
   assert.equal(reform.ok, true);
   for (let i = 0; i < 6; i++) {
     if (state.currentEvent) commandResolveEvent(state, 0, content);
@@ -179,6 +180,8 @@ test('law and relation modals show current election and 25% support floor; low-s
   assert.match(baseLaw, /当前政体：/);
   assert.match(baseLaw, /当前选举制度：无选举（世袭任命）/);
   assert.match(baseLaw, /加权支持低于 25% 的选项无法启动/);
+  assert.match(baseLaw, /通过概率/);
+  assert.match(baseLaw, /未通过不退资本并进入 2 季冷却/);
   assert.doesNotMatch(baseLaw, /低于 25% 支持门槛，无法启动/);
 
   const universal = createInitialState(content);
@@ -191,11 +194,14 @@ test('law and relation modals show current election and 25% support floor; low-s
   assert.match(html, /低于 25% 支持门槛，无法启动/);
   const banCard = html.split('<div class="option-card').find((chunk) => chunk.includes('data-target="ban"')) ?? '';
   assert.ok(banCard.length > 0, 'ban card rendered');
+  assert.match(banCard, /通过概率 \d+%/);
   assert.match(banCard, /disabled>支持不足</);
 
   const rel = renderModal({ type: 'relation', sector: 'industry' } as any, uniCtx)?.html ?? '';
   assert.match(rel, /当前选举制度：普选制/);
   assert.match(rel, /低于 25% 支持门槛的选项无法启动/);
+  assert.match(rel, /通过概率/);
+  assert.match(rel, /未通过不退资本并进入 2 季冷却/);
 
   const snap = selectSnapshot(universal, content);
   const ex = explainMetric('law:labor:support:ban', universal, snap, content);
@@ -203,5 +209,8 @@ test('law and relation modals show current election and 25% support floor; low-s
   assert.ok(ex.terms.some((t) => t.label === '当前政体'));
   assert.ok(ex.terms.some((t) => t.label === '当前选举制度'));
   assert.ok(ex.terms.some((t) => t.label === '最低支持门槛' && t.note?.includes('无法启动')));
+  assert.ok(ex.terms.some((t) => t.label === '通过概率' && t.value.endsWith('%')));
+  assert.ok(ex.terms.some((t) => t.label === '失败代价' && /2 季冷却/.test(t.value)));
   assert.match(ex.summary, /无法启动/);
+  assert.match(ex.summary, /通过概率/);
 });

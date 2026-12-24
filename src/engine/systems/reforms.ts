@@ -5,7 +5,8 @@ import { addLog } from '../state';
 import { applyEffects } from '../rules/effects';
 import { lawReqMet, relationReqMet } from '../rules/requirements';
 import { resolveRules } from '../rules/modifiers';
-import { computePowers, reformCost, reformDuration, reformSupportFloor, supportFor } from './politics';
+import { computePowers, reformCost, reformDuration, reformPassChance, reformSupportFloor, supportFor } from './politics';
+import { reformRoll } from '../rng';
 import { relationFit } from './production';
 
 function supportBreakdown(
@@ -110,24 +111,52 @@ export function startReform(
   const name = targetDef.name;
   const baseDuration = kind === 'relation' ? 3 : ((targetDef as LawDef).duration ?? 4);
   const duration = reformDuration(baseDuration, rules);
+  const chance = reformPassChance(support);
+  const roll = reformRoll(state.seed, state.turn, kind, key, target);
   state.politicalCapital -= cost;
+  const prefs = (targetDef as LawDef | RelationDef).prefs;
+  const regimeName = content.getLaw('polity', state.laws.polity)?.name ?? '—';
+
+  if (roll >= chance) {
+    if (kind === 'relation') state.relationCooldowns[key] = 2;
+    else state.lawCooldowns[key] = 2;
+    const scope = kind === 'relation' ? '该部门' : '该法律组';
+    addLog(
+      state,
+      `推动《${name}》未获通过：权力加权支持 ${Math.round(support)}%，通过概率 ${Math.round(chance * 100)}%，掷值 ${(roll * 100).toFixed(1)} / 100；政治资本 ${cost} 已消耗（余 ${state.politicalCapital}），${scope}冷却 2 季。`,
+      'important',
+      {
+        title: `改革未获通过 · ${name}`,
+        category: 'reform',
+        details: [
+          `类型：${kind === 'relation' ? '生产关系' : '法律'}；权力加权支持 ${Math.round(support)}%；通过概率 ${Math.round(chance * 100)}%；掷值 ${(roll * 100).toFixed(1)} / 100`,
+          `政治资本 -${cost}（余 ${state.politicalCapital}），失败不退；稳定未受损，未进入待决改革`,
+          `${scope}冷却 2 季（冷却结束后可重新发起尝试）`,
+          ...supportBreakdown(state, prefs, content, rules),
+          `当前政体：${regimeName}；精英否决强度 ${fmt(rules.regime.eliteVeto, 2)}`
+        ]
+      }
+    );
+    return { ok: false, reason: 'reform_rejected' };
+  }
+
   const stabilityLoss = support < 45 ? (45 - support) * 0.08 * (1 - rules.regime.consensus * 0.5) : 0;
   if (stabilityLoss > 0) state.stability = clamp(state.stability - stabilityLoss, 0, 100);
   const pending: PendingReform = { kind, key, target, support, cost, name, remaining: duration, duration };
   state.pendingReform = pending;
-  const prefs = (targetDef as LawDef | RelationDef).prefs;
   addLog(
     state,
-    `开始推动《${name}》：支持率 ${Math.round(support)}%，耗政治资本 ${cost}，${duration} 季完成。${stabilityLoss > 0 ? ` 低支持改革损耗稳定 ${fmt(stabilityLoss, 1)}。` : ''}`,
+    `开始推动《${name}》：支持率 ${Math.round(support)}%，通过概率 ${Math.round(chance * 100)}%，耗政治资本 ${cost}，${duration} 季完成。${stabilityLoss > 0 ? ` 低支持改革损耗稳定 ${fmt(stabilityLoss, 1)}。` : ''}`,
     'reform',
     {
       title: `启动改革 · ${name}`,
       category: 'reform',
       details: [
         `类型：${kind === 'relation' ? '生产关系' : '法律'}；基础时长 ${baseDuration} 季 + 政体修正 ${rules.regime.reformDurationMod} 季 = ${duration} 季`,
+        `表决通过：掷值 ${(roll * 100).toFixed(1)} / 100 ≤ 通过概率 ${Math.round(chance * 100)}%（= 权力加权支持率，下限 10%、上限 90%）`,
         `权力加权支持 ${Math.round(support)}%；改革成本 ${cost} 政治资本（政体倍率 ×${fmt(rules.regime.reformCostMult, 2)}，共识门槛 ${fmt(rules.regime.consensus, 2)}）`,
         ...supportBreakdown(state, prefs, content, rules),
-        `当前政体：${content.getLaw('polity', state.laws.polity)?.name ?? '—'}；精英否决强度 ${fmt(rules.regime.eliteVeto, 2)}`
+        `当前政体：${regimeName}；精英否决强度 ${fmt(rules.regime.eliteVeto, 2)}`
       ]
     }
   );

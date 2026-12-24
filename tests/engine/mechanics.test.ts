@@ -5,10 +5,12 @@ import {
   canUseTool, commandAdvanceTurn, commandChoosePromise, commandDismissReport, commandResearchTech, commandResolveEvent,
   commandSetPolicy, commandSetPolicyLock, commandSettle, commandStartReform, commandUseTool, completeReform, computeEconomy,
   createInitialState, effectiveWageShare, evaluateCondition, explainMetric, finishGame, maybeGenerateReport, recalculateSnapshot, reformCost,
+  reformPassChance, reformRoll, REFORM_PASS_CHANCE_MAX, REFORM_PASS_CHANCE_MIN,
   REFORM_SUPPORT_FLOOR, reformSupportFloor, resolveIdentity, diffIdentity, resolveRules, selectSnapshot, supportFor, techPointGain, toolCost, type GameState
 } from '../../src/engine/index';
 import { describeEventChoice } from '../../src/content/format';
 import type { ContentRegistry } from '../../src/content/schema';
+import { startReformWithRoll } from '../helpers/reformAttempt';
 
 const registry: ContentRegistry = createBaseRegistry();
 const fresh = (over: Partial<GameState> = {}): GameState => Object.assign(createInitialState(registry), over);
@@ -35,14 +37,16 @@ test('laws: 9 groups / 40 options, metadata and requirements', () => {
   assert.equal(commandStartReform(s, 'law', 'education', 'open', registry).reason, 'requirement_unmet');
   assert.equal(s.pendingReform, null);
   assert.equal(commandStartReform(s, 'law', 'labor', 'factory', registry).reason, 'requirement_unmet');
-  assert.equal(commandStartReform(s, 'law', 'polity', 'parliamentary', registry).ok, true);
+  assert.equal(startReformWithRoll(s, 'law', 'polity', 'parliamentary', registry).ok, true);
   assert.equal(pendingTarget(s), 'parliamentary');
 
   for (const group of registry.lawGroups) {
     for (const law of group.options) {
       const st = fresh({ politicalCapital: 100, admin: 100, education: 100, stability: 80 });
       const current = st.laws[group.id] === law.id;
-      const res = commandStartReform(st, 'law', group.id, law.id, registry);
+      const res = current
+        ? commandStartReform(st, 'law', group.id, law.id, registry)
+        : startReformWithRoll(st, 'law', group.id, law.id, registry);
       if (current) {
         assert.equal(res.ok, false);
         assert.equal(res.reason, 'same_as_current');
@@ -419,10 +423,10 @@ test('reforms, cooldowns, wage share and quarter-end snapshot consistency', () =
     assert.equal(commandStartReform(s, 'relation', 'industry', 'stateInd', registry).reason, 'requirement_unmet');
     assert.equal(s.pendingReform, null);
     const s2 = fresh({ politicalCapital: 100, admin: 100, education: 100 });
-    assert.equal(commandStartReform(s2, 'relation', 'industry', 'stateInd', registry).ok, true);
+    assert.equal(startReformWithRoll(s2, 'relation', 'industry', 'stateInd', registry).ok, true);
     assert.equal(s2.pendingReform?.target, 'stateInd');
     const s3 = fresh({ politicalCapital: 100, admin: 100, education: 100 });
-    assert.equal(commandStartReform(s3, 'relation', 'agriculture', 'agriCorp', registry).ok, true);
+    assert.equal(startReformWithRoll(s3, 'relation', 'agriculture', 'agriCorp', registry).ok, true);
     assert.equal(s3.pendingReform?.target, 'agriCorp');
     const s4 = fresh({ politicalCapital: 100, admin: 100, education: 100 });
     assert.equal(commandStartReform(s4, 'relation', 'agriculture', 'estate', registry).reason, 'same_as_current');
@@ -430,22 +434,22 @@ test('reforms, cooldowns, wage share and quarter-end snapshot consistency', () =
   }
   {
     const s = fresh({ politicalCapital: 100, admin: 100, education: 100 });
-    assert.equal(commandStartReform(s, 'law', 'education', 'public', registry).ok, true);
+    assert.equal(startReformWithRoll(s, 'law', 'education', 'public', registry).ok, true);
     assert.equal(commandStartReform(s, 'law', 'admin', 'exam', registry).reason, 'pending_reform');
     s.pendingReform!.remaining = 0;
     completeReform(s, registry);
     assert.equal(s.lawCooldowns.education, 8, 'law group cooldown 8 quarters');
     assert.equal(commandStartReform(s, 'law', 'education', 'compulsory', registry).reason, 'cooldown');
-    assert.equal(commandStartReform(s, 'law', 'admin', 'exam', registry).ok, true, 'other law group not blocked by group cooldown');
+    assert.equal(startReformWithRoll(s, 'law', 'admin', 'exam', registry).ok, true, 'other law group not blocked by group cooldown');
   }
   {
     const s = fresh({ politicalCapital: 100, admin: 100, education: 100 });
-    assert.equal(commandStartReform(s, 'relation', 'agriculture', 'smallholder', registry).ok, true);
+    assert.equal(startReformWithRoll(s, 'relation', 'agriculture', 'smallholder', registry).ok, true);
     s.pendingReform!.remaining = 0;
     completeReform(s, registry);
     assert.equal(s.relationCooldowns.agriculture, 16, 'relation cooldown 16 quarters');
     assert.equal(commandStartReform(s, 'relation', 'agriculture', 'agriCorp', registry).reason, 'cooldown');
-    assert.equal(commandStartReform(s, 'relation', 'industry', 'corporate', registry).ok, true, 'other sector available');
+    assert.equal(startReformWithRoll(s, 'relation', 'industry', 'corporate', registry).ok, true, 'other sector available');
   }
   {
     const s = fresh();
@@ -490,7 +494,7 @@ test('reform support floor: low weighted support blocks non-polity reforms, poli
   const monarchy = mk();
   const supportMonarchy = supportFor(monarchy, 'law', 'labor', 'ban', registry, resolveRules(monarchy, registry));
   assert.ok(supportMonarchy >= REFORM_SUPPORT_FLOOR, `monarchy ban support ${supportMonarchy}`);
-  assert.equal(commandStartReform(monarchy, 'law', 'labor', 'ban', registry).ok, true);
+  assert.equal(startReformWithRoll(monarchy, 'law', 'labor', 'ban', registry).ok, true);
 
   const constitutional = mk();
   constitutional.laws.polity = 'constitutional';
@@ -511,7 +515,7 @@ test('reform support floor: low weighted support blocks non-polity reforms, poli
   const supportLanded = supportFor(landed, 'law', 'labor', 'ban', registry, resolveRules(landed, registry));
   const supportUniversal = supportFor(universal, 'law', 'labor', 'ban', registry, resolveRules(universal, registry));
   assert.ok(supportLanded >= REFORM_SUPPORT_FLOOR && supportUniversal < REFORM_SUPPORT_FLOOR, `landed ${supportLanded}, universal ${supportUniversal}`);
-  assert.equal(commandStartReform(landed, 'law', 'labor', 'ban', registry).ok, true);
+  assert.equal(startReformWithRoll(landed, 'law', 'labor', 'ban', registry).ok, true);
   assert.equal(commandStartReform(universal, 'law', 'labor', 'ban', registry).reason, 'support_too_low');
 
   // 政体组豁免：低支持的独裁专制改革仍可启动。
@@ -519,7 +523,7 @@ test('reform support floor: low weighted support blocks non-polity reforms, poli
   toDict.laws.polity = 'constitutional';
   const dictSupport = supportFor(toDict, 'law', 'polity', 'dictatorship', registry, resolveRules(toDict, registry));
   assert.ok(dictSupport < REFORM_SUPPORT_FLOOR, `dictatorship support ${dictSupport}`);
-  assert.equal(commandStartReform(toDict, 'law', 'polity', 'dictatorship', registry).ok, true);
+  assert.equal(startReformWithRoll(toDict, 'law', 'polity', 'dictatorship', registry).ok, true);
 
   // 生产关系同样受门槛约束：地主占绝对权力时，工人合作社无法启动。
   const elite = mk();
@@ -529,6 +533,127 @@ test('reform support floor: low weighted support blocks non-polity reforms, poli
   const coopSupport = supportFor(elite, 'relation', 'industry', 'coopInd', registry, resolveRules(elite, registry));
   assert.ok(coopSupport < REFORM_SUPPORT_FLOOR, `coopInd support under elite capture ${coopSupport}`);
   assert.equal(commandStartReform(elite, 'relation', 'industry', 'coopInd', registry).reason, 'support_too_low');
+});
+
+test('reform pass chance is monotonic and clamped; reformRoll is deterministic and stays in [0,1)', () => {
+  assert.equal(REFORM_PASS_CHANCE_MIN, 0.1);
+  assert.equal(REFORM_PASS_CHANCE_MAX, 0.9);
+  assert.equal(reformPassChance(0), 0.1);
+  assert.equal(reformPassChance(5), 0.1);
+  assert.ok(Math.abs(reformPassChance(25) - 0.25) < 1e-9);
+  assert.ok(Math.abs(reformPassChance(50) - 0.5) < 1e-9);
+  assert.ok(Math.abs(reformPassChance(75) - 0.75) < 1e-9);
+  assert.equal(reformPassChance(90), 0.9);
+  assert.equal(reformPassChance(100), 0.9);
+  assert.ok(reformPassChance(25) < reformPassChance(50) && reformPassChance(50) < reformPassChance(75), 'probability rises with support');
+
+  const roll = reformRoll(20261224, 0, 'law', 'labor', 'ban');
+  assert.equal(roll, reformRoll(20261224, 0, 'law', 'labor', 'ban'), 'same inputs are deterministic');
+  assert.ok(roll >= 0 && roll < 1, `roll ${roll} in [0,1)`);
+  assert.notEqual(roll, reformRoll(20261224, 1, 'law', 'labor', 'ban'), 'turn changes roll');
+  assert.notEqual(roll, reformRoll(20261224, 0, 'law', 'labor', 'factory'), 'target changes roll');
+  assert.notEqual(roll, reformRoll(20261224, 0, 'relation', 'labor', 'ban'), 'kind changes roll');
+  assert.notEqual(roll, reformRoll(20261225, 0, 'law', 'labor', 'ban'), 'seed changes roll');
+  for (let turn = 0; turn < 20; turn++) {
+    const r = reformRoll(20261224, turn, 'law', 'labor', 'ban');
+    assert.ok(r >= 0 && r < 1, `roll turn ${turn} in range`);
+  }
+});
+
+test('reform rejection spends full capital, preserves stability and pending, sets 2-quarter cooldown, then allows retry', () => {
+  const s = fresh({ politicalCapital: 100, admin: 100, education: 100, stability: 70 });
+  const rules = resolveRules(s, registry);
+  const support = supportFor(s, 'law', 'education', 'public', registry, rules);
+  const cost = reformCost(support, rules);
+  const seedBefore = s.seed;
+  const stabilityBefore = s.stability;
+  const logsBefore = s.logs.length;
+
+  const rejected = startReformWithRoll(s, 'law', 'education', 'public', registry, 'fail');
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.reason, 'reform_rejected');
+  assert.equal(s.seed, seedBefore, 'roll must not advance event seed');
+  assert.equal(s.politicalCapital, 100 - cost, 'full political capital is spent before the roll');
+  assert.equal(s.stability, stabilityBefore, 'failure does not reduce stability');
+  assert.equal(s.pendingReform, null, 'failure does not start a pending reform');
+  assert.equal(s.lawCooldowns.education, 2, 'failed group enters 2-quarter cooldown');
+  assert.equal(s.logs.length, logsBefore + 1, 'failure writes a log entry');
+  const failLog = s.logs.find((l) => l.title.includes('改革未获通过'));
+  assert.ok(failLog, 'rejection log exists');
+  assert.equal(failLog!.category, 'reform');
+  assert.match(failLog!.text, /通过概率/);
+  assert.match(failLog!.text, /政治资本/);
+  assert.match(failLog!.details.join(' '), /失败不退/);
+  assert.match(failLog!.details.join(' '), /冷却 2 季/);
+
+  const capitalAfterReject = s.politicalCapital;
+  const cooldownAttempt = commandStartReform(s, 'law', 'education', 'public', registry);
+  assert.equal(cooldownAttempt.ok, false);
+  assert.equal(cooldownAttempt.reason, 'cooldown');
+  assert.equal(s.politicalCapital, capitalAfterReject, 'cooldown rejection charges nothing');
+
+  for (let i = 0; i < 2; i++) {
+    if (s.currentEvent) commandResolveEvent(s, 0, registry);
+    assert.equal(commandAdvanceTurn(s, registry).ok, true);
+  }
+  assert.equal(s.lawCooldowns.education ?? 0, 0, 'cooldown expires after 2 quarters');
+  if (s.currentEvent) commandResolveEvent(s, 0, registry);
+  const retry = startReformWithRoll(s, 'law', 'education', 'public', registry, 'pass');
+  assert.equal(retry.ok, true, 'retry allowed after cooldown');
+  assert.equal(pendingTarget(s), 'public');
+});
+
+test('reform pass path: low-support pass still costs stability and logs chance; floor and polity rules hold', () => {
+  const s = fresh({ politicalCapital: 100, admin: 100, education: 100, stability: 70 });
+  const rules = resolveRules(s, registry);
+  const support = supportFor(s, 'law', 'labor', 'ban', registry, rules);
+  const cost = reformCost(support, rules);
+  const seedBefore = s.seed;
+  const stabilityBefore = s.stability;
+  const passed = startReformWithRoll(s, 'law', 'labor', 'ban', registry, 'pass');
+  assert.equal(passed.ok, true);
+  assert.equal(s.seed, seedBefore, 'pass also does not advance event seed');
+  assert.equal(s.politicalCapital, 100 - cost);
+  assert.ok(s.stability < stabilityBefore, 'low-support passing reform still costs stability');
+  assert.equal(s.pendingReform?.target, 'ban');
+  assert.ok(Math.abs((s.pendingReform?.support ?? 0) - support) < 1e-9);
+  const startLog = s.logs.find((l) => l.title.includes('启动改革'));
+  assert.ok(startLog);
+  assert.match(startLog!.text, /通过概率/);
+  assert.match(startLog!.details.join(' '), /表决通过/);
+
+  // 支持率门槛先于掷值：低于 25% 不扣资本、不冷却、不写日志。
+  const blocked = fresh({ politicalCapital: 100, admin: 100, education: 100, stability: 70 });
+  blocked.laws.polity = 'constitutional';
+  const blockedSupport = supportFor(blocked, 'law', 'labor', 'ban', registry, resolveRules(blocked, registry));
+  assert.ok(blockedSupport < REFORM_SUPPORT_FLOOR);
+  const pcBefore = blocked.politicalCapital;
+  const logsBefore = blocked.logs.length;
+  const seedBeforeBlocked = blocked.seed;
+  const low = commandStartReform(blocked, 'law', 'labor', 'ban', registry);
+  assert.equal(low.reason, 'support_too_low');
+  assert.equal(blocked.politicalCapital, pcBefore);
+  assert.equal(blocked.lawCooldowns.labor ?? 0, 0);
+  assert.equal(blocked.logs.length, logsBefore);
+  assert.equal(blocked.seed, seedBeforeBlocked);
+
+  // 政体组豁免 25% 门槛，但仍参与通过概率判定：失败同样扣全额资本并冷却 2 季。
+  const polity = fresh({ politicalCapital: 100, admin: 100, education: 100, stability: 70 });
+  polity.laws.polity = 'constitutional';
+  const polityRules = resolveRules(polity, registry);
+  const politySupport = supportFor(polity, 'law', 'polity', 'dictatorship', registry, polityRules);
+  assert.ok(politySupport < REFORM_SUPPORT_FLOOR, `polity support ${politySupport} below 25% but exempt`);
+  const polityCost = reformCost(politySupport, polityRules);
+  const polityStability = polity.stability;
+  const politySeed = polity.seed;
+  const polityRejected = startReformWithRoll(polity, 'law', 'polity', 'dictatorship', registry, 'fail');
+  assert.equal(polityRejected.ok, false);
+  assert.equal(polityRejected.reason, 'reform_rejected');
+  assert.equal(polity.politicalCapital, 100 - polityCost);
+  assert.equal(polity.stability, polityStability);
+  assert.equal(polity.pendingReform, null);
+  assert.equal(polity.lawCooldowns.polity, 2);
+  assert.equal(polity.seed, politySeed);
 });
 
 test('value explanations: every key family returns formula, terms and current value', () => {
