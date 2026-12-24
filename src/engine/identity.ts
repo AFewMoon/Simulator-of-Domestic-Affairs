@@ -19,85 +19,100 @@ export interface StateIdentity {
 
 const ERA_LABELS = ['农耕王朝', '早期工业化', '铁路与工厂', '电气与大众社会', '现代转型'];
 
+interface IdentityTier {
+  id: 'empire' | 'republic' | 'socialist';
+  country: string;
+  centralOrgan: string;
+  ministries: StateIdentity['ministries'];
+}
+
+const TIERS: Record<IdentityTier['id'], IdentityTier> = {
+  empire: {
+    id: 'empire',
+    country: '澜川帝国',
+    centralOrgan: '帝国内阁',
+    ministries: {
+      agriculture: '农政厅',
+      industry: '工务局',
+      finance: '度支司',
+      education: '学政司',
+      labor: '劳工统制局',
+      welfare: '济贫事务处'
+    }
+  },
+  republic: {
+    id: 'republic',
+    country: '澜川共和国',
+    centralOrgan: '共和国内阁',
+    ministries: {
+      agriculture: '农业部',
+      industry: '工业部',
+      finance: '财政部',
+      education: '教育部',
+      labor: '劳工局',
+      welfare: '公共慈善厅'
+    }
+  },
+  socialist: {
+    id: 'socialist',
+    country: '澜川社会主义共和国',
+    centralOrgan: '人民委员会',
+    ministries: {
+      agriculture: '农业与土地部',
+      industry: '工业与交通部',
+      finance: '财政与计划署',
+      education: '国民教育部',
+      labor: '劳动与社会事务部',
+      welfare: '社会保障部'
+    }
+  }
+};
+
 function eraPhase(state: GameState): number {
   const total = Math.max(1, state.maxTurns || 320);
   const fraction = Math.max(0, Math.min(0.999, state.turn / total));
   return Math.min(4, Math.floor(fraction * 5));
 }
 
-function countrySuffix(polity: string, phase: number): string {
+/** 政体三档：前三个政体为帝国，中间三个为共和国，委员会制为社会主义共和国。 */
+function polityTier(polity: string): IdentityTier {
   switch (polity) {
-    case 'dictatorship': return phase <= 1 ? '军政国' : '执政国';
-    case 'monarchyAbs': return '帝国';
-    case 'constitutional': return '立宪王国';
-    case 'presidential': return '共和国';
-    case 'semiPresidential': return '合众国';
-    case 'parliamentary': return '议会国';
-    case 'council': return '委员会国';
-    default: return '帝国';
+    case 'presidential':
+    case 'semiPresidential':
+    case 'parliamentary':
+      return TIERS.republic;
+    case 'council':
+      return TIERS.socialist;
+    case 'dictatorship':
+    case 'monarchyAbs':
+    case 'constitutional':
+    default:
+      return TIERS.empire;
   }
 }
 
-function centralOrgan(polity: string, phase: number): string {
-  switch (polity) {
-    case 'dictatorship': return phase <= 1 ? '军政府内务厅' : '执政院内务厅';
-    case 'monarchyAbs': return phase <= 1 ? '内政署' : '国务厅';
-    case 'constitutional': return '内阁政务厅';
-    case 'presidential': return '总统府行政局';
-    case 'semiPresidential': return '总统府总理府联署';
-    case 'parliamentary': return '议会内阁秘书厅';
-    case 'council': return '联邦委员会秘书厅';
-    default: return '内政署';
-  }
-}
-
-function lawStage(content: ContentRegistry, groupId: string, lawId: string): number {
-  const group = content.getLawGroup(groupId);
-  if (!group) return 1;
-  const index = group.options.findIndex((o) => o.id === lawId);
-  if (index < 0) return 1;
-  return group.options[index].stage ?? index + 1;
-}
-
-export function resolveIdentity(state: GameState, content: ContentRegistry): StateIdentity {
+export function resolveIdentity(state: GameState, _content?: ContentRegistry): StateIdentity {
   const phase = eraPhase(state);
   const eraLabel = ERA_LABELS[phase] ?? ERA_LABELS[0];
-  const polity = state.laws?.polity ?? content.defaultLaws().polity ?? 'monarchyAbs';
-  const prefix = phase <= 1 ? '澜川' : phase <= 3 ? '澜川工业' : '澜川现代';
-  const country = `${prefix}${countrySuffix(polity, phase)}`;
-  const organ = centralOrgan(polity, phase);
-
-  const agRel = state.sectors?.agriculture?.relation ?? 'estate';
-  const agMap: Record<string, [string, string]> = {
-    estate: ['农业部', '现代农业与垦务部'],
-    smallholder: ['农政厅', '现代农业与垦务部'],
-    coop: ['合作社总署', '农业合作社总署'],
-    agriCorp: ['农产公司监理署', '农产公司监理署']
-  };
-  const agNames = agMap[agRel] ?? agMap.estate;
-  const agriculture = phase >= 3 ? agNames[1] : agNames[0];
-
-  const rail = state.railLevel ?? 0;
-  const industry = phase <= 0 ? '工务局' : phase >= 3 && rail >= 2 ? '工业与交通部' : '工业部';
-  const finance = phase <= 0 ? '度支司' : phase >= 4 ? '财政与预算署' : '财政部';
-  const education = phase <= 0 ? '学政司' : phase >= 4 ? '国民教育部' : '教育部';
-
-  const laborStage = lawStage(content, 'labor', state.laws?.labor ?? content.defaultLaws().labor ?? 'tolerate');
-  const labor = laborStage <= 1 ? '劳工统制局' : laborStage === 2 ? '劳工局' : laborStage === 3 ? '劳工与工会事务局' : '劳动与社会事务部';
-  const welfareStage = lawStage(content, 'welfare', state.laws?.welfare ?? content.defaultLaws().welfare ?? 'parish');
-  const welfare = welfareStage <= 1 ? '济贫事务处' : welfareStage === 2 ? '济贫与公共慈善厅' : welfareStage === 3 ? '社会保险局' : '社会保障部';
-
-  const ministries = { agriculture, industry, finance, education, labor, welfare };
+  const tier = polityTier(state.laws?.polity ?? 'monarchyAbs');
+  const ministries = { ...tier.ministries };
   const changeSummary = [
-    `国号：${country}`,
-    `中央机构：${organ}`,
-    `农业部会：${agriculture}`,
-    `工业部会：${industry}`,
-    `财政部会：${finance}`,
-    `教育部会：${education}`,
-    `劳工与福利：${labor} / ${welfare}`
+    `国号：${tier.country}`,
+    `中央机构：${tier.centralOrgan}`,
+    `农业部会：${ministries.agriculture}`,
+    `工业部会：${ministries.industry}`,
+    `财政部会：${ministries.finance}`,
+    `教育部会：${ministries.education}`,
+    `劳工与福利：${ministries.labor} / ${ministries.welfare}`
   ];
-  return { phase, eraLabel, country, centralOrgan: organ, ministries, changeSummary };
+  return {
+    phase,
+    eraLabel,
+    country: tier.country,
+    centralOrgan: tier.centralOrgan,
+    ministries,
+    changeSummary
+  };
 }
 
 /** 比较两次身份解析，返回人类可读的变更清单（用于日志与界面提示）。 */

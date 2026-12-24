@@ -374,7 +374,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-row">
-        <div class="brand"><div class="seal" id="brand-seal">澜</div><div><h1>生产与秩序</h1><div class="subtitle" id="brand-subtitle">澜川帝国 · 内政署 · 结构与民生模拟</div></div></div>
+        <div class="brand"><div class="seal" id="brand-seal">澜</div><div><h1>生产与秩序</h1><div class="subtitle" id="brand-subtitle">澜川帝国 · 帝国内阁 · 结构与民生模拟</div></div></div>
         <div class="header-actions">
           <button class="btn btn-ghost-dark btn-small" data-action="help">玩法与法则</button>
           <button class="btn btn-ghost-dark btn-small" data-action="restart">重新开局</button>
@@ -2869,6 +2869,20 @@
 
   // src/engine/systems/economy.ts
   var PER_CAPITA_FACTOR = 100;
+  function livingIndexFor(real, baseline) {
+    const ratio = Math.max(real / Math.max(baseline || real || 1, 1e-3), 0.2);
+    return 100 + 55 * Math.log(ratio);
+  }
+  function weightedLiving(groups, realIncome) {
+    let totalPop = 0;
+    let index = 0;
+    Object.keys(groups).forEach((k) => {
+      const base = groups[k].baselineReal || realIncome[k] || 1;
+      totalPop += groups[k].pop;
+      index += groups[k].pop * livingIndexFor(realIncome[k], base);
+    });
+    return totalPop > 0 ? index / totalPop : 100;
+  }
   function computeEconomy(state, content, rules, refGdp = state.reference?.capacityGdp ?? 2100) {
     const { agId, indId } = getCoreSectorIds(content);
     const ag = state.sectors[agId];
@@ -2956,7 +2970,7 @@
         welfare: gdpNom * rates.welfare / 100,
         infrastructure: gdpNom * rates.infrastructure / 100,
         publicInvestment: gdpNom * rates.publicInvestment / 100,
-        admin: gdpNom * 0.04 * rules.admin.costMult,
+        admin: gdpNom * 0.05 * rules.admin.costMult,
         interest: state.debt * 0.015
       };
       Object.keys(g).forEach((k) => {
@@ -2987,11 +3001,11 @@
       const publicA = spending.publicInvestment * rates.investmentAg / 100;
       const publicI = spending.publicInvestment - publicA;
       const totalDisposable = Object.values(disposable).reduce((a, b) => a + b, 0);
-      let livingEst = 0;
+      const preAccessReal = {};
       Object.keys(g).forEach((k) => {
-        const base = g[k].baselineReal || Math.max(perCap[k] / cpi, 1e-3);
-        livingEst += g[k].pop / popTotal * (Math.max(perCap[k], 0) / cpi) / base * 100;
+        preAccessReal[k] = Math.max(perCap[k], 0) / cpi;
       });
+      const livingEst = weightedLiving(g, preAccessReal);
       const foodDemand = popTotal * clamp(0.2 * (0.75 + 0.25 * livingEst / 100), 0.12, 0.38);
       let householdGoods = 0;
       Object.keys(g).forEach((k) => {
@@ -3073,8 +3087,8 @@
     let indOutput = indPotential;
     let ev = evaluate(agOutput, indOutput);
     for (let i = 0; i < 8; i++) {
-      const targetAg = clamp(ev.foodDemand + (stockTarget - ag.stock) * 0.3, agPotential * 0.45, agPotential);
-      const targetInd = clamp(ev.goodsDemand + (stockTarget - ind.stock) * 0.3, indPotential * 0.45, indPotential);
+      const targetAg = clamp(ev.foodDemand + (stockTarget - ag.stock) * 0.3, agPotential * 0.35, agPotential);
+      const targetInd = clamp(ev.goodsDemand + (stockTarget - ind.stock) * 0.3, indPotential * 0.35, indPotential);
       agOutput += (targetAg - agOutput) * 0.72;
       indOutput += (targetInd - indOutput) * 0.72;
       ev = evaluate(agOutput, indOutput);
@@ -3086,11 +3100,7 @@
     Object.keys(g).forEach((k) => {
       realIncome[k] = Math.max(0, ev.perCap[k] / Math.max(cpi, 0.2)) * (0.65 + 0.35 * access);
     });
-    let living = 0;
-    Object.keys(g).forEach((k) => {
-      const base = g[k].baselineReal || realIncome[k] || 1;
-      living += g[k].pop / popTotal * realIncome[k] / base * 100;
-    });
+    const living = weightedLiving(g, realIncome);
     const investmentRealization = clamp((ev.indOutput + ind.stock) / Math.max(ev.goodsDemand, 0.1), 0, 1);
     const unemployment = {};
     Object.keys(g).forEach((k) => {
@@ -3134,7 +3144,7 @@
     Object.keys(state.groups).forEach((k) => {
       groupMetrics[k] = {
         real: e.realIncome[k],
-        index: e.realIncome[k] / Math.max(state.groups[k].baselineReal || e.realIncome[k], 1e-3) * 100,
+        index: livingIndexFor(e.realIncome[k], state.groups[k].baselineReal || e.realIncome[k]),
         nominal: e.perCap[k],
         tax: e.taxPaid[k] + (e.wealthTaxPaid[k] || 0) + (e.luxuryTaxPaid[k] || 0),
         income: e.incomes[k],
@@ -3229,93 +3239,89 @@
 
   // src/engine/identity.ts
   var ERA_LABELS = ["农耕王朝", "早期工业化", "铁路与工厂", "电气与大众社会", "现代转型"];
+  var TIERS = {
+    empire: {
+      id: "empire",
+      country: "澜川帝国",
+      centralOrgan: "帝国内阁",
+      ministries: {
+        agriculture: "农政厅",
+        industry: "工务局",
+        finance: "度支司",
+        education: "学政司",
+        labor: "劳工统制局",
+        welfare: "济贫事务处"
+      }
+    },
+    republic: {
+      id: "republic",
+      country: "澜川共和国",
+      centralOrgan: "共和国内阁",
+      ministries: {
+        agriculture: "农业部",
+        industry: "工业部",
+        finance: "财政部",
+        education: "教育部",
+        labor: "劳工局",
+        welfare: "公共慈善厅"
+      }
+    },
+    socialist: {
+      id: "socialist",
+      country: "澜川社会主义共和国",
+      centralOrgan: "人民委员会",
+      ministries: {
+        agriculture: "农业与土地部",
+        industry: "工业与交通部",
+        finance: "财政与计划署",
+        education: "国民教育部",
+        labor: "劳动与社会事务部",
+        welfare: "社会保障部"
+      }
+    }
+  };
   function eraPhase(state) {
     const total = Math.max(1, state.maxTurns || 320);
     const fraction = Math.max(0, Math.min(0.999, state.turn / total));
     return Math.min(4, Math.floor(fraction * 5));
   }
-  function countrySuffix(polity, phase) {
+  function polityTier(polity) {
     switch (polity) {
-      case "dictatorship":
-        return phase <= 1 ? "军政国" : "执政国";
-      case "monarchyAbs":
-        return "帝国";
-      case "constitutional":
-        return "立宪王国";
       case "presidential":
-        return "共和国";
       case "semiPresidential":
-        return "合众国";
       case "parliamentary":
-        return "议会国";
+        return TIERS.republic;
       case "council":
-        return "委员会国";
+        return TIERS.socialist;
+      case "dictatorship":
+      case "monarchyAbs":
+      case "constitutional":
       default:
-        return "帝国";
+        return TIERS.empire;
     }
   }
-  function centralOrgan(polity, phase) {
-    switch (polity) {
-      case "dictatorship":
-        return phase <= 1 ? "军政府内务厅" : "执政院内务厅";
-      case "monarchyAbs":
-        return phase <= 1 ? "内政署" : "国务厅";
-      case "constitutional":
-        return "内阁政务厅";
-      case "presidential":
-        return "总统府行政局";
-      case "semiPresidential":
-        return "总统府总理府联署";
-      case "parliamentary":
-        return "议会内阁秘书厅";
-      case "council":
-        return "联邦委员会秘书厅";
-      default:
-        return "内政署";
-    }
-  }
-  function lawStage(content, groupId, lawId) {
-    const group = content.getLawGroup(groupId);
-    if (!group) return 1;
-    const index = group.options.findIndex((o) => o.id === lawId);
-    if (index < 0) return 1;
-    return group.options[index].stage ?? index + 1;
-  }
-  function resolveIdentity(state, content) {
+  function resolveIdentity(state, _content) {
     const phase = eraPhase(state);
     const eraLabel = ERA_LABELS[phase] ?? ERA_LABELS[0];
-    const polity = state.laws?.polity ?? content.defaultLaws().polity ?? "monarchyAbs";
-    const prefix = phase <= 1 ? "澜川" : phase <= 3 ? "澜川工业" : "澜川现代";
-    const country = `${prefix}${countrySuffix(polity, phase)}`;
-    const organ = centralOrgan(polity, phase);
-    const agRel = state.sectors?.agriculture?.relation ?? "estate";
-    const agMap = {
-      estate: ["农业部", "现代农业与垦务部"],
-      smallholder: ["农政厅", "现代农业与垦务部"],
-      coop: ["合作社总署", "农业合作社总署"],
-      agriCorp: ["农产公司监理署", "农产公司监理署"]
-    };
-    const agNames = agMap[agRel] ?? agMap.estate;
-    const agriculture = phase >= 3 ? agNames[1] : agNames[0];
-    const rail = state.railLevel ?? 0;
-    const industry = phase <= 0 ? "工务局" : phase >= 3 && rail >= 2 ? "工业与交通部" : "工业部";
-    const finance = phase <= 0 ? "度支司" : phase >= 4 ? "财政与预算署" : "财政部";
-    const education = phase <= 0 ? "学政司" : phase >= 4 ? "国民教育部" : "教育部";
-    const laborStage = lawStage(content, "labor", state.laws?.labor ?? content.defaultLaws().labor ?? "tolerate");
-    const labor = laborStage <= 1 ? "劳工统制局" : laborStage === 2 ? "劳工局" : laborStage === 3 ? "劳工与工会事务局" : "劳动与社会事务部";
-    const welfareStage = lawStage(content, "welfare", state.laws?.welfare ?? content.defaultLaws().welfare ?? "parish");
-    const welfare = welfareStage <= 1 ? "济贫事务处" : welfareStage === 2 ? "济贫与公共慈善厅" : welfareStage === 3 ? "社会保险局" : "社会保障部";
-    const ministries = { agriculture, industry, finance, education, labor, welfare };
+    const tier = polityTier(state.laws?.polity ?? "monarchyAbs");
+    const ministries = { ...tier.ministries };
     const changeSummary = [
-      `国号：${country}`,
-      `中央机构：${organ}`,
-      `农业部会：${agriculture}`,
-      `工业部会：${industry}`,
-      `财政部会：${finance}`,
-      `教育部会：${education}`,
-      `劳工与福利：${labor} / ${welfare}`
+      `国号：${tier.country}`,
+      `中央机构：${tier.centralOrgan}`,
+      `农业部会：${ministries.agriculture}`,
+      `工业部会：${ministries.industry}`,
+      `财政部会：${ministries.finance}`,
+      `教育部会：${ministries.education}`,
+      `劳工与福利：${ministries.labor} / ${ministries.welfare}`
     ];
-    return { phase, eraLabel, country, centralOrgan: organ, ministries, changeSummary };
+    return {
+      phase,
+      eraLabel,
+      country: tier.country,
+      centralOrgan: tier.centralOrgan,
+      ministries,
+      changeSummary
+    };
   }
   function diffIdentity(before, after) {
     const out = [];
@@ -4733,7 +4739,7 @@
     if (kind === "early") {
       text += ` ${content.endings.earlySuffix.replace("{years}", fmt(years, 1))}`;
     }
-    const rawScore = pf * 0.3 + clamp(living, 0, 180) * 0.25 + stab * 0.25 + clamp(annualGrowth, 0, 8) * 2.5 + (100 - clamp(state.debt / Math.max(m.gdpNom || m.gdp, 1) * 50, 0, 100)) * 0.1;
+    const rawScore = pf * 0.3 + clamp(living, 0, 220) * 0.25 + stab * 0.25 + clamp(annualGrowth, 0, 8) * 2.5 + (100 - clamp(state.debt / Math.max(m.gdpNom || m.gdp, 1) * 50, 0, 100)) * 0.1;
     const tenureFactor = 0.78 + 0.22 * Math.min(1, years / 80);
     const score = Math.round(clamp(rawScore * tenureFactor, 0, 160));
     state.ending = {
@@ -5159,15 +5165,15 @@
     const indPriceTarget = clamp(1 + (e.stockTarget - ind.stock) * 0.012 + 0.22 * (1 - e.indUtil), 0.78, 1.7);
     ag.price = clamp(ag.price + (agPriceTarget - ag.price) * 0.22, 0.72, 2.1);
     ind.price = clamp(ind.price + (indPriceTarget - ind.price) * 0.22, 0.72, 2.3);
-    ag.capital += (e.privateA + e.publicA) * e.investmentRealization * 0.05;
-    ind.capital += (e.privateI + e.publicI) * e.investmentRealization * 0.06;
+    ag.capital += (e.privateA + e.publicA) * e.investmentRealization * 7e-3;
+    ind.capital += (e.privateI + e.publicI) * e.investmentRealization * 9e-3;
     ag.tech = clamp(
-      ag.tech + (0.04 + state.policies.education * 0.012 + state.education * 15e-4 + Math.max(0, e.fitA.value - 0.78) * 0.12) * agRel.innovation * clamp(e.fitA.value, 0.45, 1) * rules.research.techGainA,
+      ag.tech + (0.015 + state.policies.education * 45e-4 + state.education * 6e-4 + Math.max(0, e.fitA.value - 0.78) * 0.05) * agRel.innovation * clamp(e.fitA.value, 0.45, 1) * rules.research.techGainA,
       1,
       130
     );
     ind.tech = clamp(
-      ind.tech + (0.05 + state.policies.education * 0.013 + state.education * 16e-4 + Math.max(0, e.fitI.value - 0.78) * 0.13) * indRel.innovation * clamp(e.fitI.value, 0.45, 1) * rules.research.techGainI,
+      ind.tech + (0.019 + state.policies.education * 5e-3 + state.education * 6e-4 + Math.max(0, e.fitI.value - 0.78) * 0.055) * indRel.innovation * clamp(e.fitI.value, 0.45, 1) * rules.research.techGainI,
       1,
       130
     );
@@ -5347,7 +5353,7 @@
     const targetStability = 47 + weightedApproval * 0.35 - weightedRad * 0.25 - popUnrestAvg * 16 - (1 - e.foodAccess) * 25 - (1 - e.goodsAccess) * 12 - fiscalStrain - mismatch - coupPenalty + state.policies.welfare * 0.3 * rules.welfare.mult + rules.welfare.stabilityBonus + rules.admin.stabilityBonus + rules.expression.stabilityBonus + rules.regime.stabilityBonus + repressionBonus;
     state.stability = clamp(state.stability + (clamp(targetStability, 0, 100) - state.stability) * 0.18, 0, 100);
     state.legitimacy = clamp((weightedApproval * 0.65 + state.stability * 0.35) * rules.regime.legitimacyMult, 0, 100);
-    const pcGain = 2.2 + state.admin / 32 + state.legitimacy / 50;
+    const pcGain = 1.4 + state.admin / 50 + state.legitimacy / 80;
     state.politicalCapital = clamp(state.politicalCapital + pcGain, 0, 100);
     addLog(state, `第 ${state.turn + 1} 季经济：GDP ${fmt(e.gdp)}，财政净额 ${e.treasuryNet >= 0 ? "+" : ""}${fmt(e.treasuryNet)}。`, "", {
       title: "季度经济快照",
@@ -5625,8 +5631,8 @@
           `${name} · 民生指数（个体）`,
           P2(gm.index, 1),
           "开局=100",
-          "人均实际收入 ÷ 开局实际收入 × 100",
-          `以开局 ${P2(g.baselineReal, 2)} 元/年为基准，当前 ${P2(gm.real, 2)} 元/年。`,
+          "100 + 55 × ln(max(人均实际收入 ÷ 开局实际收入, 0.2))",
+          `以开局 ${P2(g.baselineReal, 2)} 元/年为基准，当前 ${P2(gm.real, 2)} 元/年；与总体民生指数同一对数尺度。`,
           [
             { label: "当前实际收入", value: P2(gm.real, 2) },
             { label: "开局基准", value: P2(g.baselineReal, 2) },
@@ -5882,7 +5888,7 @@
           { label: "合计", value: P2(m.gdp) }
         ], [`GDP 同比 ${P2(m.gdpGrowth, 2)}%；人均 ${P2(m.gdp * 100 / Math.max(m.population, 1), 1)} 元/年。`]);
       case "kpi:living":
-        return make(key, "民生指数", P2(m.living, 1), "开局=100", "Σ（群体人口占比 × 该群体实际收入 ÷ 开局实际收入 × 100）", "按人口加权的实际收入指数，已扣除物价与供给短缺影响。", [
+        return make(key, "民生指数", P2(m.living, 1), "开局=100", "Σ[人口占比 ×（100 + 55 × ln(实际收入 ÷ 开局实际收入)）]", "按人口加权的对数实际收入指数，已扣除物价与供给短缺影响；收入翻倍约 +38 点。", [
           ...Object.keys(state.groups).map((k) => ({ label: `${content.groupMap[k]?.name ?? k}（${P2(state.groups[k].pop, 0)} 万）`, value: P2(m.groups[k]?.index ?? 0, 1), note: `实际 ${P2(m.groups[k]?.real ?? 0, 1)} 元/年` }))
         ], [`供给获得率 min(粮 ${pct(e.foodAccess)}, 工业品 ${pct(e.goodsAccess)})；CPI ${P2(e.cpi, 2)}。`]);
       case "kpi:treasury":
@@ -5901,9 +5907,9 @@
           { label: "合法性", value: P2(state.legitimacy, 1), note: "合法性 =（权力加权支持×0.65 + 稳定×0.35）× 政体合法性倍率" }
         ], ["稳定 ≤ 12 触发秩序危机提前终止；每季以 18% 速度向目标值调整。"]);
       case "kpi:politicalCapital":
-        return make(key, "政治资本", P2(state.politicalCapital, 0), "0—100", "每季 += 2.2 + 行政 ÷ 32 + 合法性 ÷ 50；改革与政策工具消耗资本", "政治资本是推动改革与启用工具箱的通用资源。", [
+        return make(key, "政治资本", P2(state.politicalCapital, 0), "0—100", "每季 += 1.4 + 行政 ÷ 50 + 合法性 ÷ 80；改革与政策工具消耗资本", "政治资本是推动改革与启用工具箱的通用资源。", [
           { label: "当前政治资本", value: P2(state.politicalCapital, 0) },
-          { label: "每季增量", value: P2(2.2 + state.admin / 32 + state.legitimacy / 50, 2) },
+          { label: "每季增量", value: P2(1.4 + state.admin / 50 + state.legitimacy / 80, 2) },
           { label: "合法性", value: P2(state.legitimacy, 1) },
           { label: "行政", value: P2(state.admin, 1), note: `行政每季趋向目标 ${P2(20 + state.education * 0.6 + state.policies.education * 4, 1)}` }
         ]);
@@ -5938,7 +5944,7 @@
           { label: "投入产出率加成", value: pct(rules.tech.effI) }
         ]);
       case "prod:agOutput":
-        return make(key, "农业实际产出", P2(e.agOutput), "百万吨/百万单位", "需求 + 库存缺口决定开工率，实际产出 ≤ 潜在产出", "农业产出随粮食需求、库存与开工率调整。", [
+        return make(key, "农业实际产出", P2(e.agOutput), "百万吨/百万单位", "需求 + 库存缺口决定开工率，最低开工率为潜在产出的 35%", "农业产出随粮食需求、库存与开工率调整。", [
           { label: "潜在产出", value: P2(e.agPotential) },
           { label: "粮食需求", value: P2(e.foodDemand), note: `人口 ${P2(m.population, 0)} 万 × 0.20 × 收入改善系数` },
           { label: "库存", value: P2(ag.stock), note: `目标库存 ${e.stockTarget}` },
@@ -5946,7 +5952,7 @@
           { label: "实际产出", value: P2(e.agOutput) }
         ]);
       case "prod:indOutput":
-        return make(key, "工业实际产出", P2(e.indOutput), "百万吨/百万单位", "需求 + 库存缺口决定开工率，实际产出 ≤ 潜在产出", "工业产出随家庭消费、维护、投资、出口与库存变化调整。", [
+        return make(key, "工业实际产出", P2(e.indOutput), "百万吨/百万单位", "需求 + 库存缺口决定开工率，最低开工率为潜在产出的 35%", "工业产出随家庭消费、维护、投资、出口与库存变化调整。", [
           { label: "潜在产出", value: P2(e.indPotential) },
           { label: "总需求", value: P2(e.goodsDemand), note: `家庭 ${P2(e.householdGoods)} + 维护 ${P2(e.maintenanceGoods)} + 投资 ${P2(e.investmentGoods)} + 出口 ${P2(e.exports)}` },
           { label: "库存", value: P2(ind.stock) },
@@ -6081,7 +6087,7 @@
           { label: "社会福利", value: P2(e.spending.welfare), note: `占 GDP ${state.policies.welfare}%` },
           { label: "基础设施", value: P2(e.spending.infrastructure), note: `占 GDP ${state.policies.infrastructure}%` },
           { label: "公共产业投资", value: P2(e.spending.publicInvestment), note: `占 GDP ${state.policies.publicInvestment}%，投向农业 ${state.policies.investmentAg}%` },
-          { label: "行政固定支出", value: P2(e.spending.admin), note: `名义 GDP × 4% × 行政成本乘数 ${P2(rules.admin.costMult, 2)}` },
+          { label: "行政固定支出", value: P2(e.spending.admin), note: `名义 GDP × 5% × 行政成本乘数 ${P2(rules.admin.costMult, 2)}` },
           { label: "债务利息", value: P2(e.spending.interest), note: "债务 × 1.5%/季" },
           { label: "合计", value: P2(e.expenses) }
         ]);
@@ -6971,7 +6977,7 @@
       <div class="identity-main">
         <div class="identity-head"><span class="tiny muted">国号</span><strong>${esc(identity.country)}</strong><span class="tiny muted">·</span><span class="tiny muted">中央机构</span><strong>${esc(identity.centralOrgan)}</strong>${badge(identity.eraLabel, "neutral")}</div>
         <div class="ministry-grid">${ministries.map(([label, name]) => `<div class="ministry-chip"><span class="tiny muted">${label}</span><strong>${esc(name)}</strong></div>`).join("")}</div>
-        <div class="tiny muted">国号与部会名称随时代阶段、政体、生产关系与劳动/福利/言论制度自动演化，变更时会写入历史日志。</div>
+        <div class="tiny muted">国号与部会名称只按现行政体归入帝国档 / 共和国档 / 社会主义共和国档；同档政体变化（如君主专制 → 君主立宪）不改变名称，跨档时写入历史日志。</div>
       </div>
     </div>
     ${pendingHTML(state)}<div class="law-grid">${content.lawGroups.map((group) => {

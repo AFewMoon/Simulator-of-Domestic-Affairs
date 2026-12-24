@@ -62,18 +62,18 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
   ind.price = clamp(ind.price + (indPriceTarget - ind.price) * 0.22, 0.72, 2.3);
 
   // 资本形成受工业品供给约束，留存投资按投资倾向形成资本。
-  ag.capital += (e.privateA + e.publicA) * e.investmentRealization * 0.05;
-  ind.capital += (e.privateI + e.publicI) * e.investmentRealization * 0.06;
+  ag.capital += (e.privateA + e.publicA) * e.investmentRealization * 0.007;
+  ind.capital += (e.privateI + e.publicI) * e.investmentRealization * 0.009;
 
   ag.tech = clamp(
     ag.tech + (
-      0.04 + state.policies.education * 0.012 + state.education * 0.0015 + Math.max(0, e.fitA.value - 0.78) * 0.12
+      0.015 + state.policies.education * 0.0045 + state.education * 0.0006 + Math.max(0, e.fitA.value - 0.78) * 0.05
     ) * agRel.innovation * clamp(e.fitA.value, 0.45, 1) * rules.research.techGainA,
     1, 130
   );
   ind.tech = clamp(
     ind.tech + (
-      0.05 + state.policies.education * 0.013 + state.education * 0.0016 + Math.max(0, e.fitI.value - 0.78) * 0.13
+      0.019 + state.policies.education * 0.005 + state.education * 0.0006 + Math.max(0, e.fitI.value - 0.78) * 0.055
     ) * indRel.innovation * clamp(e.fitI.value, 0.45, 1) * rules.research.techGainI,
     1, 130
   );
@@ -277,7 +277,7 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
     rules.regime.stabilityBonus + repressionBonus;
   state.stability = clamp(state.stability + (clamp(targetStability, 0, 100) - state.stability) * 0.18, 0, 100);
   state.legitimacy = clamp((weightedApproval * 0.65 + state.stability * 0.35) * rules.regime.legitimacyMult, 0, 100);
-  const pcGain = 2.2 + state.admin / 32 + state.legitimacy / 50;
+  const pcGain = 1.4 + state.admin / 50 + state.legitimacy / 80;
   state.politicalCapital = clamp(state.politicalCapital + pcGain, 0, 100);
 
   // 结构化日志：季度经济快照、阶层动向与重大变化。

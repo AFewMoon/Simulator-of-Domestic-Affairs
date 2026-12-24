@@ -42,7 +42,7 @@ export function finishGame(state: GameState, content: ContentRegistry, forcedKey
     text += ` ${content.endings.earlySuffix.replace('{years}', fmt(years, 1))}`;
   }
   const rawScore =
-    pf * 0.30 + clamp(living, 0, 180) * 0.25 + stab * 0.25 + clamp(annualGrowth, 0, 8) * 2.5 +
+    pf * 0.30 + clamp(living, 0, 220) * 0.25 + stab * 0.25 + clamp(annualGrowth, 0, 8) * 2.5 +
     (100 - clamp(state.debt / Math.max(m.gdpNom || m.gdp, 1) * 50, 0, 100)) * 0.10;
   const tenureFactor = 0.78 + 0.22 * Math.min(1, years / 80);
   const score = Math.round(clamp(rawScore * tenureFactor, 0, 160));

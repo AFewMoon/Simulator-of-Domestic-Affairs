@@ -86,8 +86,8 @@ function groupExplain(key: string, state: GameState, snapshot: WorldSnapshot, co
         ]);
     case 'index':
       return make(key, `${name} · 民生指数（个体）`, P(gm.index, 1), '开局=100',
-        '人均实际收入 ÷ 开局实际收入 × 100',
-        `以开局 ${P(g.baselineReal, 2)} 元/年为基准，当前 ${P(gm.real, 2)} 元/年。`,
+        '100 + 55 × ln(max(人均实际收入 ÷ 开局实际收入, 0.2))',
+        `以开局 ${P(g.baselineReal, 2)} 元/年为基准，当前 ${P(gm.real, 2)} 元/年；与总体民生指数同一对数尺度。`,
         [
           { label: '当前实际收入', value: P(gm.real, 2) },
           { label: '开局基准', value: P(g.baselineReal, 2) },
@@ -309,7 +309,7 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
         { label: '合计', value: P(m.gdp) }
       ], [`GDP 同比 ${P(m.gdpGrowth, 2)}%；人均 ${P(m.gdp * 100 / Math.max(m.population, 1), 1)} 元/年。`]);
     case 'kpi:living':
-      return make(key, '民生指数', P(m.living, 1), '开局=100', 'Σ（群体人口占比 × 该群体实际收入 ÷ 开局实际收入 × 100）', '按人口加权的实际收入指数，已扣除物价与供给短缺影响。', [
+      return make(key, '民生指数', P(m.living, 1), '开局=100', 'Σ[人口占比 ×（100 + 55 × ln(实际收入 ÷ 开局实际收入)）]', '按人口加权的对数实际收入指数，已扣除物价与供给短缺影响；收入翻倍约 +38 点。', [
         ...Object.keys(state.groups).map((k) => ({ label: `${content.groupMap[k]?.name ?? k}（${P(state.groups[k].pop, 0)} 万）`, value: P(m.groups[k]?.index ?? 0, 1), note: `实际 ${P(m.groups[k]?.real ?? 0, 1)} 元/年` })),
       ], [`供给获得率 min(粮 ${pct(e.foodAccess)}, 工业品 ${pct(e.goodsAccess)})；CPI ${P(e.cpi, 2)}。`]);
     case 'kpi:treasury':
@@ -328,9 +328,9 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
         { label: '合法性', value: P(state.legitimacy, 1), note: '合法性 =（权力加权支持×0.65 + 稳定×0.35）× 政体合法性倍率' }
       ], ['稳定 ≤ 12 触发秩序危机提前终止；每季以 18% 速度向目标值调整。']);
     case 'kpi:politicalCapital':
-      return make(key, '政治资本', P(state.politicalCapital, 0), '0—100', '每季 += 2.2 + 行政 ÷ 32 + 合法性 ÷ 50；改革与政策工具消耗资本', '政治资本是推动改革与启用工具箱的通用资源。', [
+      return make(key, '政治资本', P(state.politicalCapital, 0), '0—100', '每季 += 1.4 + 行政 ÷ 50 + 合法性 ÷ 80；改革与政策工具消耗资本', '政治资本是推动改革与启用工具箱的通用资源。', [
         { label: '当前政治资本', value: P(state.politicalCapital, 0) },
-        { label: '每季增量', value: P(2.2 + state.admin / 32 + state.legitimacy / 50, 2) },
+        { label: '每季增量', value: P(1.4 + state.admin / 50 + state.legitimacy / 80, 2) },
         { label: '合法性', value: P(state.legitimacy, 1) },
         { label: '行政', value: P(state.admin, 1), note: `行政每季趋向目标 ${P(20 + state.education * 0.6 + state.policies.education * 4, 1)}` }
       ]);
@@ -365,7 +365,7 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
         { label: '投入产出率加成', value: pct(rules.tech.effI) }
       ]);
     case 'prod:agOutput':
-      return make(key, '农业实际产出', P(e.agOutput), '百万吨/百万单位', '需求 + 库存缺口决定开工率，实际产出 ≤ 潜在产出', '农业产出随粮食需求、库存与开工率调整。', [
+      return make(key, '农业实际产出', P(e.agOutput), '百万吨/百万单位', '需求 + 库存缺口决定开工率，最低开工率为潜在产出的 35%', '农业产出随粮食需求、库存与开工率调整。', [
         { label: '潜在产出', value: P(e.agPotential) },
         { label: '粮食需求', value: P(e.foodDemand), note: `人口 ${P(m.population, 0)} 万 × 0.20 × 收入改善系数` },
         { label: '库存', value: P(ag.stock), note: `目标库存 ${e.stockTarget}` },
@@ -373,7 +373,7 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
         { label: '实际产出', value: P(e.agOutput) }
       ]);
     case 'prod:indOutput':
-      return make(key, '工业实际产出', P(e.indOutput), '百万吨/百万单位', '需求 + 库存缺口决定开工率，实际产出 ≤ 潜在产出', '工业产出随家庭消费、维护、投资、出口与库存变化调整。', [
+      return make(key, '工业实际产出', P(e.indOutput), '百万吨/百万单位', '需求 + 库存缺口决定开工率，最低开工率为潜在产出的 35%', '工业产出随家庭消费、维护、投资、出口与库存变化调整。', [
         { label: '潜在产出', value: P(e.indPotential) },
         { label: '总需求', value: P(e.goodsDemand), note: `家庭 ${P(e.householdGoods)} + 维护 ${P(e.maintenanceGoods)} + 投资 ${P(e.investmentGoods)} + 出口 ${P(e.exports)}` },
         { label: '库存', value: P(ind.stock) },
@@ -508,7 +508,7 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
         { label: '社会福利', value: P(e.spending.welfare), note: `占 GDP ${state.policies.welfare}%` },
         { label: '基础设施', value: P(e.spending.infrastructure), note: `占 GDP ${state.policies.infrastructure}%` },
         { label: '公共产业投资', value: P(e.spending.publicInvestment), note: `占 GDP ${state.policies.publicInvestment}%，投向农业 ${state.policies.investmentAg}%` },
-        { label: '行政固定支出', value: P(e.spending.admin), note: `名义 GDP × 4% × 行政成本乘数 ${P(rules.admin.costMult, 2)}` },
+        { label: '行政固定支出', value: P(e.spending.admin), note: `名义 GDP × 5% × 行政成本乘数 ${P(rules.admin.costMult, 2)}` },
         { label: '债务利息', value: P(e.spending.interest), note: '债务 × 1.5%/季' },
         { label: '合计', value: P(e.expenses) }
       ]);

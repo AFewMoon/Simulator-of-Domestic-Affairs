@@ -816,41 +816,75 @@ test('v6 policy promises: fulfilled rewards and broken penalties apply only at n
   }
 });
 
-test('v6 identity evolution: country, central organ and ministries follow era, polity and institutions', () => {
+test('v6.5 identity: three fixed country tiers with matching institutions', () => {
+  const expected = {
+    empire: {
+      country: '澜川帝国',
+      centralOrgan: '帝国内阁',
+      ministries: {
+        agriculture: '农政厅', industry: '工务局', finance: '度支司',
+        education: '学政司', labor: '劳工统制局', welfare: '济贫事务处'
+      }
+    },
+    republic: {
+      country: '澜川共和国',
+      centralOrgan: '共和国内阁',
+      ministries: {
+        agriculture: '农业部', industry: '工业部', finance: '财政部',
+        education: '教育部', labor: '劳工局', welfare: '公共慈善厅'
+      }
+    },
+    socialist: {
+      country: '澜川社会主义共和国',
+      centralOrgan: '人民委员会',
+      ministries: {
+        agriculture: '农业与土地部', industry: '工业与交通部', finance: '财政与计划署',
+        education: '国民教育部', labor: '劳动与社会事务部', welfare: '社会保障部'
+      }
+    }
+  };
+  const tiers: Array<['empire' | 'republic' | 'socialist', string[]]> = [
+    ['empire', ['dictatorship', 'monarchyAbs', 'constitutional']],
+    ['republic', ['presidential', 'semiPresidential', 'parliamentary']],
+    ['socialist', ['council']]
+  ];
+  for (const [tier, polities] of tiers) {
+    for (const polity of polities) {
+      const s = fresh();
+      s.laws.polity = polity;
+      const id = resolveIdentity(s, registry);
+      assert.equal(id.country, expected[tier].country, `country ${polity}`);
+      assert.equal(id.centralOrgan, expected[tier].centralOrgan, `organ ${polity}`);
+      assert.deepEqual(id.ministries, expected[tier].ministries, `ministries ${polity}`);
+      assert.equal(id.changeSummary[0], `国号：${expected[tier].country}`);
+    }
+  }
+
   const s = fresh();
   const base = resolveIdentity(s, registry);
-  assert.equal(base.country, '澜川帝国');
-  assert.equal(base.centralOrgan, '内政署');
-  assert.equal(base.ministries.agriculture, '农业部');
-  assert.equal(base.ministries.industry, '工务局');
-
-  s.laws.polity = 'constitutional';
-  s.laws.expression = 'censorship';
-  s.pendingReport = null;
-  s.turn = 16;
-  const changed = resolveIdentity(s, registry);
-  assert.equal(changed.country, '澜川立宪王国');
-  assert.equal(changed.centralOrgan, '内阁政务厅');
-  const diffs = diffIdentity(base, changed);
-  assert.ok(diffs.some((d) => d.includes('国号')));
-  assert.ok(diffs.some((d) => d.includes('中央机构')));
-
-  s.laws.polity = 'presidential';
-  s.laws.expression = 'free';
+  s.turn = 300;
+  s.railLevel = 5;
+  s.sectors.agriculture.relation = 'agriCorp';
+  s.sectors.industry.relation = 'stateInd';
   s.laws.labor = 'factory';
   s.laws.welfare = 'universal';
-  s.sectors.agriculture.relation = 'agriCorp';
-  s.railLevel = 3;
-  s.turn = 200;
-  const modern = resolveIdentity(s, registry);
-  assert.equal(modern.country, '澜川工业共和国');
-  assert.equal(modern.ministries.agriculture, '农产公司监理署');
-  assert.equal(modern.ministries.industry, '工业与交通部');
-  assert.equal(modern.ministries.labor, '劳动与社会事务部');
+  s.laws.expression = 'free';
+  const unchanged = resolveIdentity(s, registry);
+  assert.equal(unchanged.country, base.country);
+  assert.equal(unchanged.centralOrgan, base.centralOrgan);
+  assert.deepEqual(unchanged.ministries, base.ministries);
+  assert.equal(unchanged.eraLabel, '现代转型');
 
-  s.turn = 300;
+  s.laws.polity = 'constitutional';
+  assert.deepEqual(diffIdentity(base, resolveIdentity(s, registry)), []);
+  s.laws.polity = 'presidential';
+  const republic = resolveIdentity(s, registry);
+  const diffs = diffIdentity(base, republic);
+  assert.ok(diffs.some((d) => d.includes('国号：澜川帝国 → 澜川共和国')));
+  assert.ok(diffs.some((d) => d.includes('中央机构：帝国内阁 → 共和国内阁')));
+  assert.equal(diffs.length, 8);
   s.laws.polity = 'council';
-  const late = resolveIdentity(s, registry);
-  assert.equal(late.country, '澜川现代委员会国');
-  assert.equal(late.centralOrgan, '联邦委员会秘书厅');
+  const socialist = resolveIdentity(s, registry);
+  assert.equal(socialist.country, '澜川社会主义共和国');
+  assert.ok(diffIdentity(republic, socialist).length > 0);
 });

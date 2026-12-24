@@ -16,6 +16,27 @@ import { computePowers, weightedGini } from './politics';
 /** 百万元 / 万人 = 100 元/人；用于把总量口径换算成人均元/年。 */
 export const PER_CAPITA_FACTOR = 100;
 
+/** 个体对数民生指数：以开局实际收入为 100，收入翻倍约 +38 点。 */
+export function livingIndexFor(real: number, baseline: number): number {
+  const ratio = Math.max(real / Math.max(baseline || real || 1, 0.001), 0.2);
+  return 100 + 55 * Math.log(ratio);
+}
+
+/**
+ * 民生指数：按人口加权的对数实际收入指数（开局 = 100）。
+ * 采用对数刻度，收入翻倍约 +38 点，避免长任期里数值膨胀到上千后失去意义。
+ */
+function weightedLiving(groups: GameState['groups'], realIncome: Record<string, number>): number {
+  let totalPop = 0;
+  let index = 0;
+  Object.keys(groups).forEach((k) => {
+    const base = groups[k].baselineReal || realIncome[k] || 1;
+    totalPop += groups[k].pop;
+    index += groups[k].pop * livingIndexFor(realIncome[k], base);
+  });
+  return totalPop > 0 ? index / totalPop : 100;
+}
+
 export function computeEconomy(
   state: GameState,
   content: ContentRegistry,
@@ -124,7 +145,7 @@ export function computeEconomy(
       welfare: gdpNom * rates.welfare / 100,
       infrastructure: gdpNom * rates.infrastructure / 100,
       publicInvestment: gdpNom * rates.publicInvestment / 100,
-      admin: gdpNom * 0.04 * rules.admin.costMult,
+      admin: gdpNom * 0.05 * rules.admin.costMult,
       interest: state.debt * 0.015
     };
     Object.keys(g).forEach((k) => { incomes[k] += spending.welfare * g[k].pop / popTotal; });
@@ -160,11 +181,9 @@ export function computeEconomy(
     const publicA = spending.publicInvestment * rates.investmentAg / 100;
     const publicI = spending.publicInvestment - publicA;
     const totalDisposable = Object.values(disposable).reduce((a, b) => a + b, 0);
-    let livingEst = 0;
-    Object.keys(g).forEach((k) => {
-      const base = g[k].baselineReal || Math.max(perCap[k] / cpi, 0.001);
-      livingEst += g[k].pop / popTotal * (Math.max(perCap[k], 0) / cpi) / base * 100;
-    });
+    const preAccessReal: Record<string, number> = {};
+    Object.keys(g).forEach((k) => { preAccessReal[k] = Math.max(perCap[k], 0) / cpi; });
+    const livingEst = weightedLiving(g, preAccessReal);
     // 粮食需求：人口 × 0.20 × 收入改善系数（百万单位，大体与粮价 1.0 时农业产出可比）。
     const foodDemand = popTotal * clamp(0.20 * (0.75 + 0.25 * livingEst / 100), 0.12, 0.38);
     let householdGoods = 0;
@@ -198,8 +217,8 @@ export function computeEconomy(
   let indOutput = indPotential;
   let ev = evaluate(agOutput, indOutput);
   for (let i = 0; i < 8; i++) {
-    const targetAg = clamp(ev.foodDemand + (stockTarget - ag.stock) * 0.30, agPotential * 0.45, agPotential);
-    const targetInd = clamp(ev.goodsDemand + (stockTarget - ind.stock) * 0.30, indPotential * 0.45, indPotential);
+    const targetAg = clamp(ev.foodDemand + (stockTarget - ag.stock) * 0.30, agPotential * 0.35, agPotential);
+    const targetInd = clamp(ev.goodsDemand + (stockTarget - ind.stock) * 0.30, indPotential * 0.35, indPotential);
     agOutput += (targetAg - agOutput) * 0.72;
     indOutput += (targetInd - indOutput) * 0.72;
     ev = evaluate(agOutput, indOutput);
@@ -211,11 +230,7 @@ export function computeEconomy(
   Object.keys(g).forEach((k) => {
     realIncome[k] = Math.max(0, ev.perCap[k] / Math.max(cpi, 0.2)) * (0.65 + 0.35 * access);
   });
-  let living = 0;
-  Object.keys(g).forEach((k) => {
-    const base = g[k].baselineReal || realIncome[k] || 1;
-    living += g[k].pop / popTotal * realIncome[k] / base * 100;
-  });
+  const living = weightedLiving(g, realIncome);
   const investmentRealization = clamp((ev.indOutput + ind.stock) / Math.max(ev.goodsDemand, 0.1), 0, 1);
   const unemployment: Record<string, number> = {};
   Object.keys(g).forEach((k) => {
@@ -248,7 +263,7 @@ export function makeMetrics(
   Object.keys(state.groups).forEach((k) => {
     groupMetrics[k] = {
       real: e.realIncome[k],
-      index: e.realIncome[k] / Math.max(state.groups[k].baselineReal || e.realIncome[k], 0.001) * 100,
+      index: livingIndexFor(e.realIncome[k], state.groups[k].baselineReal || e.realIncome[k]),
       nominal: e.perCap[k],
       tax: e.taxPaid[k] + (e.wealthTaxPaid[k] || 0) + (e.luxuryTaxPaid[k] || 0),
       income: e.incomes[k],
