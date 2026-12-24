@@ -1,4 +1,7 @@
 node_modules/
 dist/
+.cache/
+coverage/
 *.log
+*.tsbuildinfo
 .DS_Store
