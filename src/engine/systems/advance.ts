@@ -136,10 +136,13 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
     let preference = 0;
     preference += (agRel.prefs[k] || 0) * 0.10;
     preference += (indRel.prefs[k] || 0) * 0.10;
-    const lawWeight = 0.36 / Math.max(1, Object.keys(state.laws).length);
-    Object.keys(state.laws).forEach((law) => {
-      const def = content.getLaw(law, state.laws[law]);
-      preference += (def?.prefs[k] || 0) * lawWeight;
+    // 法律态度权重：只在当前有明确倾向（prefs 非零）的法律组之间均分，数值中性的制度不稀释态度合计 0.36。
+    const activeLawDefs = Object.keys(state.laws)
+      .map((law) => content.getLaw(law, state.laws[law]))
+      .filter((def): def is NonNullable<typeof def> => !!def && Object.values(def.prefs ?? {}).some((v) => v !== 0));
+    const lawWeight = 0.36 / Math.max(1, activeLawDefs.length);
+    activeLawDefs.forEach((def) => {
+      preference += (def.prefs[k] || 0) * lawWeight;
     });
     const popShare = group.pop / totalPopForRep * 100;
     const representation = (prePowers[k] - popShare) * 0.18;

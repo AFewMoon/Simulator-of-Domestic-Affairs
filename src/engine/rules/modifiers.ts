@@ -8,8 +8,11 @@ export function createBaseRules(state: GameState, content: ContentRegistry): Rul
   for (const group of content.groups) groupMult[group.id] = 1;
   // 状态里可能存在内容包之外的人群时，也为其提供中性默认值。
   for (const id of Object.keys(state.groups)) if (groupMult[id] === undefined) groupMult[id] = 1;
+  const electionGroupMult: Record<string, number> = {};
+  for (const group of content.groups) electionGroupMult[group.id] = 1;
+  for (const id of Object.keys(state.groups)) if (electionGroupMult[id] === undefined) electionGroupMult[id] = 1;
   return {
-    elections: { popWeight: 0, wealthWeight: 0, orgWeight: 0 },
+    elections: { popWeight: 0, wealthWeight: 0, orgWeight: 0, turnout: 1, groupMult: electionGroupMult },
     regime: {
       legitimacyMult: 1, reformCostMult: 1, reformDurationMod: 0, toolCostMult: 1,
       stabilityBonus: 0, repression: 0, eliteVeto: 0, consensus: 0, coupRisk: 0
@@ -68,6 +71,13 @@ export function applyModifier(rules: RuleSnapshot, modifier: Modifier): void {
     rules.tax.groupMult[group] = applyOp(current, modifier.op, modifier.value);
     return;
   }
+  if (modifier.key === 'elections.groupMult') {
+    const group = modifier.group;
+    if (!group) return;
+    const current = rules.elections.groupMult[group] ?? 1;
+    rules.elections.groupMult[group] = applyOp(current, modifier.op, modifier.value);
+    return;
+  }
   const current = readNested(bag, modifier.key);
   if (current === undefined) return;
   setNested(bag, modifier.key, applyOp(current, modifier.op, modifier.value));
@@ -80,7 +90,7 @@ export function applyModifier(rules: RuleSnapshot, modifier: Modifier): void {
 export function resolveRules(
   state: GameState,
   content: ContentRegistry,
-  options: { skipTemporary?: boolean } = {}
+  options: { skipTemporary?: boolean; overrideLaw?: { groupId: string; lawId: string } } = {}
 ): RuleSnapshot {
   const rules = createBaseRules(state, content);
   const conditionCtx = { state, content, metrics: null };
@@ -95,7 +105,9 @@ export function resolveRules(
   }
 
   for (const groupDef of content.lawGroups) {
-    const activeId = state.laws[groupDef.id];
+    const activeId = options.overrideLaw?.groupId === groupDef.id
+      ? options.overrideLaw.lawId
+      : state.laws[groupDef.id];
     const law = content.getLaw(groupDef.id, activeId);
     if (!law) continue;
     for (const modifier of law.modifiers ?? []) {

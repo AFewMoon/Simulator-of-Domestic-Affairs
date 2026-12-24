@@ -3,6 +3,7 @@ import type { GameState, RuleSnapshot } from '../types';
 import { clamp } from '../../shared/format';
 import { getSectorByRole } from '../sectorUtils';
 import { getActiveRelation } from './production';
+import { resolveRules } from '../rules/modifiers';
 
 export function computePowers(
   state: GameState,
@@ -23,15 +24,32 @@ export function computePowers(
     for (const p of [agRel.power, indRel.power]) {
       if (p && p[k]) mult *= p[k];
     }
+    const turnout = law.turnout ?? 1;
+    const electionMult = law.groupMult?.[k] ?? 1;
     raw[k] = Math.max(
       0.1,
-      (g.pop * law.popWeight + wealth * 60 * law.wealthWeight + g.organization * 0.35 * law.orgWeight) * mult
+      (g.pop * law.popWeight * turnout + wealth * 60 * law.wealthWeight * turnout + g.organization * 0.35 * law.orgWeight * turnout) * electionMult * mult
     );
   });
   const total = Object.values(raw).reduce((a, b) => a + b, 0) || 1;
   const shares: Record<string, number> = {};
   Object.keys(raw).forEach((k) => { shares[k] = raw[k] / total * 100; });
   return { raw, shares, total };
+}
+
+/** 纯预览：不改动 state，返回目标法律推行前后各人群权力份额（%）。 */
+export function previewPowers(
+  state: GameState,
+  content: ContentRegistry,
+  groupId: string,
+  lawId: string
+): { before: Record<string, number>; after: Record<string, number> } {
+  const beforeRules = resolveRules(state, content);
+  const afterRules = resolveRules(state, content, { overrideLaw: { groupId, lawId } });
+  return {
+    before: computePowers(state, content, beforeRules).shares,
+    after: computePowers(state, content, afterRules).shares
+  };
 }
 
 export function weightedGini(groups: GameState['groups'], incomes: Record<string, number>): number {

@@ -2415,8 +2415,11 @@
     const groupMult = {};
     for (const group of content.groups) groupMult[group.id] = 1;
     for (const id of Object.keys(state.groups)) if (groupMult[id] === void 0) groupMult[id] = 1;
+    const electionGroupMult = {};
+    for (const group of content.groups) electionGroupMult[group.id] = 1;
+    for (const id of Object.keys(state.groups)) if (electionGroupMult[id] === void 0) electionGroupMult[id] = 1;
     return {
-      elections: { popWeight: 0, wealthWeight: 0, orgWeight: 0 },
+      elections: { popWeight: 0, wealthWeight: 0, orgWeight: 0, turnout: 1, groupMult: electionGroupMult },
       regime: {
         legitimacyMult: 1,
         reformCostMult: 1,
@@ -2483,6 +2486,13 @@
       rules.tax.groupMult[group] = applyOp(current2, modifier.op, modifier.value);
       return;
     }
+    if (modifier.key === "elections.groupMult") {
+      const group = modifier.group;
+      if (!group) return;
+      const current2 = rules.elections.groupMult[group] ?? 1;
+      rules.elections.groupMult[group] = applyOp(current2, modifier.op, modifier.value);
+      return;
+    }
     const current = readNested(bag, modifier.key);
     if (current === void 0) return;
     setNested(bag, modifier.key, applyOp(current, modifier.op, modifier.value));
@@ -2499,7 +2509,7 @@
       }
     }
     for (const groupDef of content.lawGroups) {
-      const activeId = state.laws[groupDef.id];
+      const activeId = options.overrideLaw?.groupId === groupDef.id ? options.overrideLaw.lawId : state.laws[groupDef.id];
       const law2 = content.getLaw(groupDef.id, activeId);
       if (!law2) continue;
       for (const modifier of law2.modifiers ?? []) {
@@ -2661,9 +2671,11 @@
       for (const p of [agRel.power, indRel.power]) {
         if (p && p[k]) mult *= p[k];
       }
+      const turnout = law2.turnout ?? 1;
+      const electionMult = law2.groupMult?.[k] ?? 1;
       raw[k] = Math.max(
         0.1,
-        (g.pop * law2.popWeight + wealth * 60 * law2.wealthWeight + g.organization * 0.35 * law2.orgWeight) * mult
+        (g.pop * law2.popWeight * turnout + wealth * 60 * law2.wealthWeight * turnout + g.organization * 0.35 * law2.orgWeight * turnout) * electionMult * mult
       );
     });
     const total = Object.values(raw).reduce((a, b) => a + b, 0) || 1;
@@ -4047,6 +4059,8 @@
     "elections.popWeight": { label: "人口权重" },
     "elections.wealthWeight": { label: "财富权重" },
     "elections.orgWeight": { label: "组织权重" },
+    "elections.turnout": { label: "选举参与度" },
+    "elections.groupMult": { label: "人群选举倍率", group: true },
     "regime.legitimacyMult": { label: "合法性反馈倍率" },
     "regime.reformCostMult": { label: "改革成本倍率" },
     "regime.reformDurationMod": { label: "改革时长修正（季）" },
@@ -5042,10 +5056,10 @@
       let preference = 0;
       preference += (agRel.prefs[k] || 0) * 0.1;
       preference += (indRel.prefs[k] || 0) * 0.1;
-      const lawWeight = 0.36 / Math.max(1, Object.keys(state.laws).length);
-      Object.keys(state.laws).forEach((law2) => {
-        const def = content.getLaw(law2, state.laws[law2]);
-        preference += (def?.prefs[k] || 0) * lawWeight;
+      const activeLawDefs = Object.keys(state.laws).map((law2) => content.getLaw(law2, state.laws[law2])).filter((def) => !!def && Object.values(def.prefs ?? {}).some((v) => v !== 0));
+      const lawWeight = 0.36 / Math.max(1, activeLawDefs.length);
+      activeLawDefs.forEach((def) => {
+        preference += (def.prefs[k] || 0) * lawWeight;
       });
       const popShare = group.pop / totalPopForRep * 100;
       const representation = (prePowers[k] - popShare) * 0.18;
@@ -5494,22 +5508,29 @@
             { label: "压制修正", value: P2(-rules.regime.repression * 0.025, 3) }
           ]
         );
-      case "power":
+      case "power": {
+        const turnout = rules.elections.turnout ?? 1;
+        const groupMult = rules.elections.groupMult?.[id] ?? 1;
+        const electionName = content.getLaw("election", state.laws.election)?.name ?? "无选举（世袭任命）";
+        const totalWealth = Object.values(state.groups).reduce((a, x) => a + Math.max(x.wealth, 0), 0) || 1;
+        const wealthShare = Math.max(g.wealth, 0) / totalWealth * 100;
         return make(
           key,
           `${name} · 政治权力`,
           `${P2(powers[id] ?? 0)}%`,
           "份额",
-          "（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 生产关系权力倍率",
-          "权力份额按当前政体权重计算，决定改革支持率与政治代表程度。",
+          "（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 选举参与度 × 人群选举倍率 × 生产关系权力倍率",
+          "权力份额由政体内置权重与现行选举制度共同决定，决定改革支持率、政治代表程度与稳定。",
           [
-            { label: "人口", value: P2(g.pop, 0), note: `权重 ${P2(rules.elections.popWeight, 2)}` },
-            { label: "财富", value: P2(g.wealth), note: `财富权重 ${P2(rules.elections.wealthWeight, 2)}` },
-            { label: "组织度", value: P2(g.organization, 0), note: `组织权重 ${P2(rules.elections.orgWeight, 2)}` },
+            { label: "人口", value: P2(g.pop, 0), note: `权重 ${P2(rules.elections.popWeight, 2)} × 参与度 ${P2(turnout, 2)}` },
+            { label: "财富份额", value: `${P2(wealthShare)}%`, note: `财富权重 ${P2(rules.elections.wealthWeight, 2)} × 参与度 ${P2(turnout, 2)}` },
+            { label: "组织度", value: P2(g.organization, 0), note: `权重 ${P2(rules.elections.orgWeight, 2)} × 参与度 ${P2(turnout, 2)}` },
+            { label: "人群选举倍率", value: `×${P2(groupMult, 2)}`, note: `根据「${electionName}」的选民基础` },
             { label: "当前权力份额", value: `${P2(powers[id] ?? 0)}%` }
           ],
-          [`当前政体：${content.getLaw("polity", state.laws.polity)?.name ?? "—"}；生产关系 power 倍率也会改变不同群体话语权。`]
+          [`当前政体：${content.getLaw("polity", state.laws.polity)?.name ?? "—"}；选举制度：${electionName}；生产关系 power 倍率也会改变不同群体话语权。`]
         );
+      }
       case "wealth":
         return make(
           key,
