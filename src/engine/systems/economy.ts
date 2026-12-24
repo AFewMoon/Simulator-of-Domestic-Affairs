@@ -1,0 +1,304 @@
+import type { ContentRegistry } from '../../content/schema';
+import type {
+  EconomyDetail,
+  GameState,
+  GroupMetric,
+  MetricsSnapshot,
+  RuleSnapshot
+} from '../types';
+import { clamp } from '../../shared/format';
+import { getCoreSectorIds } from '../sectorUtils';
+import {
+  distributionFor, effectiveWageShare, getActiveRelation, getCapacities, relationFit
+} from './production';
+import { computePowers, weightedGini } from './politics';
+
+/** 百万元 / 万人 = 100 元/人；用于把总量口径换算成人均元/年。 */
+export const PER_CAPITA_FACTOR = 100;
+
+export function computeEconomy(
+  state: GameState,
+  content: ContentRegistry,
+  rules: RuleSnapshot,
+  refGdp: number = state.reference?.capacityGdp ?? 2100
+): EconomyDetail {
+  const { agId, indId } = getCoreSectorIds(content);
+  const ag = state.sectors[agId];
+  const ind = state.sectors[indId];
+  const ar = getActiveRelation(state, agId, content);
+  const ir = getActiveRelation(state, indId, content);
+  const fitA = relationFit(state, agId, ag.relation, content);
+  const fitI = relationFit(state, indId, ind.relation, content);
+  const caps = getCapacities(state, content, refGdp);
+  const g = state.groups;
+  const groupDefs = content.groupMap;
+  const rail = clamp(state.railLevel ?? 0, 0, 5);
+  const agLand = clamp(state.agLand ?? 100, 60, 180);
+
+  const agLaborPool = (g.farmLaborers?.pop ?? 0) + (g.peasants?.pop ?? 0) * 0.75;
+  const laborA = Math.min(agLaborPool, caps[agId]);
+  const laborI = Math.min(g.workers?.pop ?? 0, caps[indId]);
+  const laborP = Math.min(g.intellectuals?.pop ?? 0, caps.intellectuals);
+  const infraFactor = 0.75 + (state.infrastructure + rail * 5) / 120;
+  const stockTarget = 20;
+
+  const effA = Math.min(0.75, rules.tech.effA);
+  const effI = Math.min(0.75, rules.tech.effI);
+  const maintA = Math.min(0.5, rules.tech.maintA);
+  const maintI = Math.min(0.5, rules.tech.maintI);
+
+  const agPotential =
+    1380 * (0.72 + ag.tech / 60) * Math.pow(Math.max(ag.capital, 0) / 120, 0.30) *
+    Math.pow(Math.max(laborA, 0) / 3300, 0.55) * Math.pow(agLand / 100, 0.20) *
+    infraFactor * fitA.value * (1 + effA);
+  const indPotential =
+    560 * (0.72 + ind.tech / 60) * Math.pow(Math.max(ind.capital, 0) / 80, 0.36) *
+    Math.pow(Math.max(laborI, 0) / 820, 0.52) * (1 + rail * 0.025) *
+    infraFactor * fitI.value * (1 + effI);
+  const serviceOutput =
+    260 * (0.70 + state.education / 120) * Math.pow(Math.max(laborP, 0) / 200, 0.55) *
+    (0.85 + state.admin / 190) * (1 + rail * 0.03 * 0.4);
+  const serviceKnowledge = serviceOutput * 0.56;
+  const servicePetty = serviceOutput * 0.44;
+
+  const popTotal = Object.values(g).reduce((a, x) => a + x.pop, 0) || 1;
+  const rates = state.policies;
+  const distA = distributionFor(ar, agId, content, rules);
+  const distI = distributionFor(ir, indId, content, rules);
+  const wageShareA = effectiveWageShare(state, agId, ag.relation, content, rules);
+  const wageShareI = effectiveWageShare(state, indId, ind.relation, content, rules);
+  let collection = clamp(0.75 + state.admin / 200 + rules.tax.collectionMod + rules.tech.collection, 0.45, 1.25);
+  collection *= rules.tax.collectionMul;
+  const cpi = Math.max(0.3, ag.price * 0.52 + ind.price * 0.33 + 0.15);
+
+  function evaluate(agOutput: number, indOutput: number): EconomyDetail {
+    const agRevenue = agOutput * ag.price;
+    const indRevenue = indOutput * ind.price;
+    const gdpNom = agRevenue + indRevenue + serviceOutput;
+    const maintACost = ag.capital * 0.10 * ind.price * (1 - maintA);
+    const maintICost = ind.capital * 0.10 * ind.price * (1 - maintI);
+    const netRevenueA = Math.max(0, agRevenue - maintACost);
+    const netRevenueI = Math.max(0, indRevenue - maintICost);
+    const wageA = netRevenueA * wageShareA;
+    const wageI = netRevenueI * wageShareI;
+    const profitA = netRevenueA - wageA;
+    const profitI = netRevenueI - wageI;
+    // 留存收入中按生产关系投资倾向转化为私人投资，其余留存沉淀为现金/储蓄。
+    const privateA = netRevenueA * (distA.retained ?? 0) * Math.min(1, ar.investment * 2.0);
+    const privateI = netRevenueI * (distI.retained ?? 0) * Math.min(1, ir.investment * 2.0);
+
+    const incomes: Record<string, number> = {};
+    Object.keys(g).forEach((k) => { incomes[k] = 0; });
+    Object.keys(g).forEach((k) => {
+      if (k === 'farmLaborers' || k === 'peasants' || k === 'landlords' || k === 'capitalists') {
+        incomes[k] += netRevenueA * (distA[k] ?? 0);
+      }
+      if (k === 'workers' || k === 'pettyBourgeois' || k === 'capitalists' || k === 'intellectuals') {
+        incomes[k] += netRevenueI * (distI[k] ?? 0);
+      }
+    });
+    let stateProfit = netRevenueA * (distA.state ?? 0) + netRevenueI * (distI.state ?? 0);
+    incomes.intellectuals += serviceKnowledge;
+    incomes.pettyBourgeois += servicePetty;
+
+    // 土地赎买年金：年额按季支付 1/4，由自耕农/雇农收入转给原地主；仅小农/合作社等非地主经营时有效。
+    let landAnnuityPaid = 0;
+    if ((ar.owner === 'peasants' || ar.owner === 'state') && (state.landAnnuity || 0) > 0) {
+      const payerKeys = ['peasants', 'farmLaborers'];
+      const due = Math.min(
+        state.landAnnuity / 4,
+        payerKeys.reduce((s, k) => s + Math.max(0, incomes[k] ?? 0), 0) * 0.4
+      );
+      if (due > 0) {
+        const peasantPay = Math.min(Math.max(0, incomes.peasants ?? 0), due * 0.7);
+        const laborerPay = Math.min(Math.max(0, incomes.farmLaborers ?? 0), due - peasantPay);
+        landAnnuityPaid = peasantPay + laborerPay;
+        incomes.peasants -= peasantPay;
+        incomes.farmLaborers -= laborerPay;
+        incomes.landlords = (incomes.landlords ?? 0) + landAnnuityPaid;
+      }
+    }
+
+    const spending = {
+      education: gdpNom * rates.education / 100,
+      welfare: gdpNom * rates.welfare / 100,
+      infrastructure: gdpNom * rates.infrastructure / 100,
+      publicInvestment: gdpNom * rates.publicInvestment / 100,
+      admin: gdpNom * 0.04 * rules.admin.costMult,
+      interest: state.debt * 0.015
+    };
+    Object.keys(g).forEach((k) => { incomes[k] += spending.welfare * g[k].pop / popTotal; });
+    stateProfit = Math.max(0, stateProfit);
+
+    const taxPaid: Record<string, number> = {};
+    const wealthTaxPaid: Record<string, number> = {};
+    const luxuryTaxPaid: Record<string, number> = {};
+    const disposable: Record<string, number> = {};
+    const perCap: Record<string, number> = {};
+    let taxRevenue = 0;
+    let wealthTaxRevenue = 0;
+    let luxuryTaxRevenue = 0;
+    Object.keys(g).forEach((k) => {
+      const mult = rules.tax.groupMult[k] ?? 1;
+      taxPaid[k] = Math.max(0, incomes[k]) * rates.tax / 100 * mult * collection;
+      // 财产与遗产税按财富存量年征 3%，按季预缴并受同一征收效率约束，收入进入国库。
+      wealthTaxPaid[k] = (k === 'capitalists' || k === 'landlords')
+        ? Math.max(0, g[k].wealth) * rules.tax.wealthTax * 0.25 * collection
+        : 0;
+      const luxuryProp = groupDefs[k]?.consumption?.luxury ?? 0;
+      luxuryTaxPaid[k] = rules.tax.luxuryRate > 0
+        ? Math.max(0, incomes[k]) * luxuryProp * rules.tax.luxuryRate * collection
+        : 0;
+      taxRevenue += taxPaid[k] + luxuryTaxPaid[k];
+      wealthTaxRevenue += wealthTaxPaid[k];
+      luxuryTaxRevenue += luxuryTaxPaid[k];
+      disposable[k] = incomes[k] - taxPaid[k] - luxuryTaxPaid[k];
+      perCap[k] = disposable[k] * PER_CAPITA_FACTOR / Math.max(g[k].pop, 0.1);
+    });
+    taxRevenue += wealthTaxRevenue;
+
+    const publicA = spending.publicInvestment * rates.investmentAg / 100;
+    const publicI = spending.publicInvestment - publicA;
+    const totalDisposable = Object.values(disposable).reduce((a, b) => a + b, 0);
+    let livingEst = 0;
+    Object.keys(g).forEach((k) => {
+      const base = g[k].baselineReal || Math.max(perCap[k] / cpi, 0.001);
+      livingEst += g[k].pop / popTotal * (Math.max(perCap[k], 0) / cpi) / base * 100;
+    });
+    // 粮食需求：人口 × 0.20 × 收入改善系数（百万单位，大体与粮价 1.0 时农业产出可比）。
+    const foodDemand = popTotal * clamp(0.20 * (0.75 + 0.25 * livingEst / 100), 0.12, 0.38);
+    let householdGoods = 0;
+    Object.keys(g).forEach((k) => {
+      const goodsProp = groupDefs[k]?.consumption?.goods ?? 0.2;
+      householdGoods += Math.max(0, disposable[k]) * goodsProp / Math.max(ind.price, 0.25);
+    });
+    const maintenanceGoods =
+      ag.capital * 0.10 * (1 - maintA) + ind.capital * 0.10 * (1 - maintI);
+    const exports = indPotential * 0.045 * (1 + rules.trade.exportBoost) * (1 + rail * 0.03);
+    const investmentGoods =
+      (privateA + privateI + spending.publicInvestment + spending.infrastructure * 0.55) / Math.max(ind.price, 0.25);
+    const goodsDemand = householdGoods + maintenanceGoods + investmentGoods + exports;
+    const expenses = Object.values(spending).reduce((a, b) => a + b, 0);
+    return {
+      agOutput, indOutput, agRevenue, indRevenue, gdp: agOutput + indOutput + serviceOutput, gdpNom,
+      wageA, wageI, profitA, profitI, privateA, privateI, publicA, publicI, stateProfit,
+      netRevenueA, netRevenueI, distributionA: distA, distributionI: distI,
+      incomes, taxPaid, wealthTaxPaid, wealthTaxRevenue, luxuryTaxPaid, luxuryTaxRevenue, taxRevenue,
+      disposable, perCap, spending,
+      expenses, treasuryNet: taxRevenue + stateProfit - expenses, foodDemand, goodsDemand, householdGoods,
+      maintenanceGoods, investmentGoods, exports, livingEst,
+      serviceOutput, serviceKnowledge, servicePetty, agPotential, indPotential, agUtil: 0, indUtil: 0, fitA, fitI,
+      laborA, laborI, laborP, caps, realIncome: {}, foodAccess: 0, goodsAccess: 0, investmentRealization: 0,
+      living: 0, cpi, unemployment: {}, gini: 0, pfa: fitA.pf, pfi: fitI.pf, stockTarget, landAnnuityPaid
+    };
+  }
+
+  // 需求决定实际产量：预期需求 + 库存缺口；需求不足时开工率下降，不无限堆积库存。
+  let agOutput = agPotential;
+  let indOutput = indPotential;
+  let ev = evaluate(agOutput, indOutput);
+  for (let i = 0; i < 8; i++) {
+    const targetAg = clamp(ev.foodDemand + (stockTarget - ag.stock) * 0.30, agPotential * 0.45, agPotential);
+    const targetInd = clamp(ev.goodsDemand + (stockTarget - ind.stock) * 0.30, indPotential * 0.45, indPotential);
+    agOutput += (targetAg - agOutput) * 0.72;
+    indOutput += (targetInd - indOutput) * 0.72;
+    ev = evaluate(agOutput, indOutput);
+  }
+  const foodAccess = clamp((ev.agOutput + ag.stock) / Math.max(ev.foodDemand, 0.1), 0, 1);
+  const goodsAccess = clamp((ev.indOutput + ind.stock) / Math.max(ev.goodsDemand, 0.1), 0, 1);
+  const access = Math.min(foodAccess, goodsAccess);
+  const realIncome: Record<string, number> = {};
+  Object.keys(g).forEach((k) => {
+    realIncome[k] = Math.max(0, ev.perCap[k] / Math.max(cpi, 0.2)) * (0.65 + 0.35 * access);
+  });
+  let living = 0;
+  Object.keys(g).forEach((k) => {
+    const base = g[k].baselineReal || realIncome[k] || 1;
+    living += g[k].pop / popTotal * realIncome[k] / base * 100;
+  });
+  const investmentRealization = clamp((ev.indOutput + ind.stock) / Math.max(ev.goodsDemand, 0.1), 0, 1);
+  const unemployment: Record<string, number> = {};
+  Object.keys(g).forEach((k) => {
+    if (k === 'farmLaborers') unemployment[k] = clamp(1 - caps[agId] / Math.max(agLaborPool, 0.1), 0, 1);
+    else if (k === 'peasants') unemployment[k] = 0.06;
+    else if (k === 'workers') unemployment[k] = clamp(1 - caps[indId] / Math.max(g.workers.pop, 0.1), 0, 1);
+    else if (k === 'intellectuals') unemployment[k] = clamp(1 - caps.intellectuals / Math.max(g.intellectuals.pop, 0.1), 0, 1);
+    else if (k === 'pettyBourgeois') unemployment[k] = 0.05;
+    else unemployment[k] = 0;
+  });
+
+  return Object.assign({}, ev, {
+    serviceOutput, serviceKnowledge, servicePetty, agPotential, indPotential,
+    agUtil: agOutput / Math.max(agPotential, 0.01),
+    indUtil: indOutput / Math.max(indPotential, 0.01),
+    fitA, fitI, laborA, laborI, laborP, caps, realIncome, foodAccess, goodsAccess, investmentRealization,
+    living, cpi, unemployment, gini: weightedGini(g, realIncome), pfa: fitA.pf, pfi: fitI.pf, stockTarget
+  });
+}
+
+export function makeMetrics(
+  state: GameState,
+  e: EconomyDetail,
+  prev: { gdp: number; living: number; stability: number } | null,
+  content: ContentRegistry,
+  rules: RuleSnapshot
+): MetricsSnapshot {
+  const powers = computePowers(state, content, rules);
+  const groupMetrics: Record<string, GroupMetric> = {};
+  Object.keys(state.groups).forEach((k) => {
+    groupMetrics[k] = {
+      real: e.realIncome[k],
+      index: e.realIncome[k] / Math.max(state.groups[k].baselineReal || e.realIncome[k], 0.001) * 100,
+      nominal: e.perCap[k],
+      tax: e.taxPaid[k] + (e.wealthTaxPaid[k] || 0) + (e.luxuryTaxPaid[k] || 0),
+      income: e.incomes[k],
+      unemployment: e.unemployment[k]
+    };
+  });
+  const population = Object.values(state.groups).reduce((s, g) => s + g.pop, 0);
+  return {
+    gdp: e.gdp,
+    gdpNom: e.gdpNom,
+    gdpGrowth: prev ? (e.gdp / prev.gdp - 1) * 100 : 0,
+    population,
+    exports: e.exports,
+    living: e.living,
+    livingDelta: prev ? e.living - prev.living : 0,
+    stability: state.stability,
+    stabilityDelta: prev ? state.stability - prev.stability : 0,
+    legitimacy: state.legitimacy,
+    treasury: state.treasury,
+    debt: state.debt,
+    foodAccess: e.foodAccess,
+    goodsAccess: e.goodsAccess,
+    foodSupply: e.agOutput,
+    foodDemand: e.foodDemand,
+    goodsSupply: e.indOutput,
+    goodsDemand: e.goodsDemand,
+    pfa: e.pfa,
+    pfi: e.pfi,
+    pfAvg: (e.pfa + e.pfi) / 2,
+    fitA: e.fitA,
+    fitI: e.fitI,
+    gini: e.gini,
+    powers: powers.shares,
+    groups: groupMetrics,
+    economy: e
+  };
+}
+
+export function historyPoint(state: GameState, metrics: MetricsSnapshot): GameState['history'][number] {
+  return {
+    turn: state.turn,
+    year: state.year,
+    quarter: state.quarter,
+    gdp: metrics.gdp,
+    living: metrics.living,
+    stability: state.stability,
+    pf: metrics.pfAvg,
+    techPoints: state.techPoints || 0,
+    debt: state.debt,
+    population: metrics.population,
+    exports: metrics.exports
+  };
+}

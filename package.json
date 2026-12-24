@@ -1,0 +1,20 @@
+{
+  "name": "production-and-order",
+  "version": "6.0.0",
+  "private": true,
+  "type": "module",
+  "description": "《生产与秩序》——以生产力与生产关系互动为核心的内政模拟游戏",
+  "scripts": {
+    "build": "npm run validate:content && node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "validate:content": "tsx scripts/validate-content.ts",
+    "test": "node scripts/test.mjs",
+    "check": "npm run typecheck && npm run validate:content && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

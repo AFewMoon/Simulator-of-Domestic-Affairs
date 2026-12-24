@@ -1,0 +1,102 @@
+import type { ContentRegistry } from '../../content/schema';
+import type { GameState, RuleSnapshot } from '../types';
+import { clamp } from '../../shared/format';
+import { getSectorByRole } from '../sectorUtils';
+import { getActiveRelation } from './production';
+
+export function computePowers(
+  state: GameState,
+  content: ContentRegistry,
+  rules: RuleSnapshot
+): { raw: Record<string, number>; shares: Record<string, number>; total: number } {
+  const law = rules.elections;
+  const totalWealth = Object.values(state.groups).reduce((a, g) => a + Math.max(g.wealth, 0), 0) || 1;
+  const raw: Record<string, number> = {};
+  const agId = getSectorByRole(content, 'agriculture').id;
+  const indId = getSectorByRole(content, 'industry').id;
+  const agRel = getActiveRelation(state, agId, content);
+  const indRel = getActiveRelation(state, indId, content);
+  Object.keys(state.groups).forEach((k) => {
+    const g = state.groups[k];
+    const wealth = Math.max(g.wealth, 0) / totalWealth;
+    let mult = 1;
+    for (const p of [agRel.power, indRel.power]) {
+      if (p && p[k]) mult *= p[k];
+    }
+    raw[k] = Math.max(
+      0.1,
+      (g.pop * law.popWeight + wealth * 60 * law.wealthWeight + g.organization * 0.35 * law.orgWeight) * mult
+    );
+  });
+  const total = Object.values(raw).reduce((a, b) => a + b, 0) || 1;
+  const shares: Record<string, number> = {};
+  Object.keys(raw).forEach((k) => { shares[k] = raw[k] / total * 100; });
+  return { raw, shares, total };
+}
+
+export function weightedGini(groups: GameState['groups'], incomes: Record<string, number>): number {
+  const arr = Object.keys(groups)
+    .map((k) => ({ pop: Math.max(groups[k].pop, 0), income: Math.max(incomes[k], 0) }))
+    .filter((x) => x.pop > 0)
+    .sort((a, b) => a.income - b.income);
+  const pop = arr.reduce((a, x) => a + x.pop, 0);
+  const sum = arr.reduce((a, x) => a + x.pop * x.income, 0);
+  if (!pop || !sum) return 0;
+  let weighted = 0;
+  arr.forEach((x) => {
+    arr.forEach((y) => {
+      weighted += x.pop * y.pop * Math.abs(x.income - y.income);
+    });
+  });
+  return clamp(weighted / (2 * pop * sum), 0, 1);
+}
+
+/** 精英否决：地主与资本家在加权权力中的反对强度会直接压低改革支持。 */
+export function eliteVetoPenalty(
+  state: GameState,
+  prefs: Record<string, number>,
+  shares: Record<string, number>,
+  rules: RuleSnapshot
+): number {
+  const elite = ['landlords', 'capitalists'];
+  const elitePower = elite.reduce((s, k) => s + (shares[k] ?? 0), 0);
+  if (elitePower <= 0) return 0;
+  const opposition = elite.reduce((s, k) => s + (shares[k] ?? 0) * Math.max(0, -(prefs[k] ?? 0)), 0) / elitePower;
+  return rules.regime.eliteVeto * opposition * 0.35;
+}
+
+export function supportFor(
+  state: GameState,
+  kind: 'law' | 'relation',
+  key: string,
+  target: string,
+  content: ContentRegistry,
+  rules: RuleSnapshot
+): number {
+  const prefs = kind === 'relation'
+    ? content.getRelation(key, target)?.prefs
+    : content.getLaw(key, target)?.prefs;
+  if (!prefs) return 50;
+  const powers = computePowers(state, content, rules).shares;
+  let support = 50;
+  Object.keys(state.groups).forEach((k) => {
+    support += (powers[k] ?? 0) / 100 * (prefs[k] || 0);
+  });
+  support -= eliteVetoPenalty(state, prefs, powers, rules);
+  return clamp(support, 2, 98);
+}
+
+export function reformCost(support: number, rules?: RuleSnapshot): number {
+  const base = 12 + Math.max(0, 55 - support) * 0.65;
+  if (!rules) return Math.round(base);
+  const consensus = 1 + rules.regime.consensus * Math.max(0, 58 - support) / 100;
+  return Math.round(base * rules.regime.reformCostMult * consensus);
+}
+
+export function reformDuration(base: number, rules: RuleSnapshot): number {
+  return clamp(Math.round(base + rules.regime.reformDurationMod), 1, 8);
+}
+
+export function toolCost(base: number, rules: RuleSnapshot): number {
+  return Math.max(0, Math.round(base * rules.regime.toolCostMult));
+}

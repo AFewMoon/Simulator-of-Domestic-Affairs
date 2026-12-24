@@ -1,0 +1,677 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createBaseRegistry } from '../../src/content/index';
+import {
+  canUseTool, commandAdvanceTurn, commandChoosePromise, commandDismissReport, commandResearchTech, commandResolveEvent,
+  commandSetPolicy, commandSetPolicyLock, commandSettle, commandStartReform, commandUseTool, completeReform, computeEconomy,
+  createInitialState, effectiveWageShare, evaluateCondition, explainMetric, finishGame, maybeGenerateReport, recalculateSnapshot, reformCost,
+  resolveIdentity, diffIdentity, resolveRules, selectSnapshot, supportFor, techPointGain, toolCost, type GameState
+} from '../../src/engine/index';
+import { describeEventChoice } from '../../src/content/format';
+import type { ContentRegistry } from '../../src/content/schema';
+
+const registry: ContentRegistry = createBaseRegistry();
+const fresh = (over: Partial<GameState> = {}): GameState => Object.assign(createInitialState(registry), over);
+const recalc = (s: GameState) => recalculateSnapshot(s, registry);
+const tp = (s: GameState): number => techPointGain(s, resolveRules(s, registry));
+const pendingTarget = (s: GameState): string | undefined => s.pendingReform?.target;
+
+test('laws: 8 groups / 35 options, metadata and requirements', () => {
+  assert.equal(registry.lawGroups.length, 8);
+  for (const group of registry.lawGroups) {
+    for (const law of group.options) {
+      assert.ok(law.name && law.desc && law.effect && law.prefs, `law metadata ${group.id}.${law.id}`);
+      for (const g of registry.groups) assert.equal(typeof law.prefs[g.id], 'number', `law prefs ${group.id}.${law.id}/${g.id}`);
+    }
+  }
+  assert.equal(registry.counts.laws, 35);
+  for (const group of registry.lawGroups) {
+    const stages = group.options.map((o) => o.stage ?? 0);
+    assert.ok(stages.every((s) => Number.isInteger(s) && s > 0), `stages positive ${group.id}`);
+    assert.ok(stages.every((s, i) => i === 0 || s > stages[i - 1]), `stages ascending ${group.id}: ${stages.join(',')}`);
+  }
+
+  const s = fresh({ politicalCapital: 100, admin: 10, education: 10 });
+  assert.equal(commandStartReform(s, 'law', 'education', 'open', registry).reason, 'requirement_unmet');
+  assert.equal(s.pendingReform, null);
+  assert.equal(commandStartReform(s, 'law', 'labor', 'factory', registry).reason, 'requirement_unmet');
+  assert.equal(commandStartReform(s, 'law', 'polity', 'parliamentary', registry).ok, true);
+  assert.equal(pendingTarget(s), 'parliamentary');
+
+  for (const group of registry.lawGroups) {
+    for (const law of group.options) {
+      const st = fresh({ politicalCapital: 100, admin: 100, education: 100, stability: 80 });
+      const current = st.laws[group.id] === law.id;
+      const res = commandStartReform(st, 'law', group.id, law.id, registry);
+      if (current) {
+        assert.equal(res.ok, false);
+        assert.equal(res.reason, 'same_as_current');
+        assert.equal(st.pendingReform, null);
+      } else {
+        assert.equal(res.ok, true, `startReform ${group.id}.${law.id}`);
+        assert.equal(st.pendingReform?.key, group.id);
+        assert.equal(st.pendingReform?.target, law.id);
+      }
+    }
+  }
+});
+
+test('every law option changes rules or baseline observables', () => {
+  for (const group of registry.lawGroups) {
+    const observed: string[] = [];
+    for (const law of group.options) {
+      if (law.id === group.defaultOption) continue;
+      const s = fresh({ admin: 60, education: 60, politicalCapital: 80 });
+      const base = recalc(s);
+      const before = JSON.stringify({
+        gdp: base.economy.gdp, pfa: base.economy.pfa, ag: base.economy.agPotential,
+        tax: base.economy.taxRevenue, adminCost: base.economy.spending.admin,
+        stability: s.stability, org: s.groups.workers.organization, tp: tp(s), powers: base.metrics.powers,
+        rules: base.rules
+      });
+      s.laws[group.id] = law.id;
+      const after = recalc(s);
+      const now = JSON.stringify({
+        gdp: after.economy.gdp, pfa: after.economy.pfa, ag: after.economy.agPotential,
+        tax: after.economy.taxRevenue, adminCost: after.economy.spending.admin,
+        stability: s.stability, org: s.groups.workers.organization, tp: tp(s), powers: after.metrics.powers,
+        rules: after.rules
+      });
+      if (before !== now) observed.push(law.id);
+    }
+    assert.equal(observed.length, group.options.length - 1, `law group every non-default option observable ${group.id}: ${observed.join(',')}`);
+  }
+});
+
+test('laws: concrete mechanism chains including polity, proportional tax and prohibit', () => {
+  {
+    const s1 = fresh({ admin: 60, education: 60 }); s1.laws.labor = 'ban'; const m1 = recalc(s1).metrics;
+    const s2 = fresh({ admin: 60, education: 60 }); s2.laws.labor = 'bargaining'; const m2 = recalc(s2).metrics;
+    assert.ok(m2.groups.workers.income > m1.groups.workers.income, 'bargaining raises working-class income');
+  }
+  {
+    const s1 = fresh({ admin: 60, education: 60 }); s1.laws.education = 'charity';
+    const s2 = fresh({ admin: 60, education: 60 }); s2.laws.education = 'compulsory';
+    for (let i = 0; i < 8; i++) {
+      if (s1.currentEvent) commandResolveEvent(s1, 0, registry);
+      if (s2.currentEvent) commandResolveEvent(s2, 0, registry);
+      commandAdvanceTurn(s1, registry);
+      commandAdvanceTurn(s2, registry);
+    }
+    assert.ok(s2.education > s1.education, 'compulsory education grows faster');
+  }
+  {
+    const s1 = fresh({ admin: 60, education: 60 }); s1.laws.research = 'guild'; s1.policies.education = 5;
+    const s2 = fresh({ admin: 60, education: 60 }); s2.laws.research = 'openScience'; s2.policies.education = 5;
+    for (let i = 0; i < 8; i++) {
+      if (s1.currentEvent) commandResolveEvent(s1, 0, registry);
+      if (s2.currentEvent) commandResolveEvent(s2, 0, registry);
+      commandAdvanceTurn(s1, registry);
+      commandAdvanceTurn(s2, registry);
+    }
+    assert.ok(s2.sectors.industry.tech > s1.sectors.industry.tech, 'open science grows tech faster');
+    assert.ok(tp(s2) > tp(s1), 'open science yields more tech points');
+  }
+  {
+    const s1 = fresh({ admin: 60, education: 60 }); s1.laws.admin = 'patronage'; const m1 = recalc(s1);
+    const s2 = fresh({ admin: 60, education: 60 }); s2.laws.admin = 'civil'; const m2 = recalc(s2);
+    assert.ok(m2.economy.spending.admin < m1.economy.spending.admin, 'civil service lowers admin cost');
+    for (let i = 0; i < 8; i++) {
+      if (s1.currentEvent) commandResolveEvent(s1, 0, registry);
+      if (s2.currentEvent) commandResolveEvent(s2, 0, registry);
+      commandAdvanceTurn(s1, registry);
+      commandAdvanceTurn(s2, registry);
+    }
+    assert.ok(s2.admin > s1.admin, 'civil service grows administrative capacity faster');
+    assert.ok(recalc(s2).economy.taxRevenue > recalc(s1).economy.taxRevenue, 'higher admin capacity raises collection');
+  }
+  {
+    const s1 = fresh({ admin: 60, education: 60 }); s1.laws.welfare = 'parish';
+    const s2 = fresh({ admin: 60, education: 60 }); s2.laws.welfare = 'universal';
+    s1.policies.welfare = 5; s2.policies.welfare = 5;
+    for (let i = 0; i < 6; i++) {
+      if (s1.currentEvent) commandResolveEvent(s1, 0, registry);
+      if (s2.currentEvent) commandResolveEvent(s2, 0, registry);
+      commandAdvanceTurn(s1, registry);
+      commandAdvanceTurn(s2, registry);
+    }
+    assert.ok(s2.groups.workers.approval > s1.groups.workers.approval, 'universal welfare raises approval');
+    assert.ok(s2.stability > s1.stability, 'universal welfare raises stability');
+  }
+  {
+    const s1 = fresh({ admin: 60, education: 60 }); s1.laws.expression = 'prohibit';
+    const s2 = fresh({ admin: 60, education: 60 }); s2.laws.expression = 'free';
+    s1.policies.education = 5; s2.policies.education = 5;
+    for (let i = 0; i < 6; i++) {
+      if (s1.currentEvent) commandResolveEvent(s1, 0, registry);
+      if (s2.currentEvent) commandResolveEvent(s2, 0, registry);
+      commandAdvanceTurn(s1, registry);
+      commandAdvanceTurn(s2, registry);
+    }
+    assert.ok(s2.groups.workers.radicalism < s1.groups.workers.radicalism, 'free expression lowers radicalism');
+    assert.ok(s2.groups.workers.organization > s1.groups.workers.organization, 'free expression raises organization');
+    const r1 = recalc(s1).rules.expression;
+    assert.ok(r1.orgGrowthMod < 0 && r1.radicalMod > 0, 'prohibit suppresses organization and accumulates radicalism');
+  }
+  {
+    const s1 = fresh({ admin: 60, education: 60 }); s1.laws.polity = 'monarchyAbs'; const m1 = recalc(s1).metrics;
+    const s2 = fresh({ admin: 60, education: 60 }); s2.laws.polity = 'parliamentary'; const m2 = recalc(s2).metrics;
+    assert.ok(m2.powers.landlords < m1.powers.landlords && m2.powers.workers > m1.powers.workers, 'polity changes power shares');
+    const s3 = fresh({ admin: 60, education: 60 }); s3.laws.polity = 'dictatorship'; const r3 = recalc(s3).rules;
+    const s4 = fresh({ admin: 60, education: 60 }); s4.laws.polity = 'council'; const r4 = recalc(s4).rules;
+    const support = 50;
+    assert.ok(reformCost(support, r3) < reformCost(support, r4), 'dictatorship cheaper reform than council');
+    assert.ok(r3.regime.repression > r4.regime.repression && r3.regime.legitimacyMult < r4.regime.legitimacyMult, 'regime profiles differ');
+  }
+  {
+    const s1 = fresh({ admin: 60, education: 60 }); s1.laws.tax = 'poll';
+    const s2 = fresh({ admin: 60, education: 60 }); s2.laws.tax = 'property';
+    const w1 = s1.groups.capitalists.wealth;
+    const w2 = s2.groups.capitalists.wealth;
+    for (let i = 0; i < 8; i++) {
+      if (s1.currentEvent) commandResolveEvent(s1, 0, registry);
+      if (s2.currentEvent) commandResolveEvent(s2, 0, registry);
+      commandAdvanceTurn(s1, registry);
+      commandAdvanceTurn(s2, registry);
+    }
+    assert.ok(s2.groups.capitalists.wealth - w2 < s1.groups.capitalists.wealth - w1, 'property tax slows capitalist wealth accumulation');
+    const s3 = fresh({ admin: 10, education: 60 }); s3.laws.tax = 'property'; const e3 = recalc(s3).economy;
+    const s4 = fresh({ admin: 60, education: 60 }); s4.laws.tax = 'property'; const e4 = recalc(s4).economy;
+    assert.ok(e3.taxRevenue < e4.taxRevenue, 'property tax collection penalty when admin low');
+    const s5 = fresh({ admin: 60, education: 60 }); s5.laws.tax = 'proportional';
+    assert.equal(recalc(s5).rules.tax.collectionMod, 0.12, 'proportional tax improves collection');
+    assert.equal(registry.getLaw('tax', 'consumption'), undefined, 'indirect consumption tax replaced by proportional tax');
+  }
+});
+
+test('technology tree: 24 nodes, prerequisites, costs, effects and maintenance', () => {
+  assert.equal(registry.techs.length, 24);
+  assert.equal(registry.techs.reduce((s, t) => s + t.cost, 0), 3120);
+  assert.ok(registry.techs.every((t) => t.tier >= 1 && t.tier <= 8), 'three branches eight tiers');
+  {
+    const s = fresh({ techPoints: 10 });
+    assert.equal(commandResearchTech(s, 'seed', registry).reason, 'insufficient_tech_points');
+    s.techPoints = 100;
+    assert.equal(commandResearchTech(s, 'fertilizer', registry).reason, 'prerequisite_unmet');
+    const agTechBefore = s.sectors.agriculture.tech;
+    assert.equal(commandResearchTech(s, 'seed', registry).ok, true);
+    assert.ok(s.techs.includes('seed') && s.techPoints === 70, 'TP deducted and tech stored');
+    assert.equal(s.sectors.agriculture.tech, agTechBefore + 2, 'seed grants +2 agricultural tech');
+    assert.equal(resolveRules(s, registry).tech.effA, 0.04, 'seed gives +4% agricultural efficiency');
+    assert.equal(commandResearchTech(s, 'fertilizer', registry).ok, true);
+    assert.equal(commandResearchTech(s, 'seed', registry).reason, 'already_researched');
+  }
+  {
+    const s = fresh({ techPoints: 10000, admin: 60, education: 60 });
+    for (const t of [...registry.techs].sort((a, b) => a.tier - b.tier || a.cost - b.cost)) {
+      const res = commandResearchTech(s, t.id, registry);
+      assert.equal(res.ok, true, 'research ' + t.id + ' ' + res.reason);
+    }
+    const rules = resolveRules(s, registry);
+    assert.equal(s.techs.length, 24);
+    assert.ok(Math.abs(rules.tech.effA - 0.75) < 1e-9, 'effA sum=' + rules.tech.effA);
+    assert.ok(Math.abs(rules.tech.effI - 0.86) < 1e-9, 'effI sum=' + rules.tech.effI);
+    assert.ok(Math.abs(rules.tech.maintA - 0.16) < 1e-9 && Math.abs(rules.tech.maintI - 0.21) < 1e-9, 'maint sums');
+    assert.ok(Math.abs(rules.tech.tpRate - 4.2) < 1e-9, 'tpRate sum=' + rules.tech.tpRate);
+    assert.equal(s.techPoints, 10000 - 3120, 'total tech cost 3120');
+    assert.ok(s.railLevel >= 0 && s.agLand >= 100 && s.education > 30, 'onResearch resource effects applied');
+    const snap = selectSnapshot(s, registry);
+    assert.ok(Number.isFinite(snap.economy.gdp) && Number.isFinite(snap.economy.agPotential) && Number.isFinite(snap.economy.indPotential), 'metrics finite with all techs');
+  }
+  {
+    const control = fresh({ admin: 60, education: 60 }); control.techs = []; recalc(control);
+    const withChem = fresh({ admin: 60, education: 60 }); withChem.techs = ['chem']; recalc(withChem);
+    const eb = selectSnapshot(control, registry).economy;
+    const ec = selectSnapshot(withChem, registry).economy;
+    assert.ok(ec.indPotential > eb.indPotential, 'chem raises industrial potential');
+    assert.ok(ec.maintenanceGoods < eb.maintenanceGoods, 'chem reduces maintenance goods demand');
+    const base = fresh({ admin: 60, education: 60 }); recalc(base);
+    const wtp = fresh({ admin: 60, education: 60 }); wtp.techs = ['publicEdu', 'lab', 'academy', 'extension', 'electric']; recalc(wtp);
+    assert.ok(tp(wtp) > tp(base) + 1.0, 'tpRate nodes raise tech point gain');
+  }
+});
+
+test('events: all 27 events resolve cleanly with consistent descriptive text', () => {
+  assert.equal(registry.events.length, 27);
+  for (const ev of registry.events) {
+    assert.ok(ev.choices.length >= 2, 'event at least 2 choices ' + ev.id);
+    for (const choice of ev.choices) {
+      assert.ok(describeEventChoice(choice, registry).length > 0, `event choice description ${ev.id}.${choice.id}`);
+    }
+    for (let idx = 0; idx < ev.choices.length; idx++) {
+      const s = fresh({ education: 50, admin: 60, techPoints: 40, treasury: 200, politicalCapital: 60 });
+      s.currentEvent = ev.id;
+      const res = commandResolveEvent(s, idx, registry);
+      assert.equal(res.ok, true, `event resolved ${ev.id}#${idx}`);
+      assert.equal(s.currentEvent, null);
+      const m = selectSnapshot(s, registry).metrics;
+      assert.ok(Number.isFinite(m.gdp) && Number.isFinite(s.stability) && Number.isFinite(s.techPoints), `event outcome finite ${ev.id}#${idx}`);
+    }
+  }
+  {
+    const s = fresh();
+    const seq: string[] = [];
+    for (let i = 0; i < 320; i++) {
+      if (s.currentEvent) { seq.push(s.currentEvent); commandResolveEvent(s, 0, registry); }
+      if (s.pendingReport) commandDismissReport(s);
+      if (s.gameOver) break;
+      commandAdvanceTurn(s, registry);
+    }
+    if (s.currentEvent) seq.push(s.currentEvent);
+    let consecutive = 0;
+    for (let i = 1; i < seq.length; i++) if (seq[i] === seq[i - 1]) consecutive++;
+    assert.equal(consecutive, 0, 'events never consecutive');
+    assert.ok(seq.length >= 15, 'events trigger across 320 turns, got ' + seq.length);
+    assert.ok(new Set(seq).size >= 8, 'event variety, got ' + new Set(seq).size + ' types');
+  }
+  {
+    const evById = (id: string) => registry.events.find((e) => e.id === id)!;
+    const cond = (s: GameState, id: string) => evaluateCondition(evById(id).condition, { state: s, content: registry, metrics: selectSnapshot(s, registry).metrics });
+    const sf = fresh({ turn: 10 });
+    if (evById('factory')) {
+      assert.equal(cond(sf, 'factory'), true, 'factory event available under workshop relation');
+      sf.sectors.industry.relation = 'corporate';
+      assert.equal(cond(sf, 'factory'), false, 'factory event suppressed once corporate relation is active');
+    }
+    const ss = fresh({ turn: 30, admin: 60 }); ss.groups.workers.organization = 50;
+    if (evById('strike')) {
+      assert.equal(cond(ss, 'strike'), true, 'strike event available with high worker organization');
+      ss.laws.labor = 'factory';
+      assert.equal(cond(ss, 'strike'), false, 'strike event suppressed under factory law');
+    }
+    const sp = fresh({ turn: 40, techs: ['seed', 'standard', 'publicEdu', 'fertilizer', 'steam'] });
+    assert.equal(cond(sp, 'patent'), true, 'patent event available with enough techs');
+    const sp2 = fresh({ turn: 40, techs: ['seed'] });
+    assert.equal(cond(sp2, 'patent'), false, 'patent event requires 5 techs');
+  }
+});
+
+test('policy chains: property tax, luxury tax, land annuity, AgriCorp and quarterly accounting', () => {
+  {
+    const s = fresh({ admin: 60, education: 60 }); s.laws.tax = 'property';
+    const e = recalc(s).economy;
+    const ep = recalc(fresh({ admin: 60, education: 60 })).economy;
+    const wealthTaxSum = Object.values(e.wealthTaxPaid).reduce((a, b) => a + b, 0);
+    assert.ok(e.wealthTaxRevenue > 0, 'property tax yields wealth-tax revenue');
+    assert.ok(Math.abs(wealthTaxSum - e.wealthTaxRevenue) < 1e-9, 'wealth-tax revenue aggregation');
+    assert.ok(e.taxRevenue > ep.taxRevenue, 'property tax revenue exceeds poll tax at high admin');
+    const snap = selectSnapshot(s, registry);
+    assert.ok(Math.abs(snap.metrics.economy.taxRevenue - e.taxRevenue) < 1e-9, 'metrics tax revenue includes wealth tax');
+  }
+  {
+    const s1 = fresh({ admin: 60, education: 60 }); s1.sectors.agriculture.relation = 'smallholder'; s1.landAnnuity = 0;
+    const s2 = fresh({ admin: 60, education: 60 }); s2.sectors.agriculture.relation = 'smallholder'; s2.landAnnuity = 3.2;
+    const e1 = selectSnapshot(s1, registry).economy;
+    const e2 = selectSnapshot(s2, registry).economy;
+    const d = e2.incomes.landlords - e1.incomes.landlords;
+    assert.ok(Math.abs(d - 0.8) < 0.03, 'land annuity is annual amount paid quarterly, got ' + d);
+    const s3 = fresh({ admin: 60, education: 60 }); s3.sectors.agriculture.relation = 'smallholder'; s3.landAnnuity = 3.2;
+    s3.pendingReform = { kind: 'relation', key: 'agriculture', target: 'estate', support: 60, cost: 12, name: '地主租佃庄园', remaining: 0, duration: 3 };
+    completeReform(s3, registry);
+    assert.ok(s3.sectors.agriculture.relation === 'estate' && s3.landAnnuity === 0, 'returning to estate cancels land annuity');
+  }
+  {
+    const corp = fresh({ admin: 60, education: 60 }); corp.sectors.agriculture.relation = 'agriCorp'; recalc(corp);
+    const estate = fresh({ admin: 60, education: 60 }); estate.sectors.agriculture.relation = 'estate'; recalc(estate);
+    const ec = selectSnapshot(corp, registry).economy;
+    const ee = selectSnapshot(estate, registry).economy;
+    assert.ok(ec.distributionA.capitalists > 0, 'AgriCorp pays capitalists');
+    assert.ok(ec.distributionA.retained > ee.distributionA.retained, 'AgriCorp retains more for investment');
+    assert.ok(ec.privateA > ee.privateA, 'AgriCorp private investment higher');
+    const coop = fresh({ admin: 60, education: 60 }); coop.sectors.agriculture.relation = 'coop'; recalc(coop);
+    const ecp = selectSnapshot(coop, registry).economy;
+    assert.ok(ecp.distributionA.peasants > 0 && ecp.distributionA.retained > 0, 'cooperative distributes to peasants and retained');
+  }
+});
+
+test('policy toolbox: six tools, costs, cooldown, target group and special limits', () => {
+  const tools = registry.tools.map((t) => t.id);
+  assert.deepEqual(tools, ['luxuryTax', 'agitate', 'exportPromo', 'factoryJobs', 'reclaim', 'railway']);
+  {
+    const s = fresh(); const before = selectSnapshot(s, registry).economy;
+    assert.equal(canUseTool(s, 'luxuryTax', registry).ok, true);
+    const res = commandUseTool(s, 'luxuryTax', undefined, registry);
+    assert.equal(res.ok, true);
+    assert.equal(s.toolCooldowns.luxuryTax, 4);
+    const checkCd = canUseTool(s, 'luxuryTax', registry);
+    assert.equal(checkCd.ok, false);
+    if (!checkCd.ok) assert.equal(checkCd.reason, 'cooldown');
+    const after = selectSnapshot(s, registry).economy;
+    assert.ok(after.luxuryTaxRevenue > before.luxuryTaxRevenue, 'luxury tax tool raises luxury tax revenue');
+    assert.ok(s.politicalCapital < 45 && s.treasury < 180, 'tool consumes political capital and treasury');
+    assert.ok(s.logs[0].category === 'tool' && s.logs[0].details.length > 0, 'tool logged in detail');
+    assert.equal(s.toolHistory.at(-1)?.toolId, 'luxuryTax');
+  }
+  {
+    const s = fresh();
+    assert.equal(commandUseTool(s, 'agitate', undefined, registry).reason, 'invalid_target');
+    assert.equal(commandUseTool(s, 'agitate', 'nobody', registry).reason, 'invalid_target');
+    const before = s.groups.workers.approval;
+    const res = commandUseTool(s, 'agitate', 'workers', registry);
+    assert.equal(res.ok, true);
+    assert.ok(s.groups.workers.approval > before + 5, 'agitate raises target approval');
+    assert.ok(s.groups.workers.organization > 25.5, 'agitate raises target organization');
+    assert.equal(s.toolHistory.at(-1)?.targetGroup, 'workers');
+  }
+  {
+    const s = fresh();
+    const before = selectSnapshot(s, registry).economy.exports;
+    assert.equal(commandUseTool(s, 'exportPromo', undefined, registry).ok, true);
+    assert.ok(selectSnapshot(s, registry).economy.exports > before * 1.5, 'export promotion raises export demand');
+    assert.ok(selectSnapshot(s, registry).rules.trade.exportBoost >= 0.8, 'export boost active');
+  }
+  {
+    const s = fresh();
+    assert.equal(commandUseTool(s, 'factoryJobs', undefined, registry).ok, true);
+    assert.ok(selectSnapshot(s, registry).rules.labor.migrationBoost > 0.9, 'factory jobs raises migration boost');
+  }
+  {
+    const low = fresh({ admin: 10 });
+    assert.equal(commandUseTool(low, 'reclaim', undefined, registry).reason, 'requirement_unmet');
+    assert.equal(commandUseTool(low, 'railway', undefined, registry).reason, 'requirement_unmet');
+    const s = fresh({ admin: 45 });
+    const landBefore = s.agLand;
+    assert.equal(commandUseTool(s, 'reclaim', undefined, registry).ok, true);
+    assert.equal(s.agLand, landBefore + 4, 'reclaim raises agLand by 4');
+    assert.equal(commandUseTool(s, 'reclaim', undefined, registry).reason, 'cooldown');
+    assert.equal(commandUseTool(s, 'railway', undefined, registry).ok, true);
+    assert.equal(s.railLevel, 1, 'railway raises railLevel by 1');
+    s.toolCooldowns.railway = 0; s.railLevel = 5;
+    assert.equal(commandUseTool(s, 'railway', undefined, registry).reason, 'tool_unavailable');
+    assert.equal(toolCost(12, selectSnapshot(s, registry).rules) > 0, true);
+  }
+  {
+    const s = fresh(); s.currentEvent = 'seed';
+    assert.equal(commandUseTool(s, 'exportPromo', undefined, registry).reason, 'pending_event');
+    const poor = fresh({ politicalCapital: 0 });
+    assert.equal(commandUseTool(poor, 'exportPromo', undefined, registry).reason, 'insufficient_capital');
+    const broke = fresh({ treasury: 0 });
+    assert.equal(commandUseTool(broke, 'exportPromo', undefined, registry).reason, 'insufficient_treasury');
+  }
+});
+
+test('fiscal policy input, clamping and anti-misclick locks', () => {
+  const s = fresh();
+  assert.equal(commandSetPolicy(s, 'tax', 25, registry).ok, true);
+  assert.equal(s.policies.tax, 25);
+  assert.equal(commandSetPolicy(s, 'tax', 999, registry).ok, true);
+  assert.equal(s.policies.tax, 45, 'clamped to max');
+  assert.equal(commandSetPolicy(s, 'tax', -10, registry).ok, true);
+  assert.equal(s.policies.tax, 5, 'clamped to min');
+  assert.equal(commandSetPolicy(s, 'education', 2.37, registry).ok, true);
+  assert.equal(s.policies.education, 2.5, 'snapped to declared policy step');
+  assert.equal(commandSetPolicy(s, 'education', Number.NaN, registry).ok, false);
+  assert.equal(commandSetPolicy(s, 'unknown', 1, registry).ok, false);
+  assert.equal(commandSetPolicyLock(s, 'tax', true, registry).ok, true);
+  assert.equal(s.policyLocks.tax, true);
+  const locked = commandSetPolicy(s, 'tax', 20, registry);
+  assert.equal(locked.ok, false);
+  assert.equal(locked.reason, 'policy_locked');
+  assert.equal(s.policies.tax, 5, 'locked policy unchanged');
+  assert.equal(commandSetPolicyLock(s, 'tax', false, registry).ok, true);
+  assert.equal(commandSetPolicy(s, 'tax', 20, registry).ok, true);
+  assert.equal(s.policies.tax, 20);
+});
+
+test('reforms, cooldowns, wage share and quarter-end snapshot consistency', () => {
+  {
+    const s = fresh({ politicalCapital: 100, admin: 10, education: 10 });
+    assert.equal(commandStartReform(s, 'relation', 'industry', 'stateInd', registry).reason, 'requirement_unmet');
+    assert.equal(s.pendingReform, null);
+    const s2 = fresh({ politicalCapital: 100, admin: 100, education: 100 });
+    assert.equal(commandStartReform(s2, 'relation', 'industry', 'stateInd', registry).ok, true);
+    assert.equal(s2.pendingReform?.target, 'stateInd');
+    const s3 = fresh({ politicalCapital: 100, admin: 100, education: 100 });
+    assert.equal(commandStartReform(s3, 'relation', 'agriculture', 'agriCorp', registry).ok, true);
+    assert.equal(s3.pendingReform?.target, 'agriCorp');
+    const s4 = fresh({ politicalCapital: 100, admin: 100, education: 100 });
+    assert.equal(commandStartReform(s4, 'relation', 'agriculture', 'estate', registry).reason, 'same_as_current');
+    assert.equal(s4.pendingReform, null);
+  }
+  {
+    const s = fresh({ politicalCapital: 100, admin: 100, education: 100 });
+    assert.equal(commandStartReform(s, 'law', 'education', 'public', registry).ok, true);
+    assert.equal(commandStartReform(s, 'law', 'admin', 'exam', registry).reason, 'pending_reform');
+    s.pendingReform!.remaining = 0;
+    completeReform(s, registry);
+    assert.equal(s.lawCooldowns.education, 8, 'law group cooldown 8 quarters');
+    assert.equal(commandStartReform(s, 'law', 'education', 'compulsory', registry).reason, 'cooldown');
+    assert.equal(commandStartReform(s, 'law', 'admin', 'exam', registry).ok, true, 'other law group not blocked by group cooldown');
+  }
+  {
+    const s = fresh({ politicalCapital: 100, admin: 100, education: 100 });
+    assert.equal(commandStartReform(s, 'relation', 'agriculture', 'smallholder', registry).ok, true);
+    s.pendingReform!.remaining = 0;
+    completeReform(s, registry);
+    assert.equal(s.relationCooldowns.agriculture, 16, 'relation cooldown 16 quarters');
+    assert.equal(commandStartReform(s, 'relation', 'agriculture', 'agriCorp', registry).reason, 'cooldown');
+    assert.equal(commandStartReform(s, 'relation', 'industry', 'corporate', registry).ok, true, 'other sector available');
+  }
+  {
+    const s = fresh();
+    const rules = resolveRules(s, registry);
+    const ban = fresh({ admin: 60, education: 60 }); ban.laws.labor = 'ban'; ban.sectors.industry.relation = 'corporate';
+    const bar = fresh({ admin: 60, education: 60 }); bar.laws.labor = 'bargaining'; bar.sectors.industry.relation = 'corporate';
+    const shareBan = effectiveWageShare(ban, 'industry', 'corporate', registry, resolveRules(ban, registry));
+    const shareBar = effectiveWageShare(bar, 'industry', 'corporate', registry, resolveRules(bar, registry));
+    assert.ok(shareBar > shareBan + 0.05, 'bargaining raises industrial effective wage share');
+    assert.ok(shareBan > 0 && shareBan < 1);
+    const supportA = supportFor(s, 'law', 'polity', 'constitutional', registry, rules);
+    const supportB = supportFor(s, 'law', 'polity', 'parliamentary', registry, rules);
+    assert.ok(Number.isFinite(supportA) && Number.isFinite(supportB));
+  }
+  {
+    const s = fresh();
+    assert.equal(commandAdvanceTurn(s, registry).ok, true);
+    const snap = selectSnapshot(s, registry);
+    const e = computeEconomy(s, registry, snap.rules, s.reference?.capacityGdp ?? 100);
+    assert.ok(Math.abs(snap.metrics.gdp - e.gdp) < 1e-6, 'quarter-end metrics gdp matches snapshot economy');
+    assert.ok(Math.abs(snap.metrics.economy.taxRevenue - e.taxRevenue) < 1e-6, 'quarter-end metrics tax matches snapshot economy');
+    assert.ok(Number.isFinite(snap.metrics.gdpNom) && Math.abs(snap.metrics.gdpNom - e.gdpNom) < 1e-6, 'nominal gdp in metrics');
+    assert.equal(snap.metrics.population > 6480, true, 'population grows');
+    assert.ok(snap.metrics.exports > 0 && Number.isFinite(snap.metrics.exports));
+    assert.ok(s.logs.length >= 5, 'multi-entry quarterly log, got ' + s.logs.length);
+    const economyLog = s.logs.find((l) => l.category === 'economy');
+    assert.ok(economyLog && economyLog.details.length >= 5 && economyLog.data?.gdp !== undefined, 'structured detailed economy log');
+    assert.ok(s.logs.some((l) => l.category === 'society' && l.details.length >= 7), 'per-group society log details');
+  }
+});
+
+test('value explanations: every key family returns formula, terms and current value', () => {
+  const s = fresh({ politicalCapital: 90, admin: 55, education: 55, treasury: 300 });
+  const snap = selectSnapshot(s, registry);
+  const keys = [
+    'kpi:gdp', 'kpi:living', 'kpi:treasury', 'kpi:stability', 'kpi:politicalCapital', 'kpi:techPoints',
+    'prod:agPotential', 'prod:indPotential', 'prod:agOutput', 'prod:indOutput', 'prod:service', 'prod:laborA', 'prod:laborI',
+    'prod:pfA', 'prod:pfI', 'prod:fitA', 'prod:fitI', 'prod:agRel', 'prod:indRel', 'prod:agriLand', 'prod:railLevel',
+    'market:food', 'market:goods', 'market:cpi', 'fin:taxRevenue', 'fin:stateProfit', 'fin:expenses', 'fin:treasuryNet',
+    'fin:debt', 'fin:collection', 'tech:effA', 'tech:effI',
+    ...registry.groups.flatMap((g) => ['income', 'tax', 'real', 'index', 'approval', 'radicalism', 'organization', 'power', 'wealth', 'unemployment', 'pop'].map((m) => `group:${g.id}:${m}`)),
+    ...registry.policies.map((p) => `policy:${p.key}`),
+    ...registry.tools.map((t) => `tool:${t.id}`),
+    ...registry.lawGroups.slice(0, 3).map((g) => `law:${g.id}:support:${g.options[g.options.length - 1].id}`),
+    'relation:agriculture:support:agriCorp', 'relation:industry:support:corporate'
+  ];
+  for (const key of keys) {
+    const ex = explainMetric(key, s, snap, registry);
+    assert.ok(ex.title && ex.formula && ex.value, `explain ${key}`);
+    assert.ok(ex.terms.length > 0, `explain terms ${key}`);
+  }
+  const ex = explainMetric('kpi:gdp', s, snap, registry);
+  assert.ok(ex.terms.some((t) => t.label.includes('农业')));
+  const unknown = explainMetric('nope', s, snap, registry);
+  assert.ok(unknown.formula.length > 0);
+});
+
+test('endings, early settlement and 80-year tenure', () => {
+  {
+    const s = fresh();
+    for (let i = 0; i < 320; i++) {
+      if (s.currentEvent) commandResolveEvent(s, 0, registry);
+      if (s.pendingReport) commandDismissReport(s);
+      if (s.gameOver) break;
+      commandAdvanceTurn(s, registry);
+    }
+    if (!s.gameOver) finishGame(s, registry);
+    assert.ok(s.ending && s.ending.kind === 'full' && s.ending.years === 80, 'baseline full ending 80 years');
+    assert.ok(['增长与分化', '渐进改良', '未完成的腾飞'].includes(s.ending!.title), 'baseline ending title=' + s.ending!.title);
+    assert.ok(Number.isFinite(s.ending!.score) && s.ending!.score > 0 && s.ending!.score < 160, 'baseline score=' + s.ending!.score);
+  }
+  {
+    const s = fresh();
+    for (let i = 0; i < 4; i++) { if (s.currentEvent) commandResolveEvent(s, 0, registry); commandAdvanceTurn(s, registry); }
+    assert.equal(commandSettle(s, registry).ok, true);
+    assert.ok(s.ending!.kind === 'early' && s.ending!.years === 1 && s.ending!.endedEarly, 'early settle metadata');
+    assert.ok(s.ending!.score < 80, 'early settle score discounted, got ' + s.ending!.score);
+  }
+  {
+    const s = fresh();
+    let guard = 0;
+    while (!s.gameOver && guard < 400) {
+      if (s.currentEvent) commandResolveEvent(s, 0, registry);
+      if (s.pendingReport) commandDismissReport(s);
+      commandAdvanceTurn(s, registry);
+      guard++;
+    }
+    assert.ok(s.gameOver && s.ending!.kind === 'full' && s.turn === 320, 'auto finish at turn 320');
+  }
+});
+
+test('v6 governance reports: every 4 years, pending gate, archive cap, group voices and baseline deltas', () => {
+  const s = fresh();
+  assert.equal(s.schemaVersion, 6);
+  assert.equal(s.reports.length, 0);
+  assert.ok(s.reportBaseline && s.reportBaseline.population > 6000, 'initial report baseline exists');
+  for (let i = 0; i < 16; i++) {
+    if (s.currentEvent) commandResolveEvent(s, 0, registry);
+    assert.equal(commandAdvanceTurn(s, registry).ok, true);
+  }
+  assert.equal(s.turn, 16);
+  assert.ok(s.pendingReport, 'report generated at turn 16');
+  assert.equal(s.reports.length, 1);
+  const r1 = s.reports[0];
+  assert.equal(r1.year, 1854);
+  assert.equal(r1.groups.length, 7);
+  assert.equal(r1.groups.every((g) => g.sentiment.length > 5 && g.expectation.length > 5 && g.mood), true);
+  assert.equal(r1.metrics.population > 6000, true);
+  assert.ok(r1.highlights.length >= 5);
+  assert.ok(r1.prevMetrics.gdp > 0);
+  assert.equal(commandAdvanceTurn(s, registry).reason, 'pending_report');
+  assert.equal(commandChoosePromise(s, 'not-a-promise', registry).ok, false);
+  assert.equal(commandDismissReport(s).ok, true);
+  assert.equal(s.pendingReport, null);
+  assert.equal(commandDismissReport(s).ok, false);
+
+  let guard = 0;
+  while (s.turn < 320 && !s.gameOver && guard++ < 400) {
+    if (s.currentEvent) commandResolveEvent(s, 0, registry);
+    if (s.pendingReport) commandDismissReport(s);
+    const res = commandAdvanceTurn(s, registry);
+    if (!res.ok) break;
+  }
+  assert.equal(s.reports.length, 20, '20 reports over 80 years');
+  assert.equal(s.reports[s.reports.length - 1].year, 1930);
+  assert.ok(s.reports.every((r) => r.groups.length === 7 && r.highlights.length >= 5));
+});
+
+test('v6 policy promises: fulfilled rewards and broken penalties apply only at next report', () => {
+  const reach16 = (): GameState => {
+    const s = fresh();
+    for (let i = 0; i < 16; i++) {
+      if (s.currentEvent) commandResolveEvent(s, 0, registry);
+      commandAdvanceTurn(s, registry);
+    }
+    assert.ok(s.pendingReport);
+    return s;
+  };
+  // 兑现：教育指数目标
+  {
+    const s = reach16();
+    assert.equal(s.pendingReport!.promiseOutcome, undefined);
+    assert.equal(commandChoosePromise(s, 'educationDrive', registry).ok, true);
+    assert.ok(s.activePromise && s.activePromise.promiseId === 'educationDrive' && s.activePromise.dueTurn === 32);
+    assert.equal(commandChoosePromise(s, 'orderShield', registry).ok, false, 'one active promise at a time');
+    commandDismissReport(s);
+    s.politicalCapital = 40;
+    for (let i = 0; i < 15; i++) {
+      if (s.currentEvent) commandResolveEvent(s, 0, registry);
+      if (s.pendingReport) commandDismissReport(s);
+      assert.equal(commandAdvanceTurn(s, registry).ok, true);
+    }
+    s.education = Math.max(s.education, s.activePromise!.baseline.education + 20);
+    if (s.currentEvent) commandResolveEvent(s, 0, registry);
+    assert.equal(commandAdvanceTurn(s, registry).ok, true);
+    assert.equal(s.turn, 32);
+    const outcome = s.pendingReport!.promiseOutcome!;
+    assert.equal(outcome.promiseId, 'educationDrive');
+    assert.equal(outcome.fulfilled, true);
+    assert.equal(s.activePromise, null);
+    assert.ok(s.promiseHistory.length === 1 && s.promiseHistory[0].fulfilled);
+    assert.ok(s.politicalCapital >= 48, 'fulfilled reward political capital, got ' + s.politicalCapital);
+  }
+  // 失信：直接构造到期承诺，验收时扣政治资本、稳定与群体支持
+  {
+    const s = reach16();
+    assert.equal(commandChoosePromise(s, 'educationDrive', registry).ok, true);
+    commandDismissReport(s);
+    s.turn = 32;
+    s.year = 1858;
+    s.pendingReport = null;
+    s.activePromise!.baseline.education = 9999;
+    s.education = 20;
+    s.politicalCapital = 50;
+    s.stability = 60;
+    s.groups.intellectuals.approval = 50;
+    const failed = maybeGenerateReport(s, registry, selectSnapshot(s, registry));
+    assert.ok(failed && failed.promiseOutcome);
+    const outcome = failed!.promiseOutcome!;
+    assert.equal(outcome.fulfilled, false);
+    assert.match(outcome.rewardText, /政治资本 -4/);
+    assert.match(outcome.rewardText, /稳定 -1/);
+    assert.equal(s.politicalCapital, 46);
+    assert.equal(s.stability, 59);
+    assert.equal(s.groups.intellectuals.approval, 47);
+    assert.equal(s.activePromise, null);
+    assert.equal(s.promiseHistory.length, 1);
+    assert.equal(s.promiseHistory[0].fulfilled, false);
+  }
+});
+
+test('v6 identity evolution: country, central organ and ministries follow era, polity and institutions', () => {
+  const s = fresh();
+  const base = resolveIdentity(s, registry);
+  assert.equal(base.country, '澜川帝国');
+  assert.equal(base.centralOrgan, '内政署');
+  assert.equal(base.ministries.agriculture, '农业部');
+  assert.equal(base.ministries.industry, '工务局');
+
+  s.laws.polity = 'constitutional';
+  s.laws.expression = 'censorship';
+  s.pendingReport = null;
+  s.turn = 16;
+  const changed = resolveIdentity(s, registry);
+  assert.equal(changed.country, '澜川立宪王国');
+  assert.equal(changed.centralOrgan, '内阁政务厅');
+  const diffs = diffIdentity(base, changed);
+  assert.ok(diffs.some((d) => d.includes('国号')));
+  assert.ok(diffs.some((d) => d.includes('中央机构')));
+
+  s.laws.polity = 'presidential';
+  s.laws.expression = 'free';
+  s.laws.labor = 'factory';
+  s.laws.welfare = 'universal';
+  s.sectors.agriculture.relation = 'agriCorp';
+  s.railLevel = 3;
+  s.turn = 200;
+  const modern = resolveIdentity(s, registry);
+  assert.equal(modern.country, '澜川工业共和国');
+  assert.equal(modern.ministries.agriculture, '农产公司监理署');
+  assert.equal(modern.ministries.industry, '工业与交通部');
+  assert.equal(modern.ministries.labor, '劳动与社会事务部');
+
+  s.turn = 300;
+  s.laws.polity = 'council';
+  const late = resolveIdentity(s, registry);
+  assert.equal(late.country, '澜川现代委员会国');
+  assert.equal(late.centralOrgan, '联邦委员会秘书厅');
+});

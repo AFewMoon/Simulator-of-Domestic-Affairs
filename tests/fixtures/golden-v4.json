@@ -1,0 +1,3573 @@
+{
+  "initial": {
+    "turn": 0,
+    "year": 1850,
+    "quarter": 1,
+    "gameOver": false,
+    "treasury": 120,
+    "debt": 0,
+    "politicalCapital": 45,
+    "stability": 62,
+    "legitimacy": 58,
+    "education": 28,
+    "infrastructure": 30,
+    "admin": 38,
+    "landAnnuity": 0,
+    "techPoints": 10,
+    "techs": [],
+    "laws": {
+      "suffrage": "estate",
+      "labor": "ban",
+      "tax": "poll",
+      "education": "charity",
+      "research": "guild",
+      "admin": "patronage",
+      "welfare": "parish",
+      "expression": "censorship"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "estate",
+        "tech": 18,
+        "capital": 38,
+        "price": 1,
+        "stock": 12
+      },
+      "industry": {
+        "relation": "workshop",
+        "tech": 16,
+        "capital": 42,
+        "price": 1,
+        "stock": 12
+      }
+    },
+    "eventHistory": [],
+    "lastEvent": null,
+    "metrics": {
+      "gdp": 101.9820914912157,
+      "gdpNom": 101.9820914912157,
+      "gdpGrowth": 0,
+      "living": 100,
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "pfAvg": 34.496153846153845,
+      "pfa": 28.79230769230769,
+      "pfi": 40.2,
+      "gini": 0.4343199288840289,
+      "powers": {
+        "farmers": 12.371406909883879,
+        "workers": 7.036236831746086,
+        "owners": 25.32547215281885,
+        "landlords": 41.934551303727496,
+        "professionals": 13.332332801823691
+      },
+      "groupIndex": {
+        "farmers": 100,
+        "workers": 100,
+        "owners": 100,
+        "landlords": 100,
+        "professionals": 100
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 14.570405994031006,
+      "wealthTaxRevenue": 0,
+      "expenses": 9.305865848573433,
+      "treasuryNet": 5.264540145457573,
+      "cpi": 1,
+      "livingEst": 100
+    },
+    "groups": {
+      "farmers": {
+        "pop": 52,
+        "wealth": 45,
+        "approval": 56,
+        "radicalism": 16,
+        "organization": 18,
+        "realIncome": 0.36110114475959626,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 22,
+        "wealth": 12,
+        "approval": 52,
+        "radicalism": 22,
+        "organization": 25,
+        "realIncome": 0.602479837077076,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 160,
+        "approval": 62,
+        "radicalism": 5,
+        "organization": 30,
+        "realIncome": 1.601736195588932,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 180,
+        "approval": 65,
+        "radicalism": 4,
+        "organization": 32,
+        "realIncome": 5.893565084575706,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 17,
+        "wealth": 50,
+        "approval": 58,
+        "radicalism": 10,
+        "organization": 26,
+        "realIncome": 0.9810866840651485,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": null,
+    "historyLen": 1,
+    "logHead": [
+      "内政署开始二十年施政。任期可随时结算，先看结构、财政与阶层。"
+    ]
+  },
+  "noAction": {
+    "turn": 80,
+    "year": 1870,
+    "quarter": 1,
+    "gameOver": true,
+    "treasury": 493.0291839123017,
+    "debt": 0,
+    "politicalCapital": 100,
+    "stability": 55.58488333676661,
+    "legitimacy": 61.92568672203561,
+    "education": 31.536919193662023,
+    "infrastructure": 34.526378497431374,
+    "admin": 50.43164630163029,
+    "landAnnuity": 0,
+    "techPoints": 425.1715684758128,
+    "techs": [],
+    "laws": {
+      "suffrage": "estate",
+      "labor": "ban",
+      "tax": "poll",
+      "education": "charity",
+      "research": "guild",
+      "admin": "patronage",
+      "welfare": "parish",
+      "expression": "censorship"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "estate",
+        "tech": 33.40649456601596,
+        "capital": 73.03478953282504,
+        "price": 1.05219544189905,
+        "stock": 12.856766012987116
+      },
+      "industry": {
+        "relation": "workshop",
+        "tech": 33.301166792657675,
+        "capital": 55.94325332679098,
+        "price": 1.0537233639489176,
+        "stock": 12.843003567926495
+      }
+    },
+    "eventHistory": [
+      "taxFarm",
+      "intellectuals",
+      "localGov",
+      "tenancy",
+      "research",
+      "machines"
+    ],
+    "lastEvent": "machines",
+    "metrics": {
+      "gdp": 107.95421636350325,
+      "gdpNom": 112.48564572738884,
+      "gdpGrowth": 0.06336300286000629,
+      "living": 103.40679846616234,
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "pfAvg": 48.195253432611246,
+      "pfa": 46.556747740101216,
+      "pfi": 49.833759125121276,
+      "gini": 0.41713518461763116,
+      "powers": {
+        "farmers": 9.076344602466605,
+        "workers": 5.623018117954272,
+        "owners": 21.838899404482074,
+        "landlords": 47.953513412268315,
+        "professionals": 15.508224462828727
+      },
+      "groupIndex": {
+        "farmers": 104.88642085049007,
+        "workers": 102.56415583135538,
+        "owners": 104.52855080548875,
+        "landlords": 95.68174454233814,
+        "professionals": 101.7793351337198
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 16.94536657438673,
+      "wealthTaxRevenue": 0,
+      "expenses": 10.264315172624233,
+      "treasuryNet": 6.681051401762495,
+      "cpi": 1.0448245022291527,
+      "livingEst": 103.40679846616234
+    },
+    "groups": {
+      "farmers": {
+        "pop": 49.904515502433405,
+        "wealth": 55.26412125029009,
+        "approval": 29.44943228137164,
+        "radicalism": 35.85427895025935,
+        "organization": 5.199999999999989,
+        "realIncome": 0.3783807376084148,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 23.35948833436179,
+        "wealth": 16.66053389105739,
+        "approval": 32.47821165769475,
+        "radicalism": 31.59271649471821,
+        "organization": 15.399999999999931,
+        "realIncome": 0.6174345894735854,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 230.17646462757807,
+        "approval": 71.74395633288448,
+        "radicalism": 1.290134272687536,
+        "organization": 28.400000000000034,
+        "realIncome": 1.6731128711620982,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 358.6619323922915,
+        "approval": 81.94785240466892,
+        "radicalism": 1.2900980805884696,
+        "organization": 30.400000000000034,
+        "realIncome": 5.639452410325734,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 17.735996163204813,
+        "wealth": 103.62416414425864,
+        "approval": 37.88836660530207,
+        "radicalism": 23.2449330448853,
+        "organization": 27.97621583892017,
+        "realIncome": 0.9990662359251041,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "停滞的任期",
+      "score": 65,
+      "kind": "full",
+      "years": 20,
+      "annualGrowth": 0.28495517979156837,
+      "totalGrowth": 5.856052552915103,
+      "gini": 0.41713518461763116
+    },
+    "historyLen": 81,
+    "logHead": [
+      "任期届满：停滞的任期。年均实际增长 0.28%，综合评价 65。",
+      "年度盘点：生产总值 108.0，民生 103.4，平均生产力 48.2，科技点 425。",
+      "新式农机示范：补贴农机采购。国库 −15，农业技术 +2，资产者支持 +2。"
+    ],
+    "log": []
+  },
+  "A": {
+    "turn": 80,
+    "year": 1870,
+    "quarter": 1,
+    "gameOver": true,
+    "treasury": 445.80273716118484,
+    "debt": 0,
+    "politicalCapital": 100,
+    "stability": 67.94126796530912,
+    "legitimacy": 71.66289294618466,
+    "education": 64.87707430958228,
+    "infrastructure": 42.07034265981634,
+    "admin": 65.06021949012107,
+    "landAnnuity": 3.823325318771267,
+    "techPoints": 15.481725142583604,
+    "techs": [
+      "seed",
+      "standard",
+      "publicEdu",
+      "adminSci",
+      "fertilizer",
+      "steam",
+      "lab",
+      "mechanization",
+      "chem",
+      "academy",
+      "extension"
+    ],
+    "laws": {
+      "suffrage": "census",
+      "labor": "factory",
+      "tax": "income",
+      "education": "public",
+      "research": "patent",
+      "admin": "exam",
+      "welfare": "poor",
+      "expression": "limited"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "smallholder",
+        "tech": 53.27947266718979,
+        "capital": 65.98944880505874,
+        "price": 1.0794760920479285,
+        "stock": 12.005415773637509
+      },
+      "industry": {
+        "relation": "coop",
+        "tech": 56.6447270163806,
+        "capital": 77.10412932184678,
+        "price": 0.8657325257699163,
+        "stock": 33.66832242343823
+      }
+    },
+    "eventHistory": [
+      "schools",
+      "machines",
+      "localGov",
+      "research",
+      "wages",
+      "patent"
+    ],
+    "lastEvent": "patent",
+    "metrics": {
+      "gdp": 151.3171338016499,
+      "gdpNom": 151.00277395244555,
+      "gdpGrowth": 0.3161521874357698,
+      "living": 240.50114360890402,
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "pfAvg": 65.25163214999132,
+      "pfa": 63.24230537937336,
+      "pfi": 67.26095892060928,
+      "gini": 0.11074665389473258,
+      "powers": {
+        "farmers": 31.651854417283797,
+        "workers": 22.74784543304894,
+        "owners": 11.462391097539843,
+        "landlords": 11.734418598068112,
+        "professionals": 22.403490454059316
+      },
+      "groupIndex": {
+        "farmers": 370.6421452777597,
+        "workers": 194.94233997115538,
+        "owners": 1.5568216821703613,
+        "landlords": 3.2182066264320164,
+        "professionals": 122.93380668766396
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 30.241515699220493,
+      "wealthTaxRevenue": 0,
+      "expenses": 23.40542996262906,
+      "treasuryNet": 6.836085736591432,
+      "cpi": 1.0034316083573356,
+      "livingEst": 240.50114360890402
+    },
+    "groups": {
+      "farmers": {
+        "pop": 44.73604430895414,
+        "wealth": 97.41558690410587,
+        "approval": 97.6266734990597,
+        "radicalism": 0.008272281502411738,
+        "organization": 27.43999999999999,
+        "realIncome": 1.3326037197287999,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 24.455293369184393,
+        "wealth": 16.477610780240482,
+        "approval": 100,
+        "radicalism": 0.04524446930014129,
+        "organization": 40.28999999999998,
+        "realIncome": 1.173143652470454,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 195.31283157376296,
+        "approval": 12.354024550285583,
+        "radicalism": 54.194183297504686,
+        "organization": 29.380000000000038,
+        "realIncome": 0.024881445255756904,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 178.31218550954065,
+        "approval": 0,
+        "radicalism": 88.17701977958403,
+        "organization": 31.380000000000038,
+        "realIncome": 0.18971205646483993,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 21.808662321861448,
+        "wealth": 106.05754928824234,
+        "approval": 83.03295544710578,
+        "radicalism": 0.04107760320884964,
+        "organization": 30.72650574416093,
+        "realIncome": 1.2053316578390847,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "协同现代化",
+      "score": 92,
+      "kind": "full",
+      "years": 20,
+      "annualGrowth": 1.9924935255476006,
+      "totalGrowth": 48.37618212084198,
+      "gini": 0.11074665389473258
+    },
+    "historyLen": 81,
+    "logHead": [
+      "任期届满：协同现代化。年均实际增长 1.99%，综合评价 92。",
+      "年度盘点：生产总值 151.3，民生 240.5，平均生产力 65.3，科技点 15。",
+      "研究完成《农技推广体系》：农业技术 +4、农业投入产出率 +8%、教育 +2、科技点/季 +0.2。"
+    ],
+    "log": [
+      "0 ok 私人股份公司",
+      "t3 科技《良种选育》",
+      "4 ok 公共学校制",
+      "t7 科技《标准化生产》",
+      "8 ok 专利特许制",
+      "t11 科技《公共教育体系》",
+      "12 ok 小农经济",
+      "t17 科技《统计与行政科学》",
+      "17 ok 工会合法",
+      "21 ok 考试录用制",
+      "t25 科技《化肥与轮作》",
+      "26 ok 累进所得税",
+      "31 ok 济贫法",
+      "t32 科技《蒸汽动力与机械》",
+      "36 ok 财产资格选举",
+      "t40 科技《实验与专利制度》",
+      "48 ok 有限出版自由",
+      "t50 科技《农业机械化》",
+      "56 ok 工人合作社",
+      "t58 科技《化学与冶金》",
+      "64 ok 工厂法与工时限制",
+      "t69 科技《学术共同体》",
+      "t78 科技《农技推广体系》"
+    ]
+  },
+  "B": {
+    "turn": 80,
+    "year": 1870,
+    "quarter": 1,
+    "gameOver": true,
+    "treasury": 342.14273395946236,
+    "debt": 0,
+    "politicalCapital": 100,
+    "stability": 66.47616682948434,
+    "legitimacy": 69.94695263993718,
+    "education": 77.22889921377794,
+    "infrastructure": 39.80715341110069,
+    "admin": 74.00179692199029,
+    "landAnnuity": 3.9796054385281234,
+    "techPoints": 56.51077213282879,
+    "techs": [
+      "seed",
+      "standard",
+      "publicEdu",
+      "adminSci",
+      "fertilizer",
+      "steam",
+      "lab",
+      "mechanization",
+      "chem",
+      "academy",
+      "extension"
+    ],
+    "laws": {
+      "suffrage": "census",
+      "labor": "tolerate",
+      "tax": "income",
+      "education": "compulsory",
+      "research": "patent",
+      "admin": "civil",
+      "welfare": "social",
+      "expression": "censorship"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "smallholder",
+        "tech": 55.31195012068593,
+        "capital": 67.14661262003239,
+        "price": 1.0827372651677205,
+        "stock": 12.005688091082675
+      },
+      "industry": {
+        "relation": "coop",
+        "tech": 58.802428810722986,
+        "capital": 74.90462611044754,
+        "price": 0.8960198568048054,
+        "stock": 30.270338390171567
+      }
+    },
+    "eventHistory": [
+      "localGov",
+      "wages",
+      "patent",
+      "machines",
+      "factory",
+      "schools"
+    ],
+    "lastEvent": "schools",
+    "metrics": {
+      "gdp": 155.652364068447,
+      "gdpNom": 156.99683280620246,
+      "gdpGrowth": 0.39250116810045643,
+      "living": 237.83110868729113,
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "pfAvg": 67.97644370904614,
+      "pfa": 65.98662278955402,
+      "pfi": 69.96626462853826,
+      "gini": 0.10102096156781538,
+      "powers": {
+        "farmers": 31.47432255390598,
+        "workers": 22.04943912649071,
+        "owners": 11.314259826267275,
+        "landlords": 12.058652430372018,
+        "professionals": 23.103326062964026
+      },
+      "groupIndex": {
+        "farmers": 361.2281648515405,
+        "workers": 195.74410886516952,
+        "owners": 0.9399425658148445,
+        "landlords": 3.07212281321079,
+        "professionals": 132.1733324073728
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 32.64358395742861,
+      "wealthTaxRevenue": 0,
+      "expenses": 24.648502750573787,
+      "treasuryNet": 7.995081206854824,
+      "cpi": 1.0143114528836878,
+      "livingEst": 237.83110868729113
+    },
+    "groups": {
+      "farmers": {
+        "pop": 44.577045391797284,
+        "wealth": 97.97330398822757,
+        "approval": 95.6722857802915,
+        "radicalism": 0.01791117925327688,
+        "organization": 24.73999999999998,
+        "realIncome": 1.300517659256583,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 24.03245386685401,
+        "wealth": 16.72220475250643,
+        "approval": 100,
+        "radicalism": 0.06989483520300066,
+        "organization": 36.89000000000004,
+        "realIncome": 1.1733721850671086,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 190.9691541766383,
+        "approval": 9.495255633428352,
+        "radicalism": 64.00745315096569,
+        "organization": 28.400000000000034,
+        "realIncome": 0.015013399860260377,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 185.06633143324245,
+        "approval": 0.000996141828220437,
+        "radicalism": 89.96111476747514,
+        "organization": 30.400000000000034,
+        "realIncome": 0.18114914745621355,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 22.390500741348735,
+        "wealth": 109.43133135092428,
+        "approval": 80.42026630269045,
+        "radicalism": 1.1394590728815872,
+        "organization": 30.297557969822282,
+        "realIncome": 1.294364663936699,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "协同现代化",
+      "score": 92,
+      "kind": "full",
+      "years": 20,
+      "annualGrowth": 2.136645554061034,
+      "totalGrowth": 52.62715423114679,
+      "gini": 0.10102096156781538
+    },
+    "historyLen": 81,
+    "logHead": [
+      "任期届满：协同现代化。年均实际增长 2.14%，综合评价 92。",
+      "年度盘点：生产总值 155.7，民生 237.8，平均生产力 68.0，科技点 57。",
+      "公共学校提案：扩建公共学校。国库 −12，教育 +3，行政 +1，知识分子支持 +3。"
+    ],
+    "log": [
+      "0 ok 私人股份公司",
+      "t3 科技《良种选育》",
+      "4 ok 公共学校制",
+      "t7 科技《标准化生产》",
+      "8 ok 专利特许制",
+      "t11 科技《公共教育体系》",
+      "12 no 开放科学共同体",
+      "t16 科技《统计与行政科学》",
+      "16 ok 小农经济",
+      "20 ok 工会合法",
+      "t24 科技《化肥与轮作》",
+      "24 ok 考试录用制",
+      "28 ok 累进所得税",
+      "t30 科技《蒸汽动力与机械》",
+      "32 ok 济贫法",
+      "t36 科技《实验与专利制度》",
+      "36 ok 财产资格选举",
+      "44 ok 义务教育",
+      "t46 科技《农业机械化》",
+      "50 ok 工人合作社",
+      "t54 科技《化学与冶金》",
+      "58 ok 职业文官制",
+      "t64 科技《学术共同体》",
+      "64 ok 社会保险",
+      "t74 科技《农技推广体系》"
+    ]
+  },
+  "C": {
+    "turn": 80,
+    "year": 1870,
+    "quarter": 1,
+    "gameOver": true,
+    "treasury": 931.234550813128,
+    "debt": 0,
+    "politicalCapital": 100,
+    "stability": 65.54177675738819,
+    "legitimacy": 67.18010430410487,
+    "education": 60.26890638456975,
+    "infrastructure": 48.482712197843874,
+    "admin": 61.6697173976856,
+    "landAnnuity": 4.028796153436394,
+    "techPoints": 64.79721733395087,
+    "techs": [
+      "standard",
+      "seed",
+      "publicEdu",
+      "steam",
+      "adminSci",
+      "fertilizer",
+      "lab",
+      "chem",
+      "academy",
+      "electric"
+    ],
+    "laws": {
+      "suffrage": "census",
+      "labor": "factory",
+      "tax": "income",
+      "education": "public",
+      "research": "academy",
+      "admin": "civil",
+      "welfare": "social",
+      "expression": "limited"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "smallholder",
+        "tech": 44.01107207706657,
+        "capital": 73.50248723948836,
+        "price": 1.0610468417192367,
+        "stock": 12.003552127921353
+      },
+      "industry": {
+        "relation": "state",
+        "tech": 58.26177079821668,
+        "capital": 99.03973859165082,
+        "price": 0.7895738204707572,
+        "stock": 40
+      }
+    },
+    "eventHistory": [
+      "localGov",
+      "machines",
+      "research",
+      "wages",
+      "patent",
+      "schools"
+    ],
+    "lastEvent": "schools",
+    "metrics": {
+      "gdp": 164.93475915730576,
+      "gdpNom": 156.63720383007654,
+      "gdpGrowth": 0.37621669347995823,
+      "living": 215.42639376957308,
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "pfAvg": 63.05709469821733,
+      "pfa": 58.094696819856466,
+      "pfi": 68.01949257657819,
+      "gini": 0.16250837060626175,
+      "powers": {
+        "farmers": 31.496210926881567,
+        "workers": 19.022356907637707,
+        "owners": 10.004715938014236,
+        "landlords": 12.819302419086082,
+        "professionals": 26.657413808380404
+      },
+      "groupIndex": {
+        "farmers": 358.2346275230543,
+        "workers": 144.0367535659374,
+        "owners": 0.8382826577747908,
+        "landlords": 2.828225738674481,
+        "professionals": 107.87624824876987
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 37.14994391380894,
+      "wealthTaxRevenue": 0,
+      "expenses": 26.158413039622786,
+      "treasuryNet": 22.804378794461023,
+      "cpi": 0.9704479090868073,
+      "livingEst": 215.42639376957308
+    },
+    "groups": {
+      "farmers": {
+        "pop": 42.95642652243869,
+        "wealth": 84.98183721627784,
+        "approval": 96.29693485072421,
+        "radicalism": 0.03936025045995245,
+        "organization": 29.32000000000003,
+        "realIncome": 1.288949402377934,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 26.434783975466647,
+        "wealth": 11.224799461480838,
+        "approval": 84.63728725888086,
+        "radicalism": 0.04624999132998643,
+        "organization": 39.91999999999997,
+        "realIncome": 0.8649501996482423,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 191.5109196338387,
+        "approval": 7.014104433317732,
+        "radicalism": 54.288803267120905,
+        "organization": 29.52000000000004,
+        "realIncome": 0.013393802896878304,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 186.2172873883049,
+        "approval": 0,
+        "radicalism": 88.69762523627848,
+        "organization": 31.52000000000004,
+        "realIncome": 0.16664876441653348,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 21.608789502094627,
+        "wealth": 93.13766942094044,
+        "approval": 78.51716984132938,
+        "radicalism": 0.03892257863540881,
+        "organization": 30.686119529426936,
+        "realIncome": 1.057644067266418,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "协同现代化",
+      "score": 91,
+      "kind": "full",
+      "years": 20,
+      "annualGrowth": 2.432887149068752,
+      "totalGrowth": 61.72913964165223,
+      "gini": 0.16250837060626175
+    },
+    "historyLen": 81,
+    "logHead": [
+      "任期届满：协同现代化。年均实际增长 2.43%，综合评价 91。",
+      "年度盘点：生产总值 164.9，民生 215.4，平均生产力 63.1，科技点 65。",
+      "公共学校提案：扩建公共学校。国库 −12，教育 +3，行政 +1，知识分子支持 +3。"
+    ],
+    "log": [
+      "0 ok 私人股份公司",
+      "t3 科技《标准化生产》",
+      "4 ok 考试录用制",
+      "t8 科技《良种选育》",
+      "8 ok 公共学校制",
+      "12 ok 专利特许制",
+      "t15 科技《公共教育体系》",
+      "16 ok 工厂法与工时限制",
+      "t21 科技《蒸汽动力与机械》",
+      "21 ok 小农经济",
+      "26 ok 累进所得税",
+      "t27 科技《统计与行政科学》",
+      "31 ok 济贫法",
+      "t33 科技《化肥与轮作》",
+      "36 ok 财产资格选举",
+      "t41 科技《实验与专利制度》",
+      "44 ok 有限出版自由",
+      "t51 科技《化学与冶金》",
+      "t60 科技《学术共同体》",
+      "60 ok 国营计划工业",
+      "64 ok 职业文官制",
+      "68 ok 国家科研院",
+      "72 ok 社会保险",
+      "t73 科技《电气化》"
+    ]
+  },
+  "D": {
+    "turn": 80,
+    "year": 1870,
+    "quarter": 1,
+    "gameOver": true,
+    "treasury": 608.1985542160188,
+    "debt": 0,
+    "politicalCapital": 100,
+    "stability": 70.8762514662481,
+    "legitimacy": 74.60557119023282,
+    "education": 74.46030008065544,
+    "infrastructure": 42.447540867935814,
+    "admin": 70.92647043576338,
+    "landAnnuity": 3.7940603838795917,
+    "techPoints": 28.740783423816833,
+    "techs": [
+      "seed",
+      "standard",
+      "publicEdu",
+      "adminSci",
+      "fertilizer",
+      "steam",
+      "lab",
+      "mechanization",
+      "chem",
+      "academy",
+      "extension"
+    ],
+    "laws": {
+      "suffrage": "census",
+      "labor": "bargaining",
+      "tax": "income",
+      "education": "compulsory",
+      "research": "patent",
+      "admin": "civil",
+      "welfare": "social",
+      "expression": "limited"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "coop",
+        "tech": 58.35428289742358,
+        "capital": 69.30164379625674,
+        "price": 1.0942940999730086,
+        "stock": 12.007254007884285
+      },
+      "industry": {
+        "relation": "coop",
+        "tech": 55.24132411346717,
+        "capital": 67.32643889843771,
+        "price": 1.0150555651828546,
+        "stock": 22.549056768740442
+      }
+    },
+    "eventHistory": [
+      "factory",
+      "wages",
+      "patent",
+      "machines",
+      "localGov",
+      "schools"
+    ],
+    "lastEvent": "schools",
+    "metrics": {
+      "gdp": 151.09601707377445,
+      "gdpNom": 158.50262752668422,
+      "gdpGrowth": 0.39497679157978194,
+      "living": 221.69191967438388,
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "pfAvg": 67.77155792405017,
+      "pfa": 67.50865469247486,
+      "pfi": 68.03446115562548,
+      "gini": 0.08968869245937366,
+      "powers": {
+        "farmers": 34.56849485097743,
+        "workers": 22.738762259849903,
+        "owners": 11.206496510184051,
+        "landlords": 8.41707681272284,
+        "professionals": 23.06916956626579
+      },
+      "groupIndex": {
+        "farmers": 329.7777224599857,
+        "workers": 197.3453495497482,
+        "owners": 2.1363782816705417,
+        "landlords": 2.9059121776074823,
+        "professionals": 116.1655117036596
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 41.08680533123559,
+      "wealthTaxRevenue": 0,
+      "expenses": 28.84747820985653,
+      "treasuryNet": 12.239327121379059,
+      "cpi": 1.0563784245400112,
+      "livingEst": 221.69191967438388
+    },
+    "groups": {
+      "farmers": {
+        "pop": 45.336862479016254,
+        "wealth": 86.10657034438363,
+        "approval": 99.39289189340936,
+        "radicalism": 0.006788225423719243,
+        "organization": 34.58999999999999,
+        "realIncome": 1.1838578058481946,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 23.29787160913271,
+        "wealth": 12.856461025675928,
+        "approval": 100,
+        "radicalism": 0.009458221795144718,
+        "organization": 46.94,
+        "realIncome": 1.1893024832146541,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 192.41100178548774,
+        "approval": 2.8817294595823104,
+        "radicalism": 77.70890246603369,
+        "organization": 29.87000000000004,
+        "realIncome": 0.034121500232002375,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 176.80723943759907,
+        "approval": 0,
+        "radicalism": 88.28541994731697,
+        "organization": 31.87000000000004,
+        "realIncome": 0.17111013168051428,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 22.36526591185101,
+        "wealth": 101.42081467071182,
+        "approval": 83.19907868165936,
+        "radicalism": 0.011657951357872422,
+        "organization": 31.76902047806804,
+        "realIncome": 1.136304258418118,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "协同现代化",
+      "score": 93,
+      "kind": "full",
+      "years": 20,
+      "annualGrowth": 1.9850363677062388,
+      "totalGrowth": 48.15936294735552,
+      "gini": 0.08968869245937366
+    },
+    "historyLen": 81,
+    "logHead": [
+      "任期届满：协同现代化。年均实际增长 1.99%，综合评价 93。",
+      "年度盘点：生产总值 151.1，民生 221.7，平均生产力 67.8，科技点 29。",
+      "公共学校提案：扩建公共学校。国库 −12，教育 +3，行政 +1，知识分子支持 +3。"
+    ],
+    "log": [
+      "0 ok 公共学校制",
+      "t3 科技《良种选育》",
+      "4 ok 专利特许制",
+      "t7 科技《标准化生产》",
+      "8 ok 工会合法",
+      "t12 科技《公共教育体系》",
+      "12 ok 小农经济",
+      "t16 科技《统计与行政科学》",
+      "16 ok 济贫法",
+      "20 ok 考试录用制",
+      "t24 科技《化肥与轮作》",
+      "24 ok 财产资格选举",
+      "29 ok 累进所得税",
+      "t30 科技《蒸汽动力与机械》",
+      "34 ok 有限出版自由",
+      "t37 科技《实验与专利制度》",
+      "40 ok 工人合作社",
+      "t46 科技《农业机械化》",
+      "48 ok 农业合作社",
+      "t55 科技《化学与冶金》",
+      "56 ok 集体协商",
+      "62 ok 社会保险",
+      "t67 科技《学术共同体》",
+      "68 ok 义务教育",
+      "74 ok 职业文官制",
+      "t77 科技《农技推广体系》"
+    ]
+  },
+  "E": {
+    "turn": 80,
+    "year": 1870,
+    "quarter": 1,
+    "gameOver": true,
+    "treasury": 934.9290734084742,
+    "debt": 0,
+    "politicalCapital": 100,
+    "stability": 70.93081596152015,
+    "legitimacy": 65.56005058155756,
+    "education": 73.0749185855461,
+    "infrastructure": 46.2195229491287,
+    "admin": 69.2532027420151,
+    "landAnnuity": 4.113716350614758,
+    "techPoints": 41.356554655078014,
+    "techs": [
+      "seed",
+      "standard",
+      "publicEdu",
+      "adminSci",
+      "fertilizer",
+      "steam",
+      "lab",
+      "mechanization",
+      "chem",
+      "academy",
+      "extension"
+    ],
+    "laws": {
+      "suffrage": "census",
+      "labor": "tolerate",
+      "tax": "income",
+      "education": "compulsory",
+      "research": "patent",
+      "admin": "exam",
+      "welfare": "universal",
+      "expression": "censorship"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "smallholder",
+        "tech": 53.11594451778934,
+        "capital": 66.84528501366405,
+        "price": 1.0844691375976103,
+        "stock": 12.00592953739445
+      },
+      "industry": {
+        "relation": "corporate",
+        "tech": 55.57866171123354,
+        "capital": 77.27476376638073,
+        "price": 0.8971435397386824,
+        "stock": 31.634723708248906
+      }
+    },
+    "eventHistory": [
+      "schools",
+      "machines",
+      "factory",
+      "wages",
+      "localGov",
+      "research"
+    ],
+    "lastEvent": "research",
+    "metrics": {
+      "gdp": 154.4782915291355,
+      "gdpNom": 155.91548442360434,
+      "gdpGrowth": 0.3960436029537773,
+      "living": 206.36306602176393,
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "pfAvg": 66.58474025294524,
+      "pfa": 64.79695956752892,
+      "pfi": 68.37252093836155,
+      "gini": 0.13895655653064878,
+      "powers": {
+        "farmers": 26.895050684245447,
+        "workers": 12.355869737005678,
+        "owners": 30.315005145819395,
+        "landlords": 11.59376791543693,
+        "professionals": 18.840306517492568
+      },
+      "groupIndex": {
+        "farmers": 338.4262507671292,
+        "workers": 109.37419289228103,
+        "owners": 81.21727952661078,
+        "landlords": 3.3769601264855162,
+        "professionals": 110.91257517885174
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 54.736421997789044,
+      "wealthTaxRevenue": 0,
+      "expenses": 36.64013883954702,
+      "treasuryNet": 18.096283158242024,
+      "cpi": 1.0156010876002903,
+      "livingEst": 206.36306602176393
+    },
+    "groups": {
+      "farmers": {
+        "pop": 44.660149556003354,
+        "wealth": 77.92772800752478,
+        "approval": 100,
+        "radicalism": 0.011764032833470996,
+        "organization": 23.139999999999986,
+        "realIncome": 1.2161444496213143,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 24.133633993780183,
+        "wealth": 8.675925704773862,
+        "approval": 73.21269941809327,
+        "radicalism": 0.026384766692763007,
+        "organization": 32.84,
+        "realIncome": 0.6586979449657033,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 203.3647330492106,
+        "approval": 45.9498994324207,
+        "radicalism": 7.798621909095792,
+        "organization": 28.400000000000034,
+        "realIncome": 1.3005340903464582,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 189.5043343974049,
+        "approval": 0,
+        "radicalism": 87.2274276643224,
+        "organization": 30.400000000000034,
+        "realIncome": 0.19892020347391176,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 22.20621645021644,
+        "wealth": 87.46095743317575,
+        "approval": 67.92495200509275,
+        "radicalism": 0.0339606311466014,
+        "organization": 30.186999241469632,
+        "realIncome": 1.0855515527879347,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "协同现代化",
+      "score": 93,
+      "kind": "full",
+      "years": 20,
+      "annualGrowth": 2.0979864580700225,
+      "totalGrowth": 51.475900592254085,
+      "gini": 0.13895655653064878
+    },
+    "historyLen": 81,
+    "logHead": [
+      "任期届满：协同现代化。年均实际增长 2.10%，综合评价 93。",
+      "年度盘点：生产总值 154.5，民生 206.4，平均生产力 66.6，科技点 41。",
+      "产业技术协会：资助联合研究。国库 −12，工业技术 +1.6，科技点 +10，资产者支持 +2。"
+    ],
+    "log": [
+      "0 ok 私人股份公司",
+      "t3 科技《良种选育》",
+      "4 ok 公共学校制",
+      "t7 科技《标准化生产》",
+      "8 ok 累进所得税",
+      "t11 科技《公共教育体系》",
+      "12 no 济贫法",
+      "16 ok 考试录用制",
+      "t17 科技《统计与行政科学》",
+      "20 ok 工会合法",
+      "24 ok 财产资格选举",
+      "t26 科技《化肥与轮作》",
+      "28 ok 社会保险",
+      "t32 科技《蒸汽动力与机械》",
+      "32 ok 小农经济",
+      "36 no 财产与遗产税",
+      "t39 科技《实验与专利制度》",
+      "40 ok 专利特许制",
+      "46 ok 普遍福利",
+      "t49 科技《农业机械化》",
+      "52 ok 义务教育",
+      "t57 科技《化学与冶金》",
+      "t66 科技《学术共同体》",
+      "t77 科技《农技推广体系》"
+    ]
+  },
+  "F": {
+    "turn": 23,
+    "year": 1855,
+    "quarter": 4,
+    "gameOver": true,
+    "treasury": 0,
+    "debt": 351.592488103042,
+    "politicalCapital": 100,
+    "stability": 49.09513628014995,
+    "legitimacy": 65.6953898691084,
+    "education": 39.9766092319422,
+    "infrastructure": 36.67421423501793,
+    "admin": 50.162123042991176,
+    "landAnnuity": 0,
+    "techPoints": 29.635543599348164,
+    "techs": [
+      "seed",
+      "standard",
+      "publicEdu",
+      "adminSci"
+    ],
+    "laws": {
+      "suffrage": "estate",
+      "labor": "ban",
+      "tax": "poll",
+      "education": "charity",
+      "research": "guild",
+      "admin": "patronage",
+      "welfare": "parish",
+      "expression": "censorship"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "estate",
+        "tech": 25.219792425216113,
+        "capital": 51.68767273323915,
+        "price": 1.071078820135848,
+        "stock": 10.298374119456014
+      },
+      "industry": {
+        "relation": "workshop",
+        "tech": 23.59298329936757,
+        "capital": 50.707162198933915,
+        "price": 1.1434369543094274,
+        "stock": 0
+      }
+    },
+    "eventHistory": [
+      "tenancy",
+      "schools",
+      "intellectuals",
+      "patent",
+      "machines",
+      "taxFarm"
+    ],
+    "lastEvent": "taxFarm",
+    "metrics": {
+      "gdp": 128.82118898790407,
+      "gdpNom": 139.14258334354625,
+      "gdpGrowth": 0.29780294497872006,
+      "living": 140.38111074086072,
+      "foodAccess": 1,
+      "goodsAccess": 0.9738255850105366,
+      "pfAvg": 43.299689549341686,
+      "pfa": 40.138974640706465,
+      "pfi": 46.46040445797691,
+      "gini": 0.3971439927038367,
+      "powers": {
+        "farmers": 11.018930336718876,
+        "workers": 6.722954093910694,
+        "owners": 23.611046035202353,
+        "landlords": 44.57145644460447,
+        "professionals": 14.075613089563607
+      },
+      "groupIndex": {
+        "farmers": 143.04626484873776,
+        "workers": 154.59098365868013,
+        "owners": 159.53254658682553,
+        "landlords": 119.42896359997735,
+        "professionals": 114.11981518136986
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 18.316595055233165,
+      "wealthTaxRevenue": 0,
+      "expenses": 40.929174303329354,
+      "treasuryNet": -22.61257924809619,
+      "cpi": 1.0821244373675447,
+      "livingEst": 141.67903882599973
+    },
+    "groups": {
+      "farmers": {
+        "pop": 49.80691386337517,
+        "wealth": 50.66294983151912,
+        "approval": 44.95257243780258,
+        "radicalism": 3.564822951573235,
+        "organization": 14.319999999999997,
+        "realIncome": 0.516401984775679,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 23.154560482158956,
+        "wealth": 14.911663802544428,
+        "approval": 52.929315170269646,
+        "radicalism": 1.2042809801560013,
+        "organization": 22.239999999999977,
+        "realIncome": 0.9167555847364209,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 189.29001236309364,
+        "approval": 88.01076351879276,
+        "radicalism": 0.7975108422167944,
+        "organization": 29.54000000000001,
+        "realIncome": 2.5079559857600437,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 247.8705746529845,
+        "approval": 87.74651225818141,
+        "radicalism": 0.7446539701105901,
+        "organization": 31.54000000000001,
+        "realIncome": 7.071928174328528,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 18.03852565446585,
+        "wealth": 68.3909248666464,
+        "approval": 44.27602073204382,
+        "radicalism": 13.028616084469482,
+        "organization": 26.728226489630035,
+        "realIncome": 1.1069490193364342,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "财政崩溃",
+      "score": 60,
+      "kind": "forced",
+      "years": 5.75,
+      "annualGrowth": 4.146770345498441,
+      "totalGrowth": 26.31746133486601,
+      "gini": 0.3971439927038367
+    },
+    "historyLen": 24,
+    "logHead": [
+      "提前终止：财政崩溃。年均实际增长 4.15%，综合评价 60。",
+      "包税人舞弊：整顿税册。政治资本 −6，行政 +2，国库 +12，地主支持 −3。",
+      "年度盘点：生产总值 127.9，民生 138.0，平均生产力 42.5，科技点 15。"
+    ],
+    "log": [
+      "t3 科技《良种选育》",
+      "t7 科技《标准化生产》",
+      "t12 科技《公共教育体系》",
+      "t18 科技《统计与行政科学》"
+    ]
+  },
+  "G": {
+    "turn": 80,
+    "year": 1870,
+    "quarter": 1,
+    "gameOver": true,
+    "treasury": 613.99280639628,
+    "debt": 0,
+    "politicalCapital": 100,
+    "stability": 68.87926951329955,
+    "legitimacy": 67.27473962918123,
+    "education": 56.59980297267306,
+    "infrastructure": 42.07034265981634,
+    "admin": 60.20638826981471,
+    "landAnnuity": 3.6658459566120274,
+    "techPoints": 55.46250944814071,
+    "techs": [
+      "seed",
+      "standard",
+      "publicEdu",
+      "adminSci",
+      "fertilizer",
+      "steam",
+      "lab",
+      "mechanization",
+      "academy",
+      "extension"
+    ],
+    "laws": {
+      "suffrage": "estate",
+      "labor": "tolerate",
+      "tax": "income",
+      "education": "public",
+      "research": "patent",
+      "admin": "exam",
+      "welfare": "poor",
+      "expression": "censorship"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "coop",
+        "tech": 53.364815435080544,
+        "capital": 69.45261231595322,
+        "price": 1.0894657283338745,
+        "stock": 12.006575123754331
+      },
+      "industry": {
+        "relation": "corporate",
+        "tech": 47.780925946075,
+        "capital": 80.64005345038568,
+        "price": 1.09503647995682,
+        "stock": 12.638270696933496
+      }
+    },
+    "eventHistory": [
+      "schools",
+      "wages",
+      "research",
+      "machines",
+      "localGov",
+      "patent"
+    ],
+    "lastEvent": "patent",
+    "metrics": {
+      "gdp": 144.06270982539627,
+      "gdpNom": 154.37080403383146,
+      "gdpGrowth": 0.164076628453369,
+      "living": 209.53131749611094,
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "pfAvg": 61.81756044304849,
+      "pfa": 62.04765320117689,
+      "pfi": 61.58746768492009,
+      "gini": 0.15853244825277044,
+      "powers": {
+        "farmers": 24.453310408498268,
+        "workers": 7.726453167970409,
+        "owners": 40.18622170737946,
+        "landlords": 9.032891454052706,
+        "professionals": 18.60112326209916
+      },
+      "groupIndex": {
+        "farmers": 341.3560783152225,
+        "workers": 114.1431818452625,
+        "owners": 109.8846332906334,
+        "landlords": 2.8426548514880006,
+        "professionals": 107.07152738295147
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 30.63777783597484,
+      "wealthTaxRevenue": 0,
+      "expenses": 21.611912564736404,
+      "treasuryNet": 9.025865271238438,
+      "cpi": 1.0777170945706769,
+      "livingEst": 209.53131749611094
+    },
+    "groups": {
+      "farmers": {
+        "pop": 44.700439373201704,
+        "wealth": 95.52318393005005,
+        "approval": 88.89071587876185,
+        "radicalism": 0.007222801282412001,
+        "organization": 30.280000000000033,
+        "realIncome": 1.2292694840612037,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 24.9173100604299,
+        "wealth": 15.521768321121263,
+        "approval": 59.690162451930966,
+        "radicalism": 0.08474007639715116,
+        "organization": 34.279999999999994,
+        "realIncome": 0.6874899341370206,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 235.4066951072217,
+        "approval": 68.02958010080474,
+        "radicalism": 1.105391253992153,
+        "organization": 28.400000000000034,
+        "realIncome": 1.7592537727131157,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 171.3410201194268,
+        "approval": 5.100260778057577,
+        "radicalism": 79.03709626560838,
+        "organization": 30.400000000000034,
+        "realIncome": 0.16769698623932847,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 21.382250566368413,
+        "wealth": 104.08283570158017,
+        "approval": 65.92552393053401,
+        "radicalism": 1.129614173977365,
+        "organization": 29.351803976032596,
+        "realIncome": 1.051002353426754,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "渐进改良",
+      "score": 90,
+      "kind": "full",
+      "years": 20,
+      "annualGrowth": 1.7422606741510194,
+      "totalGrowth": 41.26275282146494,
+      "gini": 0.15853244825277044
+    },
+    "historyLen": 81,
+    "logHead": [
+      "任期届满：渐进改良。年均实际增长 1.74%，综合评价 90。",
+      "年度盘点：生产总值 144.1，民生 209.5，平均生产力 61.8，科技点 55。",
+      "专利之争：保护发明专利。资产者支持 +4，知识分子支持 +3，科技点 +8。"
+    ],
+    "log": [
+      "0 ok 私人股份公司",
+      "t3 科技《良种选育》",
+      "4 ok 公共学校制",
+      "t8 科技《标准化生产》",
+      "8 ok 小农经济",
+      "t12 科技《公共教育体系》",
+      "14 ok 工会合法",
+      "t20 科技《统计与行政科学》",
+      "20 ok 专利特许制",
+      "26 ok 考试录用制",
+      "t29 科技《化肥与轮作》",
+      "32 ok 累进所得税",
+      "t35 科技《蒸汽动力与机械》",
+      "38 ok 济贫法",
+      "t42 科技《实验与专利制度》",
+      "44 ok 农业合作社",
+      "t52 科技《农业机械化》",
+      "t62 科技《学术共同体》",
+      "t74 科技《农技推广体系》"
+    ]
+  },
+  "H": {
+    "turn": 80,
+    "year": 1870,
+    "quarter": 1,
+    "gameOver": true,
+    "treasury": 541.5255302420258,
+    "debt": 0,
+    "politicalCapital": 100,
+    "stability": 69.21699699457348,
+    "legitimacy": 69.17632724249106,
+    "education": 57.51667412742977,
+    "infrastructure": 42.07034265981634,
+    "admin": 60.47549897028422,
+    "landAnnuity": 4.25435028594879,
+    "techPoints": 66.71080362158314,
+    "techs": [
+      "standard",
+      "seed",
+      "publicEdu",
+      "adminSci",
+      "steam",
+      "fertilizer",
+      "lab",
+      "chem",
+      "academy",
+      "electric"
+    ],
+    "laws": {
+      "suffrage": "census",
+      "labor": "tolerate",
+      "tax": "income",
+      "education": "public",
+      "research": "patent",
+      "admin": "exam",
+      "welfare": "poor",
+      "expression": "censorship"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "smallholder",
+        "tech": 43.78250534893936,
+        "capital": 64.01130732219696,
+        "price": 1.0513877395076228,
+        "stock": 12.002814913797067
+      },
+      "industry": {
+        "relation": "corporate",
+        "tech": 59.26584960226361,
+        "capital": 84.91842640087762,
+        "price": 0.8221689873311886,
+        "stock": 40
+      }
+    },
+    "eventHistory": [
+      "schools",
+      "machines",
+      "factory",
+      "wages",
+      "localGov",
+      "research"
+    ],
+    "lastEvent": "research",
+    "metrics": {
+      "gdp": 156.5402806177283,
+      "gdpNom": 150.85235699800188,
+      "gdpGrowth": 0.3316423061211937,
+      "living": 228.33259361271217,
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "pfAvg": 62.19118675662033,
+      "pfa": 56.914913327012755,
+      "pfi": 67.46746018622791,
+      "gini": 0.16107770571240584,
+      "powers": {
+        "farmers": 27.661959485992128,
+        "workers": 13.34597574027096,
+        "owners": 29.85150663853541,
+        "landlords": 10.660667385573621,
+        "professionals": 18.479890749627877
+      },
+      "groupIndex": {
+        "farmers": 372.1024087061521,
+        "workers": 122.79048507647296,
+        "owners": 125.56386556067565,
+        "landlords": 3.5765625704993953,
+        "professionals": 118.84127783721735
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 30.62071962513731,
+      "wealthTaxRevenue": 0,
+      "expenses": 21.119329979720263,
+      "treasuryNet": 9.501389645417046,
+      "cpi": 0.9749139529285491,
+      "livingEst": 228.33259361271217
+    },
+    "groups": {
+      "farmers": {
+        "pop": 44.53143080749017,
+        "wealth": 97.87926184104836,
+        "approval": 93.81462593574796,
+        "radicalism": 0.04308987623481431,
+        "organization": 25.859999999999978,
+        "realIncome": 1.3351250336192275,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 24.94094852843073,
+        "wealth": 15.47150895546494,
+        "approval": 67.22459522969199,
+        "radicalism": 0.05404868809504211,
+        "organization": 36.75999999999996,
+        "realIncome": 0.7433540047958922,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 233.92844892171007,
+        "approval": 71.16894505760905,
+        "radicalism": 1.1014958090488582,
+        "organization": 28.400000000000034,
+        "realIncome": 2.0195346446195552,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 197.2444115048222,
+        "approval": 1.7181338846181977,
+        "radicalism": 86.03246697363164,
+        "organization": 30.400000000000034,
+        "realIncome": 0.21016830587367766,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 21.527620664079105,
+        "wealth": 104.35992019737346,
+        "approval": 69.28352246463508,
+        "radicalism": 1.1087972179813568,
+        "organization": 29.515728221740794,
+        "realIncome": 1.1616135357452961,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "协同现代化",
+      "score": 91,
+      "kind": "full",
+      "years": 20,
+      "annualGrowth": 2.165698756237,
+      "totalGrowth": 53.49781351680949,
+      "gini": 0.16107770571240584
+    },
+    "historyLen": 81,
+    "logHead": [
+      "任期届满：协同现代化。年均实际增长 2.17%，综合评价 91。",
+      "年度盘点：生产总值 156.5，民生 228.3，平均生产力 62.2，科技点 67。",
+      "产业技术协会：资助联合研究。国库 −12，工业技术 +1.6，科技点 +10，资产者支持 +2。"
+    ],
+    "log": [
+      "0 ok 私人股份公司",
+      "t3 科技《标准化生产》",
+      "4 ok 公共学校制",
+      "t8 科技《良种选育》",
+      "8 ok 专利特许制",
+      "t12 科技《公共教育体系》",
+      "12 ok 工会合法",
+      "t18 科技《统计与行政科学》",
+      "18 ok 考试录用制",
+      "24 ok 小农经济",
+      "t26 科技《蒸汽动力与机械》",
+      "30 ok 累进所得税",
+      "t32 科技《化肥与轮作》",
+      "36 ok 济贫法",
+      "t40 科技《实验与专利制度》",
+      "42 ok 财产资格选举",
+      "t50 科技《化学与冶金》",
+      "t59 科技《学术共同体》",
+      "t73 科技《电气化》"
+    ]
+  },
+  "I": {
+    "turn": 80,
+    "year": 1870,
+    "quarter": 1,
+    "gameOver": true,
+    "treasury": 441.4484122500179,
+    "debt": 0,
+    "politicalCapital": 100,
+    "stability": 67.74376676459235,
+    "legitimacy": 66.83373256067597,
+    "education": 68.23562119680224,
+    "infrastructure": 42.07034265981634,
+    "admin": 69.09514784507694,
+    "landAnnuity": 3.9632264122003864,
+    "techPoints": 293.27034219485574,
+    "techs": [
+      "publicEdu",
+      "seed",
+      "standard",
+      "adminSci",
+      "fertilizer",
+      "steam",
+      "lab",
+      "academy"
+    ],
+    "laws": {
+      "suffrage": "census",
+      "labor": "tolerate",
+      "tax": "income",
+      "education": "public",
+      "research": "academy",
+      "admin": "exam",
+      "welfare": "poor",
+      "expression": "censorship"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "smallholder",
+        "tech": 49.27125375132489,
+        "capital": 65.48389066877678,
+        "price": 1.0593321658434143,
+        "stock": 12.003420768974763
+      },
+      "industry": {
+        "relation": "corporate",
+        "tech": 51.13308123980945,
+        "capital": 82.97191098774225,
+        "price": 1.1020121004656167,
+        "stock": 12.76718278572234
+      }
+    },
+    "eventHistory": [
+      "patent",
+      "wages",
+      "localGov",
+      "machines",
+      "factory",
+      "schools"
+    ],
+    "lastEvent": "schools",
+    "metrics": {
+      "gdp": 148.59413270950913,
+      "gdpNom": 156.9980134689073,
+      "gdpGrowth": 0.35367413290416927,
+      "living": 210.60633561156612,
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "pfAvg": 63.27524253706868,
+      "pfa": 61.54156700873066,
+      "pfi": 65.0089180654067,
+      "gini": 0.14833965652996792,
+      "powers": {
+        "farmers": 27.24265919407926,
+        "workers": 12.718833973530701,
+        "owners": 30.491821965820492,
+        "landlords": 10.398087294280044,
+        "professionals": 19.148597572289493
+      },
+      "groupIndex": {
+        "farmers": 341.8000082276484,
+        "workers": 114.80895520656067,
+        "owners": 108.52206530492985,
+        "landlords": 3.0387413322129366,
+        "professionals": 118.75121498984913
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 32.79251119516142,
+      "wealthTaxRevenue": 0,
+      "expenses": 25.119682155025167,
+      "treasuryNet": 7.67282904013625,
+      "cpi": 1.063236321353563,
+      "livingEst": 210.60633561156612
+    },
+    "groups": {
+      "farmers": {
+        "pop": 43.926596430784215,
+        "wealth": 94.33334494016157,
+        "approval": 92.74878321808087,
+        "radicalism": 0.01711183411344234,
+        "organization": 24.73999999999998,
+        "realIncome": 1.2305442465665408,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 24.926469868869926,
+        "wealth": 14.905455637162001,
+        "approval": 65.08799805663094,
+        "radicalism": 0.06371590261384445,
+        "organization": 32.84,
+        "realIncome": 0.6881098595034634,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 233.97954043233904,
+        "approval": 61.12206803302658,
+        "radicalism": 1.1015997338467276,
+        "organization": 28.400000000000034,
+        "realIncome": 1.7265800703004426,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 184.42173866100617,
+        "approval": 0.3656407460551862,
+        "radicalism": 88.67265480674806,
+        "organization": 30.400000000000034,
+        "realIncome": 0.17914822480348863,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 22.146933700345862,
+        "wealth": 106.54497185854004,
+        "approval": 73.75366760502975,
+        "radicalism": 1.1075460933373387,
+        "organization": 29.998645086323926,
+        "realIncome": 1.163877900081302,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "协同现代化",
+      "score": 91,
+      "kind": "full",
+      "years": 20,
+      "annualGrowth": 1.899930395462035,
+      "totalGrowth": 45.706104411781354,
+      "gini": 0.14833965652996792
+    },
+    "historyLen": 81,
+    "logHead": [
+      "任期届满：协同现代化。年均实际增长 1.90%，综合评价 91。",
+      "年度盘点：生产总值 148.6，民生 210.6，平均生产力 63.3，科技点 293。",
+      "工业岗位与工资差吸引 0.10 万农业人口转入工业。"
+    ],
+    "log": [
+      "0 ok 私人股份公司",
+      "t3 科技《公共教育体系》",
+      "4 ok 公共学校制",
+      "t8 科技《良种选育》",
+      "8 ok 专利特许制",
+      "t11 科技《标准化生产》",
+      "12 ok 考试录用制",
+      "16 ok 小农经济",
+      "t17 科技《统计与行政科学》",
+      "20 ok 工会合法",
+      "t24 科技《化肥与轮作》",
+      "26 ok 国家科研院",
+      "t30 科技《蒸汽动力与机械》",
+      "32 ok 累进所得税",
+      "t36 科技《实验与专利制度》",
+      "38 ok 济贫法",
+      "44 ok 财产资格选举",
+      "t46 科技《学术共同体》"
+    ]
+  },
+  "J": {
+    "turn": 80,
+    "year": 1870,
+    "quarter": 1,
+    "gameOver": true,
+    "treasury": 663.1891350248004,
+    "debt": 0,
+    "politicalCapital": 100,
+    "stability": 52.6437020612135,
+    "legitimacy": 60.38034553492818,
+    "education": 36.40813860173622,
+    "infrastructure": 31.885991040596345,
+    "admin": 52.91868047226794,
+    "landAnnuity": 0,
+    "techPoints": 149.5580028694165,
+    "techs": [
+      "publicEdu",
+      "seed",
+      "standard",
+      "adminSci",
+      "fertilizer",
+      "steam",
+      "lab",
+      "academy"
+    ],
+    "laws": {
+      "suffrage": "estate",
+      "labor": "ban",
+      "tax": "poll",
+      "education": "charity",
+      "research": "guild",
+      "admin": "patronage",
+      "welfare": "parish",
+      "expression": "censorship"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "estate",
+        "tech": 40.56001749855937,
+        "capital": 71.63487875210501,
+        "price": 1.074269080476745,
+        "stock": 13.2741778822514
+      },
+      "industry": {
+        "relation": "workshop",
+        "tech": 41.308028196601796,
+        "capital": 53.11439486939058,
+        "price": 1.0720060121961563,
+        "stock": 13.226632368013721
+      }
+    },
+    "eventHistory": [
+      "patent",
+      "machines",
+      "taxFarm",
+      "intellectuals",
+      "localGov",
+      "research"
+    ],
+    "lastEvent": "research",
+    "metrics": {
+      "gdp": 107.5409554975151,
+      "gdpNom": 113.69210971624108,
+      "gdpGrowth": 0.05780303721671931,
+      "living": 100.5221711189323,
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "pfAvg": 52.63083175557435,
+      "pfa": 50.957829518527724,
+      "pfi": 54.303833992620966,
+      "gini": 0.421087256110414,
+      "powers": {
+        "farmers": 9.041337751992568,
+        "workers": 5.484408097603696,
+        "owners": 21.638608826317718,
+        "landlords": 48.06117023983287,
+        "professionals": 15.774475084253147
+      },
+      "groupIndex": {
+        "farmers": 101.09826911507712,
+        "workers": 99.5511577939217,
+        "owners": 98.4870285251815,
+        "landlords": 94.07027846904082,
+        "professionals": 102.08696636507813
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 18.007474793001062,
+      "wealthTaxRevenue": 0,
+      "expenses": 8.669023365863382,
+      "treasuryNet": 9.33845142713768,
+      "cpi": 1.0624497979210565,
+      "livingEst": 100.5221711189323
+    },
+    "groups": {
+      "farmers": {
+        "pop": 50.03558640917697,
+        "wealth": 54.48985948397654,
+        "approval": 27.083378013671563,
+        "radicalism": 43.0844807514917,
+        "organization": 5.199999999999989,
+        "realIncome": 0.36483449210616054,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 22.455574049913317,
+        "wealth": 16.019371226775203,
+        "approval": 32.33505407820387,
+        "radicalism": 33.82895459830227,
+        "organization": 15.399999999999931,
+        "realIncome": 0.5990639769239218,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 226.53160766689803,
+        "approval": 69.17706308616076,
+        "radicalism": 1.3601317392406014,
+        "organization": 28.400000000000034,
+        "realIncome": 1.5762715259285756,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 357.75369464311154,
+        "approval": 81.59953919263562,
+        "radicalism": 1.360095547141535,
+        "organization": 30.400000000000034,
+        "realIncome": 5.546489343721165,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 18.508839540909747,
+        "wealth": 104.68683270694422,
+        "approval": 38.90777296484601,
+        "radicalism": 20.96051214234434,
+        "organization": 28.295628325082742,
+        "realIncome": 1.0018739440592246,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "未完成的腾飞",
+      "score": 65,
+      "kind": "full",
+      "years": 20,
+      "annualGrowth": 0.2657250855780724,
+      "totalGrowth": 5.450823693666074,
+      "gini": 0.421087256110414
+    },
+    "historyLen": 81,
+    "logHead": [
+      "任期届满：未完成的腾飞。年均实际增长 0.27%，综合评价 65。",
+      "年度盘点：生产总值 107.5，民生 100.5，平均生产力 52.6，科技点 150。",
+      "产业技术协会：资助联合研究。国库 −12，工业技术 +1.6，科技点 +10，资产者支持 +2。"
+    ],
+    "log": [
+      "t3 科技《公共教育体系》",
+      "t9 科技《良种选育》",
+      "t15 科技《标准化生产》",
+      "t21 科技《统计与行政科学》",
+      "t28 科技《化肥与轮作》",
+      "t36 科技《蒸汽动力与机械》",
+      "t45 科技《实验与专利制度》",
+      "t59 科技《学术共同体》"
+    ]
+  },
+  "K": {
+    "turn": 80,
+    "year": 1870,
+    "quarter": 1,
+    "gameOver": true,
+    "treasury": 51.92413314473027,
+    "debt": 28.942069058403426,
+    "politicalCapital": 100,
+    "stability": 70.21348229777274,
+    "legitimacy": 70.09889587072459,
+    "education": 58.46843623983924,
+    "infrastructure": 42.447540867935814,
+    "admin": 60.097633676123124,
+    "landAnnuity": 0,
+    "techPoints": 110.9256489772509,
+    "techs": [
+      "standard",
+      "seed",
+      "publicEdu",
+      "adminSci",
+      "steam",
+      "fertilizer",
+      "lab",
+      "chem",
+      "academy",
+      "electric"
+    ],
+    "laws": {
+      "suffrage": "census",
+      "labor": "factory",
+      "tax": "consumption",
+      "education": "compulsory",
+      "research": "academy",
+      "admin": "civil",
+      "welfare": "parish",
+      "expression": "censorship"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "estate",
+        "tech": 43.635671744057404,
+        "capital": 78.09020920820542,
+        "price": 1.059539310224674,
+        "stock": 12.53795841617486
+      },
+      "industry": {
+        "relation": "corporate",
+        "tech": 57.89194472559338,
+        "capital": 89.49441659465656,
+        "price": 0.815666324787459,
+        "stock": 35.99170091596059
+      }
+    },
+    "eventHistory": [
+      "patent",
+      "schools",
+      "localGov",
+      "machines",
+      "tenancy",
+      "wages"
+    ],
+    "lastEvent": "wages",
+    "metrics": {
+      "gdp": 152.15502937859844,
+      "gdpNom": 146.0806546771109,
+      "gdpGrowth": 0.45561274719321254,
+      "living": 145.93098305111937,
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "pfAvg": 61.9878154337836,
+      "pfa": 57.014638982001046,
+      "pfi": 66.96099188556616,
+      "gini": 0.362145214898297,
+      "powers": {
+        "farmers": 14.633989324672857,
+        "workers": 11.108003814758876,
+        "owners": 25.498315075036714,
+        "landlords": 32.271278803667144,
+        "professionals": 16.48841298186441
+      },
+      "groupIndex": {
+        "farmers": 167.35927317916457,
+        "workers": 126.32211318656488,
+        "owners": 148.48633384249737,
+        "landlords": 114.94112458104982,
+        "professionals": 130.87777109875586
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 21.89731111126736,
+      "wealthTaxRevenue": 0,
+      "expenses": 18.255970906483583,
+      "treasuryNet": 3.641340204783777,
+      "cpi": 0.9774465180598085,
+      "livingEst": 145.93098305111937
+    },
+    "groups": {
+      "farmers": {
+        "pop": 43.802883183471984,
+        "wealth": 60.83436449617063,
+        "approval": 66.88388050785846,
+        "radicalism": 2.14652249227078,
+        "organization": 15.06000000000002,
+        "realIncome": 0.6015675411369348,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 25.675765970981203,
+        "wealth": 18.742890076618604,
+        "approval": 61.89024985050922,
+        "radicalism": 1.5098742424741467,
+        "organization": 27.260000000000012,
+        "realIncome": 0.7556354968803272,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 259.8789785135292,
+        "approval": 81.10902329329227,
+        "radicalism": 1.4301292057936668,
+        "organization": 28.400000000000034,
+        "realIncome": 2.357052745702668,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 366.1910387083035,
+        "approval": 65.12351982501221,
+        "radicalism": 1.4300930136946004,
+        "organization": 30.400000000000034,
+        "realIncome": 6.766920189677922,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 21.52135084554686,
+        "wealth": 116.67870529356739,
+        "approval": 70.81953423211759,
+        "radicalism": 1.4321011858309043,
+        "organization": 29.44711567176243,
+        "realIncome": 1.2836733413071757,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "增长与分化",
+      "score": 87,
+      "kind": "full",
+      "years": 20,
+      "annualGrowth": 2.0206579128069,
+      "totalGrowth": 49.197792625879245,
+      "gini": 0.362145214898297
+    },
+    "historyLen": 81,
+    "logHead": [
+      "任期届满：增长与分化。年均实际增长 2.02%，综合评价 87。",
+      "年度盘点：生产总值 152.2，民生 145.9，平均生产力 62.0，科技点 111。",
+      "工资协商请求：主持劳资谈判。政治资本 −10，工人支持 +8、组织 +2，资产者支持 −3，稳定 +2。"
+    ],
+    "log": [
+      "0 ok 私人股份公司",
+      "t3 科技《标准化生产》",
+      "4 ok 公共学校制",
+      "t8 科技《良种选育》",
+      "8 ok 专利特许制",
+      "t12 科技《公共教育体系》",
+      "12 ok 考试录用制",
+      "16 ok 财产资格选举",
+      "t18 科技《统计与行政科学》",
+      "20 ok 间接消费税",
+      "24 ok 义务教育",
+      "t25 科技《蒸汽动力与机械》",
+      "30 ok 国家科研院",
+      "t31 科技《化肥与轮作》",
+      "36 ok 职业文官制",
+      "t39 科技《实验与专利制度》",
+      "42 ok 工厂法与工时限制",
+      "t47 科技《化学与冶金》",
+      "t56 科技《学术共同体》",
+      "t67 科技《电气化》"
+    ]
+  },
+  "L": {
+    "turn": 80,
+    "year": 1870,
+    "quarter": 1,
+    "gameOver": true,
+    "treasury": 132.91034648064146,
+    "debt": 14.839495838908391,
+    "politicalCapital": 100,
+    "stability": 72.4283009665486,
+    "legitimacy": 70.13126838753223,
+    "education": 57.560698180356994,
+    "infrastructure": 47.7283157816055,
+    "admin": 59.10095639545418,
+    "landAnnuity": 0,
+    "techPoints": 79.27369828890984,
+    "techs": [
+      "standard",
+      "seed",
+      "publicEdu",
+      "adminSci",
+      "steam",
+      "lab",
+      "fertilizer",
+      "chem",
+      "academy",
+      "electric"
+    ],
+    "laws": {
+      "suffrage": "census",
+      "labor": "factory",
+      "tax": "consumption",
+      "education": "public",
+      "research": "patent",
+      "admin": "local",
+      "welfare": "poor",
+      "expression": "censorship"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "estate",
+        "tech": 43.370938303799875,
+        "capital": 78.71679609542309,
+        "price": 1.066432843652806,
+        "stock": 12.527385930463282
+      },
+      "industry": {
+        "relation": "corporate",
+        "tech": 57.56612801627115,
+        "capital": 97.13227457208154,
+        "price": 0.8044190596991374,
+        "stock": 40
+      }
+    },
+    "eventHistory": [
+      "tenancy",
+      "schools",
+      "intellectuals",
+      "machines",
+      "patent",
+      "wages"
+    ],
+    "lastEvent": "wages",
+    "metrics": {
+      "gdp": 155.23657283001378,
+      "gdpNom": 147.96354123896572,
+      "gdpGrowth": 0.49514663436249773,
+      "living": 140.22276955866377,
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "pfAvg": 62.22547634282685,
+      "pfa": 57.260952372304025,
+      "pfi": 67.19000031334967,
+      "gini": 0.3575721990299857,
+      "powers": {
+        "farmers": 14.6781360035387,
+        "workers": 11.85943671908503,
+        "owners": 25.538253025109036,
+        "landlords": 31.735845834951597,
+        "professionals": 16.188328417315642
+      },
+      "groupIndex": {
+        "farmers": 160.48540906776597,
+        "workers": 124.31464925609357,
+        "owners": 150.90021388838352,
+        "landlords": 106.40686233896896,
+        "professionals": 123.09695905724018
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 28.657465237614673,
+      "wealthTaxRevenue": 0,
+      "expenses": 22.787032476525898,
+      "treasuryNet": 5.870432761088775,
+      "cpi": 0.9778637819187846,
+      "livingEst": 140.22276955866377
+    },
+    "groups": {
+      "farmers": {
+        "pop": 43.01078462791901,
+        "wealth": 56.175225268716645,
+        "approval": 61.34000667703722,
+        "radicalism": 1.0632100429844646,
+        "organization": 18.539999999999996,
+        "realIncome": 0.5754741018398452,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 26.458775734274738,
+        "wealth": 15.447507401605158,
+        "approval": 62.133518531346446,
+        "radicalism": 0.25266717894539253,
+        "organization": 32.740000000000045,
+        "realIncome": 0.7490901552949637,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 254.21582125005304,
+        "approval": 84.57104095819193,
+        "radicalism": 1.300167892398262,
+        "organization": 28.400000000000034,
+        "realIncome": 2.4126813027794904,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 348.8773289467804,
+        "approval": 63.56444088949669,
+        "radicalism": 1.300131700299196,
+        "organization": 30.400000000000034,
+        "realIncome": 6.244314766175017,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 21.530439637806282,
+        "wealth": 110.39160802173122,
+        "approval": 66.41495097805226,
+        "radicalism": 1.302781297914778,
+        "organization": 29.442059499649844,
+        "realIncome": 1.204633727483712,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "增长与分化",
+      "score": 87,
+      "kind": "full",
+      "years": 20,
+      "annualGrowth": 2.1229864292457545,
+      "totalGrowth": 52.21944417896667,
+      "gini": 0.3575721990299857
+    },
+    "historyLen": 81,
+    "logHead": [
+      "任期届满：增长与分化。年均实际增长 2.12%，综合评价 87。",
+      "年度盘点：生产总值 155.2，民生 140.2，平均生产力 62.2，科技点 79。",
+      "工业岗位与工资差吸引 0.10 万农业人口转入工业。"
+    ],
+    "log": [
+      "0 ok 私人股份公司",
+      "t3 科技《标准化生产》",
+      "4 ok 公共学校制",
+      "t8 科技《良种选育》",
+      "8 ok 专利特许制",
+      "t12 科技《公共教育体系》",
+      "12 ok 考试录用制",
+      "t18 科技《统计与行政科学》",
+      "18 ok 济贫法",
+      "t24 科技《蒸汽动力与机械》",
+      "24 ok 间接消费税",
+      "30 ok 工厂法与工时限制",
+      "t31 科技《实验与专利制度》",
+      "38 ok 地方自治",
+      "t39 科技《化肥与轮作》",
+      "46 ok 财产资格选举",
+      "t48 科技《化学与冶金》",
+      "t58 科技《学术共同体》",
+      "t71 科技《电气化》"
+    ]
+  },
+  "early12": {
+    "turn": 12,
+    "year": 1853,
+    "quarter": 1,
+    "gameOver": true,
+    "treasury": 120.19405631285426,
+    "debt": 0,
+    "politicalCapital": 56.42816315955422,
+    "stability": 62.01566795092168,
+    "legitimacy": 65.07003606122626,
+    "education": 32.720919831669605,
+    "infrastructure": 31.904238933340373,
+    "admin": 40.663857274293235,
+    "landAnnuity": 0,
+    "techPoints": 5.590378925831007,
+    "techs": [
+      "seed",
+      "standard",
+      "publicEdu"
+    ],
+    "laws": {
+      "suffrage": "estate",
+      "labor": "ban",
+      "tax": "poll",
+      "education": "public",
+      "research": "patent",
+      "admin": "patronage",
+      "welfare": "parish",
+      "expression": "censorship"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "estate",
+        "tech": 21.42918645136158,
+        "capital": 43.537563001137535,
+        "price": 1.0220053757112806,
+        "stock": 12.19125595808682
+      },
+      "industry": {
+        "relation": "corporate",
+        "tech": 21.716180702889073,
+        "capital": 46.89911065987673,
+        "price": 1.0232704418871095,
+        "stock": 11.687551666751126
+      }
+    },
+    "eventHistory": [
+      "research",
+      "tenancy",
+      "intellectuals",
+      "localGov"
+    ],
+    "lastEvent": "localGov",
+    "metrics": {
+      "gdp": 107.88927463988256,
+      "gdpNom": 109.84465857155676,
+      "gdpGrowth": 0.12181848125816241,
+      "living": 97.67062859852322,
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "pfAvg": 38.758077331550446,
+      "pfa": 33.55950244357188,
+      "pfi": 43.95665221952901,
+      "gini": 0.44792110289024556,
+      "powers": {
+        "farmers": 10.415295718683824,
+        "workers": 5.603226022621774,
+        "owners": 33.610510736073074,
+        "landlords": 38.67359912686826,
+        "professionals": 11.69736839575306
+      },
+      "groupIndex": {
+        "farmers": 98.26756881632383,
+        "workers": 87.62398043725014,
+        "owners": 134.41849748260532,
+        "landlords": 95.21775006699113,
+        "professionals": 99.06678110742749
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 19.062127145035088,
+      "wealthTaxRevenue": 0,
+      "expenses": 17.163227901805744,
+      "treasuryNet": 1.8988992432293443,
+      "cpi": 1.0190840892073372,
+      "livingEst": 97.67062859852322
+    },
+    "groups": {
+      "farmers": {
+        "pop": 50.940161749819474,
+        "wealth": 46.03174541562107,
+        "approval": 30.016071325332327,
+        "radicalism": 24.556539382125404,
+        "organization": 16.08,
+        "realIncome": 0.3541441192964523,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 22.744930434873353,
+        "wealth": 12.339685448270984,
+        "approval": 27.701342597455422,
+        "radicalism": 29.483243674392348,
+        "organization": 23.559999999999988,
+        "realIncome": 0.5291702641011722,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 172.56577050097872,
+        "approval": 82.94944533603208,
+        "radicalism": 1.980333949913472,
+        "organization": 29.760000000000005,
+        "realIncome": 2.1581564571022076,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 205.50401993063522,
+        "approval": 75.07967952424396,
+        "radicalism": 1.7646627940917905,
+        "organization": 31.760000000000005,
+        "realIncome": 5.611470954600969,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 17.314907815307173,
+        "wealth": 57.18377080167203,
+        "approval": 43.774956006032504,
+        "radicalism": 13.251579949687898,
+        "organization": 26.291768772852773,
+        "realIncome": 0.9701009648275928,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "未完成的腾飞",
+      "score": 54,
+      "kind": "early",
+      "years": 3,
+      "annualGrowth": 1.89466667387308,
+      "totalGrowth": 5.792373015977703,
+      "gini": 0.44792110289024556
+    },
+    "historyLen": 13,
+    "logHead": [
+      "提前结算：未完成的腾飞。年均实际增长 1.89%，综合评价 54。",
+      "年度盘点：生产总值 107.9，民生 97.7，平均生产力 38.8，科技点 6。",
+      "《专利特许制》正式生效，权力与利益评价已重算。"
+    ],
+    "log": [
+      "0 ok 私人股份公司",
+      "t3 科技《良种选育》",
+      "4 ok 公共学校制",
+      "t7 科技《标准化生产》",
+      "8 ok 专利特许制",
+      "t11 科技《公共教育体系》"
+    ]
+  },
+  "early24": {
+    "turn": 24,
+    "year": 1856,
+    "quarter": 1,
+    "gameOver": true,
+    "treasury": 188.85665698564466,
+    "debt": 0,
+    "politicalCapital": 41.38460553304726,
+    "stability": 57.704418030940346,
+    "legitimacy": 59.09061333626951,
+    "education": 36.006154061851596,
+    "infrastructure": 33.774482936225276,
+    "admin": 48.00131420371694,
+    "landAnnuity": 3.823325318771267,
+    "techPoints": 39.602937780194225,
+    "techs": [
+      "seed",
+      "standard",
+      "publicEdu",
+      "adminSci"
+    ],
+    "laws": {
+      "suffrage": "estate",
+      "labor": "tolerate",
+      "tax": "poll",
+      "education": "public",
+      "research": "patent",
+      "admin": "patronage",
+      "welfare": "parish",
+      "expression": "censorship"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "smallholder",
+        "tech": 25.43746407821961,
+        "capital": 47.73802952253998,
+        "price": 1.1300205395826608,
+        "stock": 0
+      },
+      "industry": {
+        "relation": "corporate",
+        "tech": 24.776488734661033,
+        "capital": 52.891989297009204,
+        "price": 1.0210767918850492,
+        "stock": 12.040728260954602
+      }
+    },
+    "eventHistory": [
+      "intellectuals",
+      "localGov",
+      "patent",
+      "machines",
+      "taxFarm",
+      "factory"
+    ],
+    "lastEvent": "factory",
+    "metrics": {
+      "gdp": 126.69226376029337,
+      "gdpNom": 136.2530267691393,
+      "gdpGrowth": 0.49396714502185635,
+      "living": 182.92904534153504,
+      "foodAccess": 0.939558113049176,
+      "goodsAccess": 1,
+      "pfAvg": 42.104359283327376,
+      "pfa": 38.04210279642397,
+      "pfi": 46.166615770230784,
+      "gini": 0.1593180955590633,
+      "powers": {
+        "farmers": 21.334265765246542,
+        "workers": 6.607443622433305,
+        "owners": 41.418648070634895,
+        "landlords": 15.767733734354985,
+        "professionals": 14.871908807330275
+      },
+      "groupIndex": {
+        "farmers": 275.39210633671394,
+        "workers": 95.82028126317859,
+        "owners": 119.56398280689164,
+        "landlords": 3.5267857618515674,
+        "professionals": 94.755798428529
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 29.863568225493985,
+      "wealthTaxRevenue": 0,
+      "expenses": 21.289535432678015,
+      "treasuryNet": 8.57403279281597,
+      "cpi": 1.0778343343359782,
+      "livingEst": 186.8824807629115
+    },
+    "groups": {
+      "farmers": {
+        "pop": 50.009962913551206,
+        "wealth": 75.49685645537322,
+        "approval": 65.18551581734032,
+        "radicalism": 10.568054798199036,
+        "organization": 15.779999999999994,
+        "realIncome": 0.9861445749543325,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 23.09549759385772,
+        "wealth": 12.586311831252129,
+        "approval": 31.375892939082565,
+        "radicalism": 38.273676638300444,
+        "organization": 22.839999999999982,
+        "realIncome": 0.57478660700312,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 186.20139729617932,
+        "approval": 79.36652121950769,
+        "radicalism": 3.0418819403260833,
+        "organization": 29.52000000000001,
+        "realIncome": 1.9044168492371831,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 174.55543514587902,
+        "approval": 28.137297396742294,
+        "radicalism": 17.93630461146648,
+        "organization": 31.52000000000001,
+        "realIncome": 0.20786407049570876,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 17.894539492591065,
+        "wealth": 64.78268827896477,
+        "approval": 44.028486272583336,
+        "radicalism": 13.843325210064172,
+        "organization": 26.6728027127998,
+        "realIncome": 0.9286282616783748,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "增长与分化",
+      "score": 73,
+      "kind": "early",
+      "years": 6,
+      "annualGrowth": 3.6822381644112,
+      "totalGrowth": 24.22991322079926,
+      "gini": 0.1593180955590633
+    },
+    "historyLen": 25,
+    "logHead": [
+      "提前结算：增长与分化。年均实际增长 3.68%，综合评价 73。",
+      "年度盘点：生产总值 126.7，民生 182.9，平均生产力 42.1，科技点 40。",
+      "开始推动《考试录用制》：支持率 65%，耗政治资本 12，4 季完成。"
+    ],
+    "log": [
+      "0 ok 私人股份公司",
+      "t3 科技《良种选育》",
+      "4 ok 公共学校制",
+      "t7 科技《标准化生产》",
+      "8 ok 专利特许制",
+      "t11 科技《公共教育体系》",
+      "12 ok 小农经济",
+      "t17 科技《统计与行政科学》",
+      "17 ok 工会合法",
+      "21 ok 考试录用制"
+    ]
+  },
+  "early40": {
+    "turn": 40,
+    "year": 1860,
+    "quarter": 1,
+    "gameOver": true,
+    "treasury": 277.47978646293535,
+    "debt": 0,
+    "politicalCapital": 38.80932269457208,
+    "stability": 65.98887185421063,
+    "legitimacy": 62.11981109635197,
+    "education": 43.32996241626766,
+    "infrastructure": 36.21630797775653,
+    "admin": 53.513988710874465,
+    "landAnnuity": 3.823325318771267,
+    "techPoints": 51.42654218556298,
+    "techs": [
+      "seed",
+      "standard",
+      "publicEdu",
+      "adminSci",
+      "fertilizer",
+      "steam"
+    ],
+    "laws": {
+      "suffrage": "census",
+      "labor": "tolerate",
+      "tax": "income",
+      "education": "public",
+      "research": "patent",
+      "admin": "exam",
+      "welfare": "poor",
+      "expression": "censorship"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "smallholder",
+        "tech": 33.383906653201294,
+        "capital": 53.014426484892894,
+        "price": 1.0292222551412986,
+        "stock": 11.942616525057204
+      },
+      "industry": {
+        "relation": "corporate",
+        "tech": 33.70999306928908,
+        "capital": 61.24773472200429,
+        "price": 1.0586708050341551,
+        "stock": 12.183039577323875
+      }
+    },
+    "eventHistory": [
+      "factory",
+      "schools",
+      "research",
+      "localGov",
+      "machines",
+      "wages"
+    ],
+    "lastEvent": "wages",
+    "metrics": {
+      "gdp": 134.38468729334102,
+      "gdpNom": 138.65126794417836,
+      "gdpGrowth": 0.06790333961084194,
+      "living": 206.10712169738753,
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "pfAvg": 48.954358887825386,
+      "pfa": 45.93259608079043,
+      "pfi": 51.97612169486034,
+      "gini": 0.14548215869788972,
+      "powers": {
+        "farmers": 28.17556168737985,
+        "workers": 11.7345146874882,
+        "owners": 31.622451411470337,
+        "landlords": 11.568301280605354,
+        "professionals": 16.899170933056258
+      },
+      "groupIndex": {
+        "farmers": 318.14270086713213,
+        "workers": 111.7009784671329,
+        "owners": 106.12438055849749,
+        "landlords": 3.1604969521224797,
+        "professionals": 104.67571910917113
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 26.984955972680574,
+      "wealthTaxRevenue": 0,
+      "expenses": 21.490946531347646,
+      "treasuryNet": 5.494009441332928,
+      "cpi": 1.0336734818379607,
+      "livingEst": 206.10712169738753
+    },
+    "groups": {
+      "farmers": {
+        "pop": 48.608318577517146,
+        "wealth": 80.56135397159808,
+        "approval": 85.2825347461312,
+        "radicalism": 1.375049773477462,
+        "organization": 18.65999999999999,
+        "realIncome": 1.1486170439711274,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 23.58443677149356,
+        "wealth": 13.193446021834408,
+        "approval": 61.01397795323295,
+        "radicalism": 7.520706016124969,
+        "organization": 26.759999999999998,
+        "realIncome": 0.6731882363878116,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 201.0896851773221,
+        "approval": 65.07626622681082,
+        "radicalism": 1.3611602894875592,
+        "organization": 29.200000000000017,
+        "realIncome": 1.7014372388585344,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 175.71656050530598,
+        "approval": 9.860675762486037,
+        "radicalism": 57.65104300106586,
+        "organization": 31.200000000000017,
+        "realIncome": 0.18637938963098394,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 18.807244650989276,
+        "wealth": 75.18801926248082,
+        "approval": 59.33624001016092,
+        "radicalism": 3.1913851992210693,
+        "organization": 27.33070109679788,
+        "realIncome": 1.0257700928106956,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "增长与分化",
+      "score": 78,
+      "kind": "early",
+      "years": 10,
+      "annualGrowth": 2.797508088146472,
+      "totalGrowth": 31.7728292569057,
+      "gini": 0.14548215869788972
+    },
+    "historyLen": 41,
+    "logHead": [
+      "提前结算：增长与分化。年均实际增长 2.80%，综合评价 78。",
+      "年度盘点：生产总值 134.4，民生 206.1，平均生产力 49.0，科技点 51。",
+      "《财产资格选举》正式生效，权力与利益评价已重算。"
+    ],
+    "log": [
+      "0 ok 私人股份公司",
+      "t3 科技《良种选育》",
+      "4 ok 公共学校制",
+      "t7 科技《标准化生产》",
+      "8 ok 专利特许制",
+      "t11 科技《公共教育体系》",
+      "12 ok 小农经济",
+      "t17 科技《统计与行政科学》",
+      "17 ok 工会合法",
+      "21 ok 考试录用制",
+      "t25 科技《化肥与轮作》",
+      "26 ok 累进所得税",
+      "31 ok 济贫法",
+      "t32 科技《蒸汽动力与机械》",
+      "36 ok 财产资格选举"
+    ]
+  },
+  "early60": {
+    "turn": 60,
+    "year": 1865,
+    "quarter": 1,
+    "gameOver": true,
+    "treasury": 363.7343856898248,
+    "debt": 0,
+    "politicalCapital": 100,
+    "stability": 68.55046347290403,
+    "legitimacy": 67.13828068298339,
+    "education": 51.65730177184983,
+    "infrastructure": 39.18726024079395,
+    "admin": 58.72544270865613,
+    "landAnnuity": 3.823325318771267,
+    "techPoints": 18.749472104124912,
+    "techs": [
+      "seed",
+      "standard",
+      "publicEdu",
+      "adminSci",
+      "fertilizer",
+      "steam",
+      "lab",
+      "mechanization",
+      "chem"
+    ],
+    "laws": {
+      "suffrage": "census",
+      "labor": "tolerate",
+      "tax": "income",
+      "education": "public",
+      "research": "patent",
+      "admin": "exam",
+      "welfare": "poor",
+      "expression": "limited"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "smallholder",
+        "tech": 41.22016918410522,
+        "capital": 59.412827884462594,
+        "price": 1.056715147101816,
+        "stock": 12.00325764374162
+      },
+      "industry": {
+        "relation": "corporate",
+        "tech": 46.11580402894529,
+        "capital": 71.77339695835066,
+        "price": 1.0924850424893486,
+        "stock": 12.723785774940083
+      }
+    },
+    "eventHistory": [
+      "schools",
+      "factory",
+      "research",
+      "intellectuals",
+      "wages",
+      "patent"
+    ],
+    "lastEvent": "patent",
+    "metrics": {
+      "gdp": 139.22871079300623,
+      "gdpNom": 146.8449495572765,
+      "gdpGrowth": 0.30814108843335575,
+      "living": 208.57375449739692,
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "pfAvg": 57.03181882272213,
+      "pfa": 54.33841434111474,
+      "pfi": 59.72522330432952,
+      "gini": 0.15116075473454832,
+      "powers": {
+        "farmers": 27.97087832741274,
+        "workers": 12.449930735499699,
+        "owners": 30.97708569648981,
+        "landlords": 10.795758779092383,
+        "professionals": 17.80634646150537
+      },
+      "groupIndex": {
+        "farmers": 330.28584364399643,
+        "workers": 112.97267690502714,
+        "owners": 108.67425481907371,
+        "landlords": 3.0765343425455156,
+        "professionals": 107.61941853499641
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 29.372578220275898,
+      "wealthTaxRevenue": 0,
+      "expenses": 22.760967181377858,
+      "treasuryNet": 6.61161103889804,
+      "cpi": 1.0589388436528033,
+      "livingEst": 208.57375449739692
+    },
+    "groups": {
+      "farmers": {
+        "pop": 46.6106907017517,
+        "wealth": 89.04035950820231,
+        "approval": 92.27570953627676,
+        "radicalism": 0.1066527018224717,
+        "organization": 22.539999999999985,
+        "realIncome": 1.1912183074816822,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 24.227315814828923,
+        "wealth": 14.42878683579214,
+        "approval": 67.02398694062899,
+        "radicalism": 0.5833269687421919,
+        "organization": 31.44000000000002,
+        "realIncome": 0.6756482319325408,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 217.5962232475699,
+        "approval": 62.464604990859165,
+        "radicalism": 0.3876471258093621,
+        "organization": 29.080000000000027,
+        "realIncome": 1.7270823274148839,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 177.0227327371385,
+        "approval": 0.5923042960280169,
+        "radicalism": 83.11507688087111,
+        "organization": 31.080000000000027,
+        "realIncome": 0.1815156844357161,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 20.161993483419373,
+        "wealth": 89.65260494940053,
+        "approval": 71.9375546329439,
+        "radicalism": 0.5296044827944963,
+        "organization": 28.662217702972992,
+        "realIncome": 1.0558688665532814,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "协同现代化",
+      "score": 85,
+      "kind": "early",
+      "years": 15,
+      "annualGrowth": 2.097159415613503,
+      "totalGrowth": 36.52270585664426,
+      "gini": 0.15116075473454832
+    },
+    "historyLen": 61,
+    "logHead": [
+      "提前结算：协同现代化。年均实际增长 2.10%，综合评价 85。",
+      "年度盘点：生产总值 139.2，民生 208.6，平均生产力 57.0，科技点 19。",
+      "研究完成《化学与冶金》：工业技术 +4、工业投入产出率 +10%、工业维护需求 −8%。"
+    ],
+    "log": [
+      "0 ok 私人股份公司",
+      "t3 科技《良种选育》",
+      "4 ok 公共学校制",
+      "t7 科技《标准化生产》",
+      "8 ok 专利特许制",
+      "t11 科技《公共教育体系》",
+      "12 ok 小农经济",
+      "t17 科技《统计与行政科学》",
+      "17 ok 工会合法",
+      "21 ok 考试录用制",
+      "t25 科技《化肥与轮作》",
+      "26 ok 累进所得税",
+      "31 ok 济贫法",
+      "t32 科技《蒸汽动力与机械》",
+      "36 ok 财产资格选举",
+      "t40 科技《实验与专利制度》",
+      "48 ok 有限出版自由",
+      "t50 科技《农业机械化》",
+      "t58 科技《化学与冶金》"
+    ]
+  },
+  "early76": {
+    "turn": 76,
+    "year": 1869,
+    "quarter": 1,
+    "gameOver": true,
+    "treasury": 440.8000972598583,
+    "debt": 0,
+    "politicalCapital": 95.6244883695619,
+    "stability": 71.13313122378727,
+    "legitimacy": 70.82468870264816,
+    "education": 61.84273819644702,
+    "infrastructure": 41.50062989643162,
+    "admin": 64.25582705628575,
+    "landAnnuity": 3.823325318771267,
+    "techPoints": 67.47248318211388,
+    "techs": [
+      "seed",
+      "standard",
+      "publicEdu",
+      "adminSci",
+      "fertilizer",
+      "steam",
+      "lab",
+      "mechanization",
+      "chem",
+      "academy"
+    ],
+    "laws": {
+      "suffrage": "census",
+      "labor": "tolerate",
+      "tax": "income",
+      "education": "public",
+      "research": "patent",
+      "admin": "exam",
+      "welfare": "poor",
+      "expression": "limited"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "smallholder",
+        "tech": 48.45143571619026,
+        "capital": 64.73397229626732,
+        "price": 1.0718481280219898,
+        "stock": 12.004501373139206
+      },
+      "industry": {
+        "relation": "corporate",
+        "tech": 54.61858483615679,
+        "capital": 80.83974671979999,
+        "price": 0.9699470006008217,
+        "stock": 27.40215086614134
+      }
+    },
+    "eventHistory": [
+      "patent",
+      "schools",
+      "machines",
+      "factory",
+      "research",
+      "localGov"
+    ],
+    "lastEvent": "localGov",
+    "metrics": {
+      "gdp": 149.89169069548365,
+      "gdpNom": 153.72188459689937,
+      "gdpGrowth": 0.33817627913843573,
+      "living": 220.10028101171108,
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "pfAvg": 62.905264750101736,
+      "pfa": 60.07476336301486,
+      "pfi": 65.73576613718862,
+      "gini": 0.15508232997562776,
+      "powers": {
+        "farmers": 27.779944245498083,
+        "workers": 12.756793852995173,
+        "owners": 30.54682184637354,
+        "landlords": 10.254404095985914,
+        "professionals": 18.662035959147296
+      },
+      "groupIndex": {
+        "farmers": 356.17851161823626,
+        "workers": 117.83118951135837,
+        "owners": 115.45034407598803,
+        "landlords": 3.146421476996866,
+        "professionals": 117.85738738795945
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 31.77405655137878,
+      "wealthTaxRevenue": 0,
+      "expenses": 23.826892112519403,
+      "treasuryNet": 7.947164438859378,
+      "cpi": 1.030500570592341,
+      "livingEst": 220.10028101171108
+    },
+    "groups": {
+      "farmers": {
+        "pop": 44.879843115719176,
+        "wealth": 95.75620958027064,
+        "approval": 97.26097653093646,
+        "radicalism": 0.013794139581823241,
+        "organization": 25.979999999999983,
+        "realIncome": 1.277822310502079,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 24.667038768622557,
+        "wealth": 15.42129917853253,
+        "approval": 70.05694989289863,
+        "radicalism": 0.07544575515832119,
+        "organization": 33.92000000000004,
+        "realIncome": 0.7122021511270478,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 231.68604056225033,
+        "approval": 66.72468216713901,
+        "radicalism": 0.05013711298948332,
+        "organization": 29.320000000000036,
+        "realIncome": 1.8537743470667205,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 178.05978910124824,
+        "approval": 0,
+        "radicalism": 87.27125681546052,
+        "organization": 31.320000000000036,
+        "realIncome": 0.18490638765822218,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 21.453118115658288,
+        "wealth": 102.60103895359609,
+        "approval": 76.73476130861393,
+        "radicalism": 0.06849745045359304,
+        "organization": 30.28556552322897,
+        "realIncome": 1.1515752187185395,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "协同现代化",
+      "score": 91,
+      "kind": "early",
+      "years": 19,
+      "annualGrowth": 2.0476066059779807,
+      "totalGrowth": 46.97844347347464,
+      "gini": 0.15508232997562776
+    },
+    "historyLen": 77,
+    "logHead": [
+      "提前结算：协同现代化。年均实际增长 2.05%，综合评价 91。",
+      "年度盘点：生产总值 149.9，民生 220.1，平均生产力 62.9，科技点 67。",
+      "地方自治请愿：试点地方议会。政治资本 −10，稳定 +3，农民与工人支持 +4，地主支持 −3，行政 +1。"
+    ],
+    "log": [
+      "0 ok 私人股份公司",
+      "t3 科技《良种选育》",
+      "4 ok 公共学校制",
+      "t7 科技《标准化生产》",
+      "8 ok 专利特许制",
+      "t11 科技《公共教育体系》",
+      "12 ok 小农经济",
+      "t17 科技《统计与行政科学》",
+      "17 ok 工会合法",
+      "21 ok 考试录用制",
+      "t25 科技《化肥与轮作》",
+      "26 ok 累进所得税",
+      "31 ok 济贫法",
+      "t32 科技《蒸汽动力与机械》",
+      "36 ok 财产资格选举",
+      "t40 科技《实验与专利制度》",
+      "48 ok 有限出版自由",
+      "t50 科技《农业机械化》",
+      "t58 科技《化学与冶金》",
+      "t69 科技《学术共同体》"
+    ]
+  },
+  "early80": {
+    "turn": 80,
+    "year": 1870,
+    "quarter": 1,
+    "gameOver": true,
+    "treasury": 472.83831868149025,
+    "debt": 0,
+    "politicalCapital": 100,
+    "stability": 70.89403507242785,
+    "legitimacy": 70.16921429587599,
+    "education": 62.880267434062276,
+    "infrastructure": 42.07034265981634,
+    "admin": 65.10841487562855,
+    "landAnnuity": 3.823325318771267,
+    "techPoints": 96.92266749220356,
+    "techs": [
+      "seed",
+      "standard",
+      "publicEdu",
+      "adminSci",
+      "fertilizer",
+      "steam",
+      "lab",
+      "mechanization",
+      "chem",
+      "academy"
+    ],
+    "laws": {
+      "suffrage": "census",
+      "labor": "tolerate",
+      "tax": "income",
+      "education": "public",
+      "research": "patent",
+      "admin": "exam",
+      "welfare": "poor",
+      "expression": "limited"
+    },
+    "sectors": {
+      "agriculture": {
+        "relation": "smallholder",
+        "tech": 49.281478209495155,
+        "capital": 66.08759845231052,
+        "price": 1.0741207716263692,
+        "stock": 12.004685738873434
+      },
+      "industry": {
+        "relation": "corporate",
+        "tech": 55.87449805738947,
+        "capital": 83.12646276485634,
+        "price": 0.9288855741865406,
+        "stock": 29.623481868382733
+      }
+    },
+    "eventHistory": [
+      "schools",
+      "machines",
+      "factory",
+      "research",
+      "localGov",
+      "wages"
+    ],
+    "lastEvent": "wages",
+    "metrics": {
+      "gdp": 151.9374746601644,
+      "gdpNom": 154.00011541279557,
+      "gdpGrowth": 0.34019148404582644,
+      "living": 222.81661395864595,
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "pfAvg": 63.66010540304951,
+      "pfa": 60.74388739631331,
+      "pfi": 66.57632340978572,
+      "gini": 0.1586159227248192,
+      "powers": {
+        "farmers": 27.6229463448188,
+        "workers": 13.127794743350002,
+        "owners": 30.33182867255903,
+        "landlords": 10.093491487673022,
+        "professionals": 18.823938751599144
+      },
+      "groupIndex": {
+        "farmers": 364.5778776030051,
+        "workers": 116.93343716841986,
+        "owners": 115.00321973819511,
+        "landlords": 3.175967474943131,
+        "professionals": 119.50384671443986
+      },
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "taxRevenue": 31.990560906131446,
+      "wealthTaxRevenue": 0,
+      "expenses": 23.870017888983313,
+      "treasuryNet": 8.120543017148133,
+      "cpi": 1.0194320966504653,
+      "livingEst": 222.81661395864595
+    },
+    "groups": {
+      "farmers": {
+        "pop": 44.40622938627799,
+        "wealth": 97.41199767786011,
+        "approval": 95.76177395036457,
+        "radicalism": 0.008272281502411738,
+        "organization": 26.839999999999982,
+        "realIncome": 1.3095018583195666,
+        "baselineReal": 0.36110114475959626
+      },
+      "workers": {
+        "pop": 24.790701581486307,
+        "wealth": 15.656823300457297,
+        "approval": 72.37464596926974,
+        "radicalism": 0.04524446930014129,
+        "organization": 36.54000000000004,
+        "realIncome": 0.7051098261102426,
+        "baselineReal": 0.602479837077076
+      },
+      "owners": {
+        "pop": 5,
+        "wealth": 235.17819371622247,
+        "approval": 64.08195952537858,
+        "radicalism": 0.030066994023588874,
+        "organization": 29.380000000000038,
+        "realIncome": 1.8417159944926274,
+        "baselineReal": 1.601736195588932
+      },
+      "landlords": {
+        "pop": 4,
+        "wealth": 178.31695840969888,
+        "approval": 0,
+        "radicalism": 87.59419985552005,
+        "organization": 31.380000000000038,
+        "realIncome": 0.18681487111986167,
+        "baselineReal": 5.893565084575706
+      },
+      "professionals": {
+        "pop": 21.803069032235722,
+        "wealth": 106.03900902427115,
+        "approval": 76.43606258928334,
+        "radicalism": 0.04107760320884964,
+        "organization": 30.72051293384765,
+        "realIncome": 1.1689136994820701,
+        "baselineReal": 0.9810866840651485
+      }
+    },
+    "ending": {
+      "title": "协同现代化",
+      "score": 92,
+      "kind": "full",
+      "years": 20,
+      "annualGrowth": 2.0133593819078976,
+      "totalGrowth": 48.984466231751746,
+      "gini": 0.1586159227248192
+    },
+    "historyLen": 81,
+    "logHead": [
+      "任期届满：协同现代化。年均实际增长 2.01%，综合评价 92。",
+      "年度盘点：生产总值 151.9，民生 222.8，平均生产力 63.7，科技点 97。",
+      "工资协商请求：主持劳资谈判。政治资本 −10，工人支持 +8、组织 +2，资产者支持 −3，稳定 +2。"
+    ],
+    "log": [
+      "0 ok 私人股份公司",
+      "t3 科技《良种选育》",
+      "4 ok 公共学校制",
+      "t7 科技《标准化生产》",
+      "8 ok 专利特许制",
+      "t11 科技《公共教育体系》",
+      "12 ok 小农经济",
+      "t17 科技《统计与行政科学》",
+      "17 ok 工会合法",
+      "21 ok 考试录用制",
+      "t25 科技《化肥与轮作》",
+      "26 ok 累进所得税",
+      "31 ok 济贫法",
+      "t32 科技《蒸汽动力与机械》",
+      "36 ok 财产资格选举",
+      "t40 科技《实验与专利制度》",
+      "48 ok 有限出版自由",
+      "t50 科技《农业机械化》",
+      "t58 科技《化学与冶金》",
+      "t69 科技《学术共同体》"
+    ]
+  }
+}

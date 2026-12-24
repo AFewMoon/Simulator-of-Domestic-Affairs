@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="《生产与秩序》——以生产力与生产关系互动为核心的内政模拟游戏原型。">
+  <title>生产与秩序 · 内政模拟</title>
+  <style>
+/*__CSS__*/
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand"><div class="seal" id="brand-seal">澜</div><div><h1>生产与秩序</h1><div class="subtitle" id="brand-subtitle">澜川帝国 · 内政署 · 结构与民生模拟</div></div></div>
+        <div class="header-actions">
+          <button class="btn btn-ghost-dark btn-small" data-action="help">玩法与法则</button>
+          <button class="btn btn-ghost-dark btn-small" data-action="restart">重新开局</button>
+          <div class="date-box"><div class="date-main" id="date-main"></div><div class="date-sub" id="date-sub"></div></div>
+        </div>
+      </div>
+      <div class="top-actions-row">
+        <nav class="nav" id="nav"></nav>
+        <div style="display:flex;align-items:center;gap:8px"><span class="turn-note" id="turn-note"></span><button class="btn btn-ghost-dark" id="settle-btn" data-action="settle">结算任期</button><button class="btn btn-primary" id="next-turn" data-action="next-turn">推进一季度 →</button></div>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="kpi-grid" id="kpis"></section>
+    <div id="view"></div>
+    <div class="footer-note">数值为虚构模拟单位 · 自动保存于本机 · 没有唯一正确制度</div>
+  </main>
+  <div class="modal-backdrop" id="modal-backdrop"><div class="modal" id="modal"></div></div>
+  <div class="toast" id="toast"></div>
+  <script>
+/*__JS__*/
+  </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createBaseRegistry } from '../../src/content/index';
+import { BASE_PACK } from '../../src/content/packs/base/index';
+import { buildContentRegistry } from '../../src/content/registry';
+import { validateRegistry } from '../../src/content/validate';
+import type { ContentPack, LawDef, TechDef, EventDef } from '../../src/content/schema';
+
+test('base content pack counts and static validation', () => {
+  const registry = createBaseRegistry();
+  assert.equal(registry.counts.groups, 7);
+  assert.equal(registry.counts.sectors, 2);
+  assert.equal(registry.counts.lawGroups, 8);
+  assert.equal(registry.counts.laws, 35);
+  assert.equal(registry.counts.techBranches, 3);
+  assert.equal(registry.counts.techs, 24);
+  assert.equal(registry.counts.events, 27);
+  assert.equal(registry.counts.policies, 6);
+  assert.equal(registry.counts.tools, 6);
+  assert.equal(registry.counts.promises, 6);
+  const errors = validateRegistry(registry).filter((i) => i.level === 'error');
+  assert.deepEqual(errors, []);
+  const techCost = registry.techs.reduce((sum, t) => sum + t.cost, 0);
+  assert.equal(techCost, 3120);
+  assert.deepEqual(registry.groups.map((g) => g.id), ['farmLaborers', 'peasants', 'landlords', 'workers', 'pettyBourgeois', 'intellectuals', 'capitalists']);
+  assert.equal(registry.groups.reduce((s, g) => s + g.pop, 0), 6480);
+  assert.deepEqual(registry.lawGroups.find((g) => g.id === 'polity')?.options.map((o) => o.name), ['独裁专制', '君主专制', '君主立宪制', '总统制', '半总统制', '议会制', '委员会制']);
+  assert.deepEqual(registry.getLawGroup('tax')?.options.map((o) => o.id), ['poll', 'proportional', 'income', 'property']);
+  assert.equal(registry.getLaw('expression', 'prohibit')?.name, '禁止出版');
+  assert.deepEqual(registry.getLawGroup('expression')?.options.map((o) => o.id), ['prohibit', 'censorship', 'license', 'free']);
+  assert.deepEqual(registry.getLawGroup('expression')?.options.map((o) => o.stage), [1, 2, 3, 4]);
+  assert.equal(registry.getLaw('expression', 'censorship')?.name, '出版审查');
+  assert.deepEqual(registry.getLawGroup('polity')?.options.map((o) => o.stage), [1, 2, 3, 4, 5, 6, 7]);
+  assert.ok(registry.promises.length === 6 && registry.promises.every((p) => p.target > 0));
+  assert.deepEqual(registry.getLawGroup('labor')?.options[0].modifiers.some((m) => m.key === 'labor.wageMod'), true);
+  assert.ok(registry.getRelation('agriculture', 'agriCorp'), '农产公司');
+  assert.deepEqual(registry.tools.map((t) => t.id), ['luxuryTax', 'agitate', 'exportPromo', 'factoryJobs', 'reclaim', 'railway']);
+});
+
+test('content validation reports broken references, modifiers, paths and prefs', () => {
+  const broken = structuredClone(BASE_PACK) as ContentPack;
+  broken.groups.push({ ...broken.groups[0] });
+  broken.techs.push({ ...broken.techs[0] });
+  const law = broken.lawGroups[0].options[0];
+  law.modifiers = [{ key: 'not.a.key' as never, op: 'add', value: 1 }];
+  delete (law.prefs as Partial<LawDef['prefs']>).farmLaborers;
+  broken.events[0].condition = { path: 'groups.unknown.approval', op: 'gte', value: 1 };
+  const registry = buildContentRegistry([broken]);
+  const messages = validateRegistry(registry).filter((i) => i.level === 'error').map((i) => i.message).join('\n');
+  assert.match(messages, /人群 ID 重复/);
+  assert.match(messages, /科技 ID 重复/);
+  assert.match(messages, /未知修正键/);
+  assert.match(messages, /缺少人群/);
+  assert.match(messages, /未知人群/);
+});
+
+test('extension pack: new law option, tech, event and tool work without engine or UI changes', async () => {
+  const pack = structuredClone(BASE_PACK) as ContentPack;
+  pack.id = 'test-ext';
+  pack.version = '1.0.0';
+
+  const prefs = { farmLaborers: 0, peasants: 0, landlords: 0, workers: 0, pettyBourgeois: 0, intellectuals: 0, capitalists: 0 };
+  const extraLaw: LawDef = {
+    id: 'testOption', name: '测试法选项', desc: '仅由测试内容包提供的选项。', effect: '稳定 +1',
+    prefs, modifiers: [{ key: 'welfare.stabilityBonus', op: 'add', value: 1 }]
+  };
+  pack.lawGroups[0].options.push(extraLaw);
+
+  const extraTech: TechDef = {
+    id: 'testTech', branch: 'know', tier: 1, name: '测试科技', cost: 1, requires: [],
+    desc: '测试科技描述。', onResearch: [{ kind: 'resource', target: 'education', delta: 1 }],
+    modifiers: [{ key: 'tech.tpRate', op: 'add', value: 0.1 }]
+  };
+  pack.techs.push(extraTech);
+
+  const extraEvent: EventDef = {
+    id: 'testEvent', title: '测试事件', text: '测试事件文本。',
+    condition: { path: 'turn', op: 'gte', value: 0 },
+    choices: [
+      { id: 'a', label: '选项甲', effects: [{ kind: 'resource', target: 'stability', delta: 1 }] },
+      { id: 'b', label: '选项乙', effects: [{ kind: 'resource', target: 'stability', delta: -1 }] }
+    ]
+  };
+  pack.events.push(extraEvent);
+  pack.tools.push({
+    id: 'testTool', name: '测试工具', desc: '测试用政策工具。', icon: 'coin', category: 'fiscal',
+    costPolitical: 1, costTreasury: 1, duration: 2, cooldown: 1,
+    onActivate: [], modifiers: [{ key: 'trade.exportBoost', op: 'add', value: 0.1 }]
+  });
+  assert.equal(validateRegistry(buildContentRegistry([pack])).filter((i) => i.level === 'error').length, 0);
+
+  const { createInitialState, commandResearchTech, commandStartReform, commandResolveEvent, commandAdvanceTurn, commandUseTool, selectSnapshot } = await import('../../src/engine/index');
+  const { renderModal } = await import('../../src/app/modals/registry');
+  const { techView } = await import('../../src/app/views/tech');
+  const { financeView } = await import('../../src/app/views/finance');
+  const { eventHTML } = await import('../../src/app/components/event');
+
+  const content = buildContentRegistry([pack]);
+  const state = createInitialState(content);
+  assert.equal(content.counts.laws, 36);
+  assert.equal(content.counts.techs, 25);
+  assert.equal(content.counts.events, 28);
+  assert.equal(content.counts.tools, 7);
+
+  state.techPoints = 10;
+  const eduBefore = state.education;
+  const research = commandResearchTech(state, 'testTech', content);
+  assert.equal(research.ok, true);
+  assert.equal(state.education, eduBefore + 1);
+  assert.equal(selectSnapshot(state, content).rules.tech.tpRate, 0.1);
+
+  state.politicalCapital = 100;
+  state.treasury = 200;
+  const reform = commandStartReform(state, 'law', pack.lawGroups[0].id, 'testOption', content);
+  assert.equal(reform.ok, true);
+  for (let i = 0; i < 6; i++) {
+    if (state.currentEvent) commandResolveEvent(state, 0, content);
+    assert.equal(commandAdvanceTurn(state, content).ok, true);
+    if (state.laws.testOption === 'testOption' || state.laws.polity === 'testOption') break;
+  }
+  assert.equal(state.laws[pack.lawGroups[0].id], 'testOption');
+
+  state.currentEvent = 'testEvent';
+  const stabBefore = state.stability;
+  const resolved = commandResolveEvent(state, 0, content);
+  assert.equal(resolved.ok, true);
+  assert.ok(state.stability >= stabBefore);
+  assert.equal(state.currentEvent, null);
+
+  state.treasury = 200; state.politicalCapital = 100;
+  assert.equal(commandUseTool(state, 'testTool', undefined, content).ok, true);
+  const snapAfterTool = selectSnapshot(state, content);
+  assert.ok(snapAfterTool.economy.exports > 0);
+
+  const ctx = { state, snapshot: selectSnapshot(state, content), content };
+  assert.match(renderModal({ type: 'law', groupId: pack.lawGroups[0].id }, ctx)?.html ?? '', /测试法选项/);
+  assert.match(renderModal({ type: 'report' }, ctx)?.html ?? '', /尚无施政报告/);
+  assert.match(renderModal({ type: 'group', groupId: 'workers' }, ctx)?.html ?? '', /工人档案/);
+  assert.match(renderModal({ type: 'explain', key: 'kpi:gdp' }, ctx)?.html ?? '', /计算逻辑/);
+  assert.match(techView(ctx), /测试科技/);
+  assert.match(financeView(ctx), /测试工具/);
+  state.currentEvent = 'testEvent';
+  assert.match(eventHTML(ctx), /测试事件/);
+});

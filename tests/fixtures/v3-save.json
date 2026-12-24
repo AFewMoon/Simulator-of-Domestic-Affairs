@@ -1,0 +1,432 @@
+{
+  "version": 3,
+  "turn": 6,
+  "maxTurns": 80,
+  "year": 1851,
+  "quarter": 3,
+  "seed": 2500452058,
+  "tab": "politics",
+  "treasury": 139.6968126158879,
+  "debt": 0,
+  "politicalCapital": 60.8299691530519,
+  "stability": 61.901758774736976,
+  "legitimacy": 62.41526939050212,
+  "education": 28.27018145029612,
+  "infrastructure": 30.358652696964324,
+  "admin": 38.481822269196094,
+  "landAnnuity": 0,
+  "techPoints": 43.47082584626208,
+  "techs": [],
+  "eventHistory": [
+    "research",
+    "tenancy"
+  ],
+  "currentEvent": "tenancy",
+  "pendingReform": null,
+  "gameOver": false,
+  "ending": null,
+  "policies": {
+    "tax": 18,
+    "education": 2,
+    "welfare": 1.5,
+    "infrastructure": 1.5,
+    "publicInvestment": 1.5,
+    "investmentAg": 45
+  },
+  "laws": {
+    "suffrage": "census",
+    "labor": "ban",
+    "tax": "poll",
+    "education": "charity",
+    "research": "guild",
+    "admin": "patronage",
+    "welfare": "parish",
+    "expression": "censorship"
+  },
+  "groups": {
+    "farmers": {
+      "pop": 51.389264246577284,
+      "wealth": 45.7982080987424,
+      "approval": 36.56573025054884,
+      "radicalism": 16.291162030199008,
+      "organization": 17.04,
+      "realIncome": 0.3639723691434166,
+      "baselineReal": 0.36110114475959626
+    },
+    "workers": {
+      "pop": 22.575842005351536,
+      "wealth": 12.359600990919116,
+      "approval": 37.802278801212466,
+      "radicalism": 19.03519589825809,
+      "organization": 24.279999999999994,
+      "realIncome": 0.5906086090104018,
+      "baselineReal": 0.602479837077076
+    },
+    "owners": {
+      "pop": 5,
+      "wealth": 165.06553661360618,
+      "approval": 67.30846056176311,
+      "radicalism": 3.0129391619686396,
+      "organization": 29.880000000000003,
+      "realIncome": 1.6019101989690905,
+      "baselineReal": 1.601736195588932
+    },
+    "landlords": {
+      "pop": 4,
+      "wealth": 193.44463856942724,
+      "approval": 77.3169569598658,
+      "radicalism": 2.54853507518464,
+      "organization": 31.880000000000003,
+      "realIncome": 5.853103679476175,
+      "baselineReal": 5.893565084575706
+    },
+    "professionals": {
+      "pop": 17.034893748071188,
+      "wealth": 53.84292180042147,
+      "approval": 44.07676470021842,
+      "radicalism": 9.30830020677773,
+      "organization": 26.133419174705253,
+      "realIncome": 0.9805736071588205,
+      "baselineReal": 0.9810866840651485
+    }
+  },
+  "sectors": {
+    "agriculture": {
+      "relation": "estate",
+      "tech": 18.55737923199431,
+      "capital": 40.597582611700595,
+      "price": 1.0016049348320197,
+      "stock": 12.060935628468947
+    },
+    "industry": {
+      "relation": "workshop",
+      "tech": 18.29515857571295,
+      "capital": 42.99787034094007,
+      "price": 1.0115113237593787,
+      "stock": 12.060155836865015
+    }
+  },
+  "logs": [
+    {
+      "date": "1851 Q2",
+      "text": "《财产资格选举》正式生效，权力与利益评价已重算。",
+      "type": "important"
+    },
+    {
+      "date": "1851 Q1",
+      "text": "年度盘点：生产总值 102.0，民生 100.0，平均生产力 35.5，科技点 36。",
+      "type": "good"
+    },
+    {
+      "date": "1850 Q4",
+      "text": "产业技术协会：资助联合研究。国库 −12，工业技术 +1.6，科技点 +10，资产者支持 +2。",
+      "type": "good"
+    },
+    {
+      "date": "1850 Q3",
+      "text": "工业岗位与工资差吸引 0.12 万农业人口转入工业。",
+      "type": ""
+    },
+    {
+      "date": "1850 Q3",
+      "text": "开始推动《财产资格选举》：支持率 59%，耗政治资本 12，4 季完成。",
+      "type": "important"
+    },
+    {
+      "date": "1850 Q2",
+      "text": "工业岗位与工资差吸引 0.16 万农业人口转入工业。",
+      "type": ""
+    },
+    {
+      "date": "1850 Q1",
+      "text": "工业岗位与工资差吸引 0.21 万农业人口转入工业。",
+      "type": ""
+    },
+    {
+      "date": "1850 Q1",
+      "text": "内政署开始二十年施政。任期可随时结算，先看结构、财政与阶层。",
+      "type": "important"
+    }
+  ],
+  "history": [
+    {
+      "turn": 0,
+      "year": 1850,
+      "quarter": 1,
+      "gdp": 101.9820914912157,
+      "living": 100,
+      "stability": 62,
+      "pf": 34.496153846153845,
+      "techPoints": 10,
+      "debt": 0
+    },
+    {
+      "turn": 1,
+      "year": 1850,
+      "quarter": 2,
+      "gdp": 102.01765047613317,
+      "living": 100.00922984053935,
+      "stability": 61.87799016991416,
+      "pf": 34.654704276073566,
+      "techPoints": 13.908641911764706,
+      "debt": 0
+    },
+    {
+      "turn": 2,
+      "year": 1850,
+      "quarter": 3,
+      "gdp": 102.03456625689624,
+      "living": 100.00016578832887,
+      "stability": 61.869299702096654,
+      "pf": 34.80766973071744,
+      "techPoints": 17.818522364711626,
+      "debt": 0
+    },
+    {
+      "turn": 3,
+      "year": 1850,
+      "quarter": 4,
+      "gdp": 102.05312683273092,
+      "living": 99.99346419500024,
+      "stability": 61.90402331651766,
+      "pf": 34.9566175436979,
+      "techPoints": 21.729663690931257,
+      "debt": 0
+    },
+    {
+      "turn": 4,
+      "year": 1851,
+      "quarter": 1,
+      "gdp": 102.04953624489633,
+      "living": 99.96228771419456,
+      "stability": 61.952909797226226,
+      "pf": 35.49599478146094,
+      "techPoints": 35.64208399697514,
+      "debt": 0
+    },
+    {
+      "turn": 5,
+      "year": 1851,
+      "quarter": 2,
+      "gdp": 102.04241070814214,
+      "living": 99.9287307540304,
+      "stability": 61.95650484964029,
+      "pf": 35.63489549336167,
+      "techPoints": 39.55580115913134,
+      "debt": 0
+    },
+    {
+      "turn": 6,
+      "year": 1851,
+      "quarter": 3,
+      "gdp": 102.04944765530786,
+      "living": 99.91065008074108,
+      "stability": 61.901758774736976,
+      "pf": 35.77347136086167,
+      "techPoints": 43.47082584626208,
+      "debt": 0
+    }
+  ],
+  "metrics": {
+    "gdp": 102.04944765530786,
+    "gdpNom": 102.45737964052499,
+    "gdpGrowth": 0.006896100471243116,
+    "living": 99.91065008074108,
+    "livingDelta": -0.018080673289318838,
+    "stability": 61.901758774736976,
+    "stabilityDelta": -0.05474607490331351,
+    "legitimacy": 62.41526939050212,
+    "treasury": 139.6968126158879,
+    "debt": 0,
+    "foodAccess": 1,
+    "goodsAccess": 1,
+    "foodSupply": 54.490159015460044,
+    "foodDemand": 54.47766252018526,
+    "goodsSupply": 27.840310785266695,
+    "goodsDemand": 27.828128830748394,
+    "pfa": 30.122970946626022,
+    "pfi": 41.42397177509732,
+    "pfAvg": 35.77347136086167,
+    "fitA": {
+      "value": 0.999815543580061,
+      "pf": 30.122970946626022,
+      "label": "基本适配",
+      "tone": "good"
+    },
+    "fitI": {
+      "value": 0.975364042337354,
+      "pf": 41.42397177509732,
+      "label": "基本适配",
+      "tone": "good"
+    },
+    "gini": 0.431190634439959,
+    "powers": {
+      "farmers": 19.023783211942273,
+      "workers": 11.909591736244849,
+      "owners": 19.998094675642335,
+      "landlords": 33.4791940831952,
+      "professionals": 15.58933629297534
+    },
+    "groups": {
+      "farmers": {
+        "real": 0.3640028909974861,
+        "index": 100.80358267482694,
+        "nominal": 0.36558124804106745,
+        "tax": 4.256851406459306,
+        "income": 23.043802765635238,
+        "unemployment": 0
+      },
+      "workers": {
+        "real": 0.5903350654968749,
+        "index": 97.98420281762102,
+        "nominal": 0.5928948240365577,
+        "tax": 2.8727055022138503,
+        "income": 16.257805375453877,
+        "unemployment": 0
+      },
+      "owners": {
+        "real": 1.601638146126189,
+        "index": 99.99387855109893,
+        "nominal": 1.6085830273667732,
+        "tax": 1.1016995590362886,
+        "income": 9.144614695870155,
+        "unemployment": 0
+      },
+      "landlords": {
+        "real": 5.845345028679763,
+        "index": 99.18181855627348,
+        "nominal": 5.870691095225821,
+        "tax": 3.216613718192039,
+        "income": 26.699378099095323,
+        "unemployment": 0
+      },
+      "professionals": {
+        "real": 0.9802695218060554,
+        "index": 99.91670845478127,
+        "nominal": 0.9845200795423164,
+        "tax": 3.2095854931174785,
+        "income": 19.980780440963432,
+        "unemployment": 0
+      }
+    },
+    "economy": {
+      "agOutput": 54.490159015460044,
+      "indOutput": 27.840310785266695,
+      "agRevenue": 54.57761216966625,
+      "indRevenue": 28.160789616277622,
+      "gdp": 102.04944765530786,
+      "gdpNom": 102.45737964052499,
+      "wageA": 22.254021362181415,
+      "wageI": 15.910846133196856,
+      "profitA": 30.270345081035234,
+      "profitI": 10.075301845710847,
+      "privateA": 3.632441409724228,
+      "privateI": 1.0075301845710847,
+      "publicA": 0.6915873125735438,
+      "publicI": 0.8452733820343311,
+      "stateProfit": 0,
+      "incomes": {
+        "farmers": 23.043802765635238,
+        "workers": 16.257805375453877,
+        "owners": 9.144614695870155,
+        "landlords": 26.699378099095323,
+        "professionals": 19.980780440963432
+      },
+      "taxPaid": {
+        "farmers": 4.256851406459306,
+        "workers": 2.8727055022138503,
+        "owners": 1.1016995590362886,
+        "landlords": 3.216613718192039,
+        "professionals": 3.2095854931174785
+      },
+      "wealthTaxPaid": {
+        "farmers": 0,
+        "workers": 0,
+        "owners": 0,
+        "landlords": 0,
+        "professionals": 0
+      },
+      "wealthTaxRevenue": 0,
+      "taxRevenue": 14.657455679018964,
+      "disposable": {
+        "farmers": 18.78695135917593,
+        "workers": 13.385099873240026,
+        "owners": 8.042915136833866,
+        "landlords": 23.482764380903284,
+        "professionals": 16.771194947845952
+      },
+      "perCap": {
+        "farmers": 0.36558124804106745,
+        "workers": 0.5928948240365577,
+        "owners": 1.6085830273667732,
+        "landlords": 5.870691095225821,
+        "professionals": 0.9845200795423164
+      },
+      "spending": {
+        "education": 2.0491475928105,
+        "welfare": 1.5368606946078749,
+        "infrastructure": 1.5368606946078749,
+        "publicInvestment": 1.5368606946078749,
+        "admin": 2.689506215563781,
+        "interest": 0
+      },
+      "expenses": 9.349235892197907,
+      "treasuryNet": 5.308219786821057,
+      "foodDemand": 54.47766252018526,
+      "goodsDemand": 27.828128830748394,
+      "householdGoods": 16.706164330197513,
+      "maintenanceGoods": 4.179772647632033,
+      "investmentGoods": 6.942191852918849,
+      "livingEst": 99.91065008074108,
+      "serviceOutput": 19.718977854581112,
+      "agPotential": 55.79446983174967,
+      "indPotential": 30.633606620420185,
+      "agUtil": 0.9766229373587951,
+      "indUtil": 0.9088159657540456,
+      "fitA": {
+        "value": 0.999815543580061,
+        "pf": 30.122970946626022,
+        "label": "基本适配",
+        "tone": "good"
+      },
+      "fitI": {
+        "value": 0.975364042337354,
+        "pf": 41.42397177509732,
+        "label": "基本适配",
+        "tone": "good"
+      },
+      "laborA": 51.389264246577284,
+      "laborI": 22.575842005351536,
+      "laborP": 17.034893748071188,
+      "caps": {
+        "agriculture": 53.08778613338455,
+        "industry": 22.666435744040637,
+        "professionals": 17.09374367335443
+      },
+      "realIncome": {
+        "farmers": 0.3640028909974861,
+        "workers": 0.5903350654968749,
+        "owners": 1.601638146126189,
+        "landlords": 5.845345028679763,
+        "professionals": 0.9802695218060554
+      },
+      "foodAccess": 1,
+      "goodsAccess": 1,
+      "investmentRealization": 1,
+      "living": 99.91065008074108,
+      "cpi": 1.0043361112854245,
+      "unemployment": {
+        "farmers": 0,
+        "workers": 0,
+        "professionals": 0,
+        "owners": 0,
+        "landlords": 0
+      },
+      "gini": 0.431190634439959,
+      "pfa": 30.122970946626022,
+      "pfi": 41.42397177509732,
+      "stockTarget": 12
+    }
+  },
+  "lastEvent": "tenancy"
+}

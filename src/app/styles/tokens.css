@@ -1,0 +1,6 @@
+/* 设计变量：墨绿、米白、金棕 */
+:root{
+      --ink:#1d2a2b;--muted:#647371;--paper:#f3f1eb;--card:#fffefa;--line:#dcded7;
+      --green:#173b38;--green2:#27635c;--teal:#2d7a70;--red:#a3483d;--amber:#a87522;
+      --blue:#416a86;--soft:#e9eeea;--shadow:0 8px 26px rgba(28,45,42,.07);
+    }
