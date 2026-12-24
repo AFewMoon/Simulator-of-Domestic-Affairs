@@ -12,7 +12,10 @@ export function createBaseRules(state: GameState, content: ContentRegistry): Rul
   for (const group of content.groups) electionGroupMult[group.id] = 1;
   for (const id of Object.keys(state.groups)) if (electionGroupMult[id] === undefined) electionGroupMult[id] = 1;
   return {
-    elections: { popWeight: 0, wealthWeight: 0, orgWeight: 0, groupMult: electionGroupMult },
+    elections: {
+      popWeight: 0, wealthWeight: 0, orgWeight: 0, groupMult: electionGroupMult,
+      incomeTopTwoOnly: 0, incomeTopTwoCap: 100
+    },
     regime: {
       legitimacyMult: 1, reformCostMult: 1, reformDurationMod: 0, toolCostMult: 1,
       stabilityBonus: 0, repression: 0, eliteVeto: 0, consensus: 0, coupRisk: 0

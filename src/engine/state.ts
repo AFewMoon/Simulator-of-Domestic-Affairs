@@ -103,7 +103,7 @@ export function createInitialState(content: ContentRegistry): GameState {
     state.groups[k].realIncome = snap.economy.realIncome[k];
     state.groups[k].baselineReal = snap.economy.realIncome[k];
   });
-  const initialMetrics = makeMetrics(state, snap.economy, null, content, snap.rules);
+  const initialMetrics = makeMetrics(state, snap.economy, null, content, snap.rules, snap.metrics.powers);
   state.reference = buildReference(initialMetrics, null, 100, state.stability);
   state.history = [historyPoint(state, initialMetrics)];
   const initPop = initialMetrics.population || 1;

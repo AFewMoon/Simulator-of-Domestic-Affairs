@@ -3,6 +3,8 @@ export type ModifierKey =
   | 'elections.wealthWeight'
   | 'elections.orgWeight'
   | 'elections.groupMult'
+  | 'elections.incomeTopTwoOnly'
+  | 'elections.incomeTopTwoCap'
   | 'regime.legitimacyMult'
   | 'regime.reformCostMult'
   | 'regime.reformDurationMod'
@@ -54,6 +56,8 @@ export const MODIFIER_KEYS: Record<ModifierKey, ModifierKeyMeta> = {
   'elections.wealthWeight': { label: '财富权重' },
   'elections.orgWeight': { label: '组织权重' },
   'elections.groupMult': { label: '人群选举倍率', group: true },
+  'elections.incomeTopTwoOnly': { label: '仅经济收入前二分配权重' },
+  'elections.incomeTopTwoCap': { label: '非前二群体权力份额上限（%）' },
   'regime.legitimacyMult': { label: '合法性反馈倍率' },
   'regime.reformCostMult': { label: '改革成本倍率' },
   'regime.reformDurationMod': { label: '改革时长修正（季）' },

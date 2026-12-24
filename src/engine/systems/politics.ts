@@ -4,10 +4,25 @@ import { clamp } from '../../shared/format';
 import { getCoreSectorIds } from '../sectorUtils';
 import { getActiveRelation } from './production';
 import { resolveRules } from '../rules/modifiers';
+import { computeEconomy } from './economy';
 
 export interface RelationPowerOverride {
   agriculture?: string;
   industry?: string;
+}
+
+export interface PowerResult {
+  raw: Record<string, number>;
+  shares: Record<string, number>;
+  total: number;
+  /** 当前经济收入贡献总量（税前总收入，用于无选举前二排序）。 */
+  incomes: Record<string, number>;
+  /** 各群体经济收入贡献占比（%）。 */
+  incomeShares: Record<string, number>;
+  /** 经济收入贡献前二群体（按收入总量降序、同分按注册表顺序）。 */
+  topTwo: string[];
+  /** 当前是否启用“仅经济收入前二分配权重”规则。 */
+  incomeTopTwoRule: boolean;
 }
 
 export interface RelationPowerFactor {
@@ -49,15 +64,29 @@ export function computePowers(
   state: GameState,
   content: ContentRegistry,
   rules: RuleSnapshot,
-  override?: RelationPowerOverride
-): { raw: Record<string, number>; shares: Record<string, number>; total: number } {
+  override?: RelationPowerOverride,
+  incomeOverride?: Record<string, number>
+): PowerResult {
   const law = rules.elections;
   const totalWealth = Object.values(state.groups).reduce((a, g) => a + Math.max(g.wealth, 0), 0) || 1;
+  const groupIds = Object.keys(state.groups);
+  const order = new Map(groupIds.map((id, index) => [id, index]));
+  const incomes = incomeOverride ?? computeEconomy(state, content, rules, undefined, override).incomes;
+  const totalIncome = groupIds.reduce((sum, k) => sum + Math.max(incomes[k] ?? 0, 0), 0) || 1;
+  const incomeShares: Record<string, number> = {};
+  groupIds.forEach((k) => {
+    incomeShares[k] = Math.max(incomes[k] ?? 0, 0) / totalIncome * 100;
+  });
+  const topTwo = [...groupIds].sort((a, b) => {
+    const diff = (incomes[b] ?? 0) - (incomes[a] ?? 0);
+    return Math.abs(diff) > 1e-12 ? diff : (order.get(a) ?? 0) - (order.get(b) ?? 0);
+  }).slice(0, 2);
+  const topTwoSet = new Set(topTwo);
   const raw: Record<string, number> = {};
   const { agId, indId } = getCoreSectorIds(content);
   const agRel = getActiveRelation(state, agId, content, override?.agriculture);
   const indRel = getActiveRelation(state, indId, content, override?.industry);
-  Object.keys(state.groups).forEach((k) => {
+  groupIds.forEach((k) => {
     const g = state.groups[k];
     const wealth = Math.max(g.wealth, 0) / totalWealth;
     const mult = relationPowerDetail(agRel, indRel, k).total;
@@ -68,9 +97,37 @@ export function computePowers(
     );
   });
   const total = Object.values(raw).reduce((a, b) => a + b, 0) || 1;
+  const rawShares: Record<string, number> = {};
+  groupIds.forEach((k) => { rawShares[k] = raw[k] / total * 100; });
   const shares: Record<string, number> = {};
-  Object.keys(raw).forEach((k) => { shares[k] = raw[k] / total * 100; });
-  return { raw, shares, total };
+  const applyTopTwo = (law.incomeTopTwoOnly ?? 0) > 0.5;
+  if (applyTopTwo) {
+    const cap = Math.max(0, law.incomeTopTwoCap ?? 100);
+    const nonTopShares: Record<string, number> = {};
+    let nonTopTotal = 0;
+    groupIds.forEach((k) => {
+      if (topTwoSet.has(k)) return;
+      nonTopShares[k] = Math.min(rawShares[k], cap);
+      nonTopTotal += nonTopShares[k];
+    });
+    if (nonTopTotal > 100) {
+      const scale = 100 / nonTopTotal;
+      groupIds.forEach((k) => { if (!topTwoSet.has(k)) nonTopShares[k] *= scale; });
+      nonTopTotal = 100;
+    }
+    const leaderPool = Math.max(0, 100 - nonTopTotal);
+    const topRawSum = topTwo.reduce((sum, k) => sum + raw[k], 0);
+    groupIds.forEach((k) => {
+      if (topTwoSet.has(k)) {
+        shares[k] = topRawSum > 0 ? leaderPool * raw[k] / topRawSum : leaderPool / Math.max(topTwo.length, 1);
+      } else {
+        shares[k] = nonTopShares[k];
+      }
+    });
+  } else {
+    groupIds.forEach((k) => { shares[k] = rawShares[k]; });
+  }
+  return { raw, shares, total, incomes, incomeShares, topTwo, incomeTopTwoRule: applyTopTwo };
 }
 
 /** 纯预览：不改动 state，返回目标生产关系推行前后各人群权力份额（%）。 */
@@ -105,23 +162,6 @@ export function previewPowers(
     before: computePowers(state, content, beforeRules).shares,
     after: computePowers(state, content, afterRules).shares
   };
-}
-
-export function weightedGini(groups: GameState['groups'], incomes: Record<string, number>): number {
-  const arr = Object.keys(groups)
-    .map((k) => ({ pop: Math.max(groups[k].pop, 0), income: Math.max(incomes[k], 0) }))
-    .filter((x) => x.pop > 0)
-    .sort((a, b) => a.income - b.income);
-  const pop = arr.reduce((a, x) => a + x.pop, 0);
-  const sum = arr.reduce((a, x) => a + x.pop * x.income, 0);
-  if (!pop || !sum) return 0;
-  let weighted = 0;
-  arr.forEach((x) => {
-    arr.forEach((y) => {
-      weighted += x.pop * y.pop * Math.abs(x.income - y.income);
-    });
-  });
-  return clamp(weighted / (2 * pop * sum), 0, 1);
 }
 
 /** 精英否决：地主与资本家在加权权力中的反对强度会直接压低改革支持。 */

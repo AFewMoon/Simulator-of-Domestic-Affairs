@@ -132,9 +132,24 @@ function groupExplain(key: string, state: GameState, snapshot: WorldSnapshot, co
       const totalWealth = Object.values(state.groups).reduce((a, x) => a + Math.max(x.wealth, 0), 0) || 1;
       const wealthShare = Math.max(g.wealth, 0) / totalWealth * 100;
       const factor = relationPowerFactor(state, content, id);
+      const powerInfo = computePowers(state, content, rules, undefined, e.incomes);
+      const rankedIds = Object.keys(state.groups).sort((a, b) => {
+        const diff = (powerInfo.incomes[b] ?? 0) - (powerInfo.incomes[a] ?? 0);
+        return Math.abs(diff) > 1e-12 ? diff : Object.keys(state.groups).indexOf(a) - Object.keys(state.groups).indexOf(b);
+      });
+      const incomeRank = rankedIds.indexOf(id) + 1;
+      const topTwoNames = powerInfo.topTwo.map((k) => content.groupMap[k]?.name ?? k).join('、');
+      const cap = rules.elections.incomeTopTwoCap;
+      const isTopTwo = powerInfo.topTwo.includes(id);
+      const ruleNote = powerInfo.incomeTopTwoRule
+        ? `无选举时权重只在经济收入贡献前二（${topTwoNames}）中分配：前二按 raw 比例分享剩余份额，非前二群体各自最终份额至多 ${P(cap, 0)}%。`
+        : '';
+      const formula = powerInfo.incomeTopTwoRule
+        ? `（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 人群选举倍率 × 生产关系权力倍率；无选举时仅经济收入贡献前二分配权重，其余群体各自份额 ≤${P(cap, 0)}%`
+        : '（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 人群选举倍率 × 生产关系权力倍率';
       return make(key, `${name} · 政治权力`, `${P(powers[id] ?? 0)}%`, '份额',
-        '（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 人群选举倍率 × 生产关系权力倍率',
-        '权力份额由政体内置权重、现行选举制度与现行农业/工业生产关系共同决定；生产关系的上层建筑倍率放大或压缩该群体政治分量，进而影响改革支持率、精英否决、通过概率与稳定。',
+        formula,
+        `权力份额由政体内置权重、现行选举制度与现行农业/工业生产关系共同决定；生产关系的上层建筑倍率放大或压缩该群体政治分量，进而影响改革支持率、精英否决、通过概率与稳定。${ruleNote}`,
         [
           { label: '人口', value: P(g.pop, 0), note: `权重 ${P(rules.elections.popWeight, 2)}` },
           { label: '财富份额', value: `${P(wealthShare)}%`, note: `财富权重 ${P(rules.elections.wealthWeight, 2)}` },
@@ -143,9 +158,17 @@ function groupExplain(key: string, state: GameState, snapshot: WorldSnapshot, co
           { label: '农业关系倍率', value: `×${P(factor.agriculture.multiplier, 2)}`, note: `当前农业关系：${factor.agriculture.relationName}` },
           { label: '工业关系倍率', value: `×${P(factor.industry.multiplier, 2)}`, note: `当前工业关系：${factor.industry.relationName}` },
           { label: '合计生产关系倍率', value: `×${P(factor.total, 2)}`, note: '农业关系倍率 × 工业关系倍率，直接乘入政治权力 raw' },
+          { label: '经济收入贡献', value: `${P(powerInfo.incomeShares[id] ?? 0)}%`, note: `税前总收入 ${P(powerInfo.incomes[id] ?? 0)} 百万元 · 排名第 ${incomeRank} / ${rankedIds.length}` },
+          ...(powerInfo.incomeTopTwoRule ? [{
+            label: '无选举分配规则',
+            value: isTopTwo ? '经济收入前二' : `份额上限 ${P(cap, 0)}%`,
+            note: isTopTwo
+              ? `当前前二：${topTwoNames}；前二按各自 raw 比例分享剩余份额`
+              : `当前前二：${topTwoNames}；非前二群体各自最终份额至多 ${P(cap, 0)}%（原始份额低于上限则保留）`
+          }] : []),
           { label: '当前权力份额', value: `${P(powers[id] ?? 0)}%` }
         ],
-        [`当前政体：${content.getLaw('polity', state.laws.polity)?.name ?? '—'}；选举制度：${electionName}；生产关系 power 倍率直接进入上层建筑：地主租佃庄园放大地主、工人合作社放大工人，并经由权力份额影响改革支持与通过概率。`]);
+        [`当前政体：${content.getLaw('polity', state.laws.polity)?.name ?? '—'}；选举制度：${electionName}；生产关系 power 倍率直接进入上层建筑：地主租佃庄园放大地主、工人合作社放大工人，并经由权力份额影响改革支持与通过概率。`, ...(ruleNote ? [ruleNote] : [])]);
     }
     case 'wealth':
       return make(key, `${name} · 财富存量`, P(g.wealth), '百万元',
@@ -214,7 +237,8 @@ function reformExplain(key: string, state: GameState, snapshot: WorldSnapshot, c
   const def = kind === 'law' ? content.getLaw(groupOrSector, target) : content.getRelation(groupOrSector, target);
   if (!def) return null;
   const rules = snapshot.rules;
-  const powers = computePowers(state, content, rules).shares;
+  const powerInfo = computePowers(state, content, rules, undefined, snapshot.economy.incomes);
+  const powers = powerInfo.shares;
   const support = supportFor(state, kind, groupOrSector, target, content, rules);
   const chance = reformPassChance(support);
   const cost = reformCost(support, rules);
@@ -234,15 +258,21 @@ function reformExplain(key: string, state: GameState, snapshot: WorldSnapshot, c
     value: `${(def.prefs[k] ?? 0) >= 0 ? '+' : ''}${P((powers[k] ?? 0) / 100 * (def.prefs[k] ?? 0))}`,
     note: `态度 ${(def.prefs[k] ?? 0) >= 0 ? '+' : ''}${def.prefs[k] ?? 0}`
   }));
-  const formula = '50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率；成本 = (12 + max(0, 55 − 支持) × 0.65) × 政体倍率 × 共识系数；通过概率 = clamp(支持率, 10%, 90%)，先扣全额政治资本再掷值判定';
+  const topTwoNames = powerInfo.topTwo.map((k) => content.groupMap[k]?.name ?? k).join('、');
+  const noElectionNote = powerInfo.incomeTopTwoRule
+    ? `当前为无选举：权重只在经济收入贡献前二（${topTwoNames}）中分配，非前二群体各自最终份额至多 ${P(rules.elections.incomeTopTwoCap, 0)}%；`
+    : '以权重覆盖与人群选举倍率重排七类人群权力份额；';
+  const formula = powerInfo.incomeTopTwoRule
+    ? `50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率（无选举时仅经济收入贡献前二分配权重，其余各自份额≤${P(rules.elections.incomeTopTwoCap, 0)}%）；成本 = (12 + max(0, 55 − 支持) × 0.65) × 政体倍率 × 共识系数；通过概率 = clamp(支持率, 10%, 90%)，先扣全额政治资本再掷值判定`
+    : '50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率；成本 = (12 + max(0, 55 − 支持) × 0.65) × 政体倍率 × 共识系数；通过概率 = clamp(支持率, 10%, 90%)，先扣全额政治资本再掷值判定';
   return make(key, `${def.name} · 改革支持与成本`, `${P(support, 0)}%`, '支持率',
     formula,
-    `当前政体「${polityName}」、选举制度「${electionName}」与现行生产关系（农业「${agRelationName}」、工业「${indRelationName}」）共同决定七类人群的权力份额与精英否决强度，从而影响支持率、通过概率与所需成本；加权支持低于 ${REFORM_SUPPORT_FLOOR}% 的改革无法启动（政体变更除外）。本次需要 ${cost} 政治资本、${duration} 季完成；按当前支持率，通过概率约 ${Math.round(chance * 100)}%，未通过仍消耗全额政治资本并进入 2 季冷却。`,
+    `当前政体「${polityName}」、选举制度「${electionName}」与现行生产关系（农业「${agRelationName}」、工业「${indRelationName}」）共同决定七类人群的权力份额与精英否决强度，从而影响支持率、通过概率与所需成本；加权支持低于 ${REFORM_SUPPORT_FLOOR}% 的改革无法启动（政体变更除外）。${powerInfo.incomeTopTwoRule ? `无选举下经济收入前二（${topTwoNames}）占主导权重，非前二各自份额至多 ${P(rules.elections.incomeTopTwoCap, 0)}%。` : ''}本次需要 ${cost} 政治资本、${duration} 季完成；按当前支持率，通过概率约 ${Math.round(chance * 100)}%，未通过仍消耗全额政治资本并进入 2 季冷却。`,
     [
       ...terms,
       { label: '精英否决惩罚', value: `−${P(50 + terms.reduce((s, t) => s + Number(t.value), 0) - support, 1)}`, note: `精英否决强度 ${P(rules.regime.eliteVeto, 2)}（当前政体：${polityName}）` },
       { label: '当前政体', value: polityName, note: `设定基础权重与精英否决；成本倍率 ×${P(rules.regime.reformCostMult, 2)}，时长修正 ${rules.regime.reformDurationMod >= 0 ? '+' : ''}${rules.regime.reformDurationMod} 季，共识门槛 ${P(rules.regime.consensus, 2)}` },
-      { label: '当前选举制度', value: electionName, note: `以权重覆盖与人群选举倍率重排七类人群权力份额；当前生效权重：人口 ${P(rules.elections.popWeight, 2)} / 财富 ${P(rules.elections.wealthWeight, 2)} / 组织 ${P(rules.elections.orgWeight, 2)}` },
+      { label: '当前选举制度', value: electionName, note: `${noElectionNote}当前生效权重：人口 ${P(rules.elections.popWeight, 2)} / 财富 ${P(rules.elections.wealthWeight, 2)} / 组织 ${P(rules.elections.orgWeight, 2)}` },
       { label: '现行生产关系', value: `农业「${agRelationName}」 / 工业「${indRelationName}」`, note: '通过上层建筑倍率直接乘入各阶层权力份额，影响加权支持、精英否决与通过概率' },
       { label: '最低支持门槛', value: floor > 0 ? `${floor}%` : '不设门槛', note: floorNote },
       { label: '通过概率', value: `${Math.round(chance * 100)}%`, note: `= 加权支持率（下限 ${Math.round(REFORM_PASS_CHANCE_MIN * 100)}%、上限 ${Math.round(REFORM_PASS_CHANCE_MAX * 100)}%）；每次尝试先扣全额政治资本，再用确定性掷值判定，同存档同回合重试结果一致` },

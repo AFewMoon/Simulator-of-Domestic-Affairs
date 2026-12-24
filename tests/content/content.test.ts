@@ -29,7 +29,10 @@ test('base content pack counts and static validation', () => {
   assert.deepEqual(registry.getLawGroup('election')?.options.map((o) => o.name), ['无选举（世袭任命）', '地产选举制', '资产选举制', '普选制', '民主集中制']);
   assert.deepEqual(registry.getLawGroup('election')?.options.map((o) => o.stage), [1, 2, 3, 4, 5]);
   assert.equal(registry.lawGroups.findIndex((g) => g.id === 'election'), registry.lawGroups.findIndex((g) => g.id === 'polity') + 1);
-  assert.deepEqual(registry.getLawGroup('election')?.options[0].modifiers, []);
+  assert.deepEqual(registry.getLawGroup('election')?.options[0].modifiers, [
+    { key: 'elections.incomeTopTwoOnly', op: 'set', value: 1 },
+    { key: 'elections.incomeTopTwoCap', op: 'set', value: 5 }
+  ]);
   assert.deepEqual(registry.getLawGroup('tax')?.options.map((o) => o.id), ['poll', 'proportional', 'income', 'property']);
   assert.equal(registry.getLaw('expression', 'prohibit')?.name, '禁止出版');
   assert.deepEqual(registry.getLawGroup('expression')?.options.map((o) => o.id), ['prohibit', 'censorship', 'license', 'free']);
@@ -160,12 +163,13 @@ test('election law modal previews seven-group power redistribution and politics 
   assert.match(html, /当前选举制度：无选举（世袭任命）/);
   assert.match(html, /权力份额推演/);
   assert.match(html, /现行 → 普选制/);
-  assert.match(html, /主要受益：地主/);
+  assert.match(html, /主要受益：自耕农/);
   assert.match(html, /自耕农/);
   assert.match(html, /合计 100%/);
   const page = politicsView({ ...ctx, ui: { logFilter: 'all', toolTargets: {} } } as any);
   assert.match(page, /选举制度「无选举（世袭任命）」/);
-  assert.match(page, /地产选举制先利地主、次利自耕农/);
+  assert.match(page, /无选举（世袭任命）按各群体税前总收入贡献排名/);
+  assert.match(page, /地产选举制让地主与自耕农拥有最高选举倍率/);
 });
 
 test('law and relation modals show current election and 25% support floor; low-support options are disabled', async () => {

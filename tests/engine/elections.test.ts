@@ -10,42 +10,80 @@ import { startReformWithRoll } from '../helpers/reformAttempt';
 const registry = createBaseRegistry();
 const fresh = (over: Partial<GameState> = {}): GameState => Object.assign(createInitialState(registry), over);
 
-test('election law: five staged options, default none is numerically neutral', () => {
+test('election law: five staged options; none allocates power to economic-income top two with a 5% cap for others', () => {
   const group = registry.getLawGroup('election');
   assert.ok(group, 'election law group exists');
   assert.equal(group!.defaultOption, 'none');
   assert.deepEqual(group!.options.map((o) => o.id), ['none', 'landed', 'wealth', 'universal', 'democraticCentralism']);
   assert.deepEqual(group!.options.map((o) => o.stage), [1, 2, 3, 4, 5]);
 
-  const base = recalculateSnapshot(fresh(), registry);
+  const s = fresh();
+  const base = recalculateSnapshot(s, registry);
   const explicit = fresh();
   explicit.laws.election = 'none';
   const explicitSnap = recalculateSnapshot(explicit, registry);
   assert.deepEqual(explicitSnap.metrics.powers, base.metrics.powers);
   assert.equal(explicitSnap.rules.elections.groupMult.landlords, 1);
   assert.equal(explicitSnap.rules.elections.groupMult.workers, 1);
-  assert.equal(explicitSnap.rules.elections.popWeight, base.rules.elections.popWeight);
-  // 无选举沿用政体权重：换成议会制时仍由政体的权重决定，不被默认档覆盖。
+  assert.equal(explicitSnap.rules.elections.incomeTopTwoOnly, 1);
+  assert.equal(explicitSnap.rules.elections.incomeTopTwoCap, 5);
+
+  const p = computePowers(s, registry, base.rules);
+  assert.equal(p.incomeTopTwoRule, true);
+  assert.deepEqual(p.topTwo, ['landlords', 'capitalists']);
+  const incomeRanked = registry.groups
+    .map((g) => ({ id: g.id, share: p.incomeShares[g.id] }))
+    .sort((a, b) => b.share - a.share)
+    .slice(0, 2)
+    .map((r) => r.id);
+  assert.deepEqual(p.topTwo, incomeRanked, 'top two follow pre-tax income contribution');
+  assert.ok(Math.abs(Object.values(p.incomeShares).reduce((a, b) => a + b, 0) - 100) < 1e-6, 'income shares sum to 100');
+
+  const total = Object.values(p.shares).reduce((a, b) => a + b, 0);
+  assert.ok(Math.abs(total - 100) < 1e-6, 'power shares sum to 100');
+  for (const g of registry.groups) {
+    if (!p.topTwo.includes(g.id)) {
+      assert.ok(p.shares[g.id] <= 5 + 1e-9, `non-top-two ${g.id} capped at 5% (${p.shares[g.id]})`);
+    }
+  }
+  const topTwoSum = p.topTwo.reduce((sum, id) => sum + p.shares[id], 0);
+  assert.ok(topTwoSum > 75, `top two receive the redistributed remainder (${topTwoSum})`);
+  // 原始份额已低于 5% 的群体保留原始份额，不被强行抬到上限。
+  const rawIntel = (p.raw.intellectuals / p.total) * 100;
+  assert.ok(rawIntel < 5);
+  assert.ok(Math.abs(p.shares.intellectuals - rawIntel) < 1e-9, 'sub-cap group keeps its raw share');
+
+  // 无选举下仍沿用现行政体权重：君主立宪改变前二内部权重，但不改变前二名单与 5% 上限。
   const parl = fresh();
   parl.laws.polity = 'parliamentary';
   const parlSnap = recalculateSnapshot(parl, registry);
-  assert.notDeepEqual(parlSnap.metrics.powers, base.metrics.powers);
+  assert.equal(parlSnap.rules.elections.incomeTopTwoOnly, 1);
   assert.equal(parlSnap.rules.elections.popWeight, registry.getLaw('polity', 'parliamentary')!.modifiers.find((m) => m.key === 'elections.popWeight')!.value);
+  assert.notDeepEqual(parlSnap.metrics.powers, base.metrics.powers);
+  const parlP = computePowers(parl, registry, parlSnap.rules);
+  assert.deepEqual(parlP.topTwo, ['landlords', 'capitalists']);
+  assert.ok(parlP.shares.landlords > p.shares.landlords && parlP.shares.capitalists < p.shares.capitalists,
+    'polity weights rebalance shares inside the income top two');
+  for (const g of registry.groups) {
+    if (!parlP.topTwo.includes(g.id)) assert.ok(parlP.shares[g.id] <= 5 + 1e-9, `non-top-two cap holds under parliamentary polity (${g.id})`);
+  }
 });
 
-test('election preview: landed favors landlords then peasants, wealth favors capitalists then petty bourgeoisie, democratic centralism favors workers then farm laborers', () => {
+test('election preview: non-none systems reweight groups; previewing none from universal restores income-top-two shares', () => {
   const s = fresh();
   const before = JSON.stringify(s);
-  const check = (lawId: string, expectedTop: [string, string]) => {
+  const check = (lawId: string, expectedOrder: string[]) => {
     const preview = previewPowers(s, registry, 'election', lawId);
     assert.equal(JSON.stringify(s), before, 'preview must not mutate state ' + lawId);
     const sumBefore = Object.values(preview.before).reduce((a, b) => a + b, 0);
     const sumAfter = Object.values(preview.after).reduce((a, b) => a + b, 0);
     assert.ok(Math.abs(sumBefore - 100) < 1e-6 && Math.abs(sumAfter - 100) < 1e-6, 'shares sum to 100');
-    const ranked = registry.groups
-      .map((g) => ({ id: g.id, delta: preview.after[g.id] - preview.before[g.id] }))
-      .sort((a, b) => b.delta - a.delta);
-    assert.deepEqual(ranked.slice(0, 2).map((r) => r.id), expectedTop, `top gainers ${lawId}: ` + ranked.map((r) => `${r.id} ${r.delta.toFixed(1)}`).join(', '));
+    for (let i = 1; i < expectedOrder.length; i++) {
+      const prev = expectedOrder[i - 1];
+      const cur = expectedOrder[i];
+      assert.ok(preview.after[prev] > preview.after[cur],
+        `${lawId} share order ${prev} ${preview.after[prev].toFixed(1)} > ${cur} ${preview.after[cur].toFixed(1)}`);
+    }
 
     const applied = structuredClone(s);
     applied.laws.election = lawId;
@@ -55,14 +93,35 @@ test('election preview: landed favors landlords then peasants, wealth favors cap
     }
   };
 
-  check('landed', ['landlords', 'peasants']);
-  check('wealth', ['capitalists', 'pettyBourgeois']);
-  check('universal', ['farmLaborers', 'peasants']);
-  check('democraticCentralism', ['workers', 'farmLaborers']);
+  check('landed', ['peasants', 'landlords', 'farmLaborers', 'workers']);
+  check('wealth', ['peasants', 'farmLaborers', 'pettyBourgeois', 'capitalists']);
+  check('universal', ['farmLaborers', 'peasants', 'workers', 'pettyBourgeois']);
+  check('democraticCentralism', ['farmLaborers', 'workers', 'peasants', 'pettyBourgeois']);
 
   const none = previewPowers(s, registry, 'election', 'none');
   for (const g of registry.groups) {
-    assert.ok(Math.abs(none.after[g.id] - none.before[g.id]) < 1e-9, `none keeps share ${g.id}`);
+    assert.ok(Math.abs(none.after[g.id] - none.before[g.id]) < 1e-9, `none preview keeps current share ${g.id}`);
+  }
+
+  // 从普选制预览回到无选举：前二按收入夺回主导份额，其余群体各自 ≤5%，且与实装一致。
+  const universal = fresh();
+  universal.laws.election = 'universal';
+  const uBefore = JSON.stringify(universal);
+  const back = previewPowers(universal, registry, 'election', 'none');
+  assert.equal(JSON.stringify(universal), uBefore, 'preview none must not mutate state');
+  assert.ok(back.after.landlords > back.before.landlords && back.after.capitalists > back.before.capitalists,
+    'income top two regain dominant shares from universal suffrage');
+  for (const g of registry.groups) {
+    if (g.id !== 'landlords' && g.id !== 'capitalists') {
+      assert.ok(back.after[g.id] <= 5 + 1e-9, `non-top-two ${g.id} capped in none preview`);
+    }
+  }
+  assert.ok(Math.abs(Object.values(back.after).reduce((a, b) => a + b, 0) - 100) < 1e-6);
+  const backApplied = structuredClone(universal);
+  backApplied.laws.election = 'none';
+  const backActual = computePowers(backApplied, registry, resolveRules(backApplied, registry)).shares;
+  for (const g of registry.groups) {
+    assert.ok(Math.abs(backActual[g.id] - back.after[g.id]) < 1e-9, `none preview matches applied ${g.id}`);
   }
 });
 
@@ -82,7 +141,6 @@ test('election law changes weighted reform support and power explanations', () =
   const laborDc = supportFor(dc, 'law', 'labor', 'bargaining', registry, resolveRules(dc, registry));
   assert.ok(laborDc > laborLanded, `pro-worker reform support under democratic centralism ${laborDc} > landed ${laborLanded}`);
 
-  landed.laws.election = 'landed';
   const snap = recalculateSnapshot(landed, registry);
   const exp = explainMetric('group:landlords:power', landed, snap, registry);
   assert.match(exp.summary, /选举制度/);
@@ -90,6 +148,22 @@ test('election law changes weighted reform support and power explanations', () =
   assert.match(exp.formula, /人群选举倍率/);
   assert.ok(exp.terms.some((t) => /人群选举倍率/.test(t.label)));
   assert.ok(exp.terms.some((t) => /地产选举制/.test(t.note ?? '')));
+
+  // 无选举及经济收入前二规则在群体权力解释与改革解释中显式出现。
+  const baseState = fresh();
+  const baseSnap = recalculateSnapshot(baseState, registry);
+  const landlordExp = explainMetric('group:landlords:power', baseState, baseSnap, registry);
+  assert.ok(landlordExp.terms.some((t) => t.label === '经济收入贡献' && /%/.test(t.value)));
+  assert.ok(landlordExp.terms.some((t) => t.label === '无选举分配规则' && t.value === '经济收入前二'));
+  assert.match(landlordExp.formula, /无选举/);
+  const workerExp = explainMetric('group:workers:power', baseState, baseSnap, registry);
+  assert.ok(workerExp.terms.some((t) => t.label === '无选举分配规则' && t.value === '份额上限 5%'));
+  const reformExp = explainMetric('law:labor:support:bargaining', baseState, baseSnap, registry);
+  assert.match(reformExp.formula, /无选举/);
+  assert.match(reformExp.summary, /无选举/);
+  assert.match(reformExp.summary, /经济收入前二/);
+  const electionTerm = reformExp.terms.find((t) => t.label === '当前选举制度');
+  assert.ok(electionTerm && /经济收入贡献前二/.test(electionTerm.note ?? ''));
 });
 
 test('election system moves another policy across the reform support floor', () => {

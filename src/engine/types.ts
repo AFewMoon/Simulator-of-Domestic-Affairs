@@ -239,6 +239,10 @@ export interface RuleSnapshot {
     orgWeight: number;
     /** 按人群的选举权重倍率，体现地产、资产、组织等不同选民基础；基础 1。 */
     groupMult: Record<string, number>;
+    /** 仅按经济收入贡献前二分配权重（1 启用 / 0 关闭）。 */
+    incomeTopTwoOnly: number;
+    /** 非经济收入前二群体的最终权力份额上限（%）。 */
+    incomeTopTwoCap: number;
   };
   regime: {
     legitimacyMult: number;

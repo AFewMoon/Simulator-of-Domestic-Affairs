@@ -43,23 +43,25 @@ test('all eight production relations declare superstructure power multipliers', 
 });
 
 test('computePowers reflects estate, smallholder, cooperative and industrial relations in power shares', () => {
+  // 用普选制检验纯倍率传导（无 5% 封顶）；无选举下的前二规则另见下一测试。
   const shares = (ag?: string, ind?: string) => {
     const s = fresh();
+    s.laws.election = 'universal';
     if (ag) s.sectors.agriculture.relation = ag;
     if (ind) s.sectors.industry.relation = ind;
     return computePowers(s, registry, resolveRules(s, registry)).shares;
   };
   const estate = shares('estate', 'workshop');
-  const coop = shares('coop', 'coopInd');
+  const coopAg = shares('coop', 'workshop');
   const small = shares('smallholder', 'workshop');
   const corporate = shares('estate', 'corporate');
   const coopInd = shares('estate', 'coopInd');
   const stateInd = shares('estate', 'stateInd');
 
-  assert.ok(estate.landlords > coop.landlords, `estate landlords ${estate.landlords} > coop ${coop.landlords}`);
-  assert.ok(coop.farmLaborers > estate.farmLaborers, 'coop removes estate penalty and boosts farm laborers');
-  assert.ok(coop.peasants > estate.peasants, 'coop boosts peasants instead of suppressing them');
-  assert.ok(small.peasants > coop.peasants, 'smallholder gives peasants the strongest share');
+  assert.ok(estate.landlords > coopAg.landlords, `estate landlords ${estate.landlords} > coop ${coopAg.landlords}`);
+  assert.ok(coopAg.farmLaborers > estate.farmLaborers, 'coop removes estate penalty and boosts farm laborers');
+  assert.ok(coopAg.peasants > estate.peasants, 'coop boosts peasants instead of suppressing them');
+  assert.ok(small.peasants > coopAg.peasants, 'smallholder gives peasants the strongest share');
   assert.ok(coopInd.workers > corporate.workers, `coopInd workers ${coopInd.workers} > corporate ${corporate.workers}`);
   assert.ok(stateInd.workers > corporate.workers, 'state industry boosts workers over corporate');
   assert.ok(stateInd.intellectuals > coopInd.intellectuals, 'state industry boosts intellectuals');
@@ -77,6 +79,52 @@ test('computePowers reflects estate, smallholder, cooperative and industrial rel
   assert.equal(workerFactor.total, 1.35);
 });
 
+test('no election routes superstructure power to the economic-income top two, driven by agricultural and industrial relations', () => {
+  const power = (ag?: string, ind?: string) => {
+    const s = fresh();
+    if (ag) s.sectors.agriculture.relation = ag;
+    if (ind) s.sectors.industry.relation = ind;
+    const p = computePowers(s, registry, resolveRules(s, registry));
+    const total = Object.values(p.shares).reduce((a, b) => a + b, 0);
+    assert.ok(Math.abs(total - 100) < 1e-6);
+    assert.equal(p.incomeTopTwoRule, true);
+    const incomeRanked = registry.groups
+      .map((g) => ({ id: g.id, share: p.incomeShares[g.id] }))
+      .sort((a, b) => b.share - a.share).slice(0, 2).map((r) => r.id);
+    assert.deepEqual(p.topTwo, incomeRanked, 'top two equal income ranking');
+    for (const g of registry.groups) {
+      if (!p.topTwo.includes(g.id)) assert.ok(p.shares[g.id] <= 5 + 1e-9, `non-top-two ${g.id} capped under ${ag}/${ind}`);
+    }
+    return p;
+  };
+
+  const estate = power('estate', 'workshop');
+  assert.deepEqual(estate.topTwo, ['landlords', 'capitalists']);
+  assert.ok(estate.shares.landlords > 45, `estate landlords dominate superstructure ${estate.shares.landlords}`);
+
+  const small = power('smallholder', 'workshop');
+  assert.deepEqual(small.topTwo, ['peasants', 'workers']);
+  assert.ok(small.shares.peasants > 45, 'smallholder farmers become the leading power');
+  assert.ok(small.shares.landlords <= 5 + 1e-9, 'estate landlords fall to the cap after smallholder reform');
+
+  const coop = power('coop', 'workshop');
+  assert.deepEqual(coop.topTwo, ['peasants', 'farmLaborers']);
+  assert.ok(coop.shares.farmLaborers > estate.shares.farmLaborers, 'agricultural coop lifts farm laborers into the top two');
+  assert.ok(coop.shares.landlords <= 5 + 1e-9);
+
+  const corporate = power('estate', 'corporate');
+  assert.deepEqual(corporate.topTwo, ['landlords', 'workers']);
+  const coopInd = power('estate', 'coopInd');
+  assert.deepEqual(coopInd.topTwo, ['landlords', 'workers']);
+  assert.ok(coopInd.shares.workers > corporate.shares.workers, 'worker coop expands labor power over corporate industry');
+  assert.ok(coopInd.shares.capitalists <= 5 + 1e-9, 'capitalists drop to the cap under worker coop');
+
+  const stateInd = power('estate', 'stateInd');
+  assert.deepEqual(stateInd.topTwo, ['landlords', 'peasants']);
+  assert.ok(stateInd.shares.peasants > corporate.shares.peasants, 'state industry shifts the second slot toward peasants');
+  assert.ok(stateInd.shares.workers <= 5 + 1e-9);
+});
+
 test('agriculture and industry relation power multipliers multiply when both apply to the same group', () => {
   const pack = structuredClone(BASE_PACK) as ContentPack;
   pack.id = 'power-mult-test';
@@ -92,7 +140,7 @@ test('agriculture and industry relation power multipliers multiply when both app
   assert.ok(Math.abs(bothRaw / baseRaw - 1.2 * 1.35) < 1e-9, `raw ratio ${bothRaw / baseRaw} should equal 1.62`);
 });
 
-test('previewRelationPowers is pure, matches applied shares and ranks top gainers by the multiplier table', () => {
+test('previewRelationPowers is pure, matches applied shares and ranks top gainers under the none income-top-two rule', () => {
   const previewCase = (ag: string, ind: string, sector: 'agriculture' | 'industry', target: string, expectedTop: string) => {
     const s = fresh();
     s.sectors.agriculture.relation = ag;
@@ -127,7 +175,7 @@ test('previewRelationPowers is pure, matches applied shares and ranks top gainer
   previewCase('estate', 'workshop', 'agriculture', 'smallholder', 'peasants');
   previewCase('smallholder', 'workshop', 'agriculture', 'estate', 'landlords');
   previewCase('estate', 'corporate', 'industry', 'coopInd', 'workers');
-  previewCase('estate', 'corporate', 'industry', 'stateInd', 'workers');
+  previewCase('estate', 'corporate', 'industry', 'stateInd', 'peasants');
 });
 
 test('production relations shift weighted reform support, pass chance and elite veto', () => {

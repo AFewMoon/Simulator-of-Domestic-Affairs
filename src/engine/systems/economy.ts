@@ -11,10 +11,33 @@ import { getCoreSectorIds } from '../sectorUtils';
 import {
   distributionFor, effectiveWageShare, getActiveRelation, getCapacities, relationFit
 } from './production';
-import { computePowers, weightedGini } from './politics';
+
+/** 预览生产关系时覆盖现行部门关系，避免写入 GameState。 */
+export interface EconomyRelationOverride {
+  agriculture?: string;
+  industry?: string;
+}
 
 /** 百万元 / 万人 = 100 元/人；用于把总量口径换算成人均元/年。 */
 export const PER_CAPITA_FACTOR = 100;
+
+/** 按人口加权的收入基尼系数（0=绝对平均，1=绝对不均）。 */
+export function weightedGini(groups: GameState['groups'], incomes: Record<string, number>): number {
+  const arr = Object.keys(groups)
+    .map((k) => ({ pop: Math.max(groups[k].pop, 0), income: Math.max(incomes[k], 0) }))
+    .filter((x) => x.pop > 0)
+    .sort((a, b) => a.income - b.income);
+  const pop = arr.reduce((a, x) => a + x.pop, 0);
+  const sum = arr.reduce((a, x) => a + x.pop * x.income, 0);
+  if (!pop || !sum) return 0;
+  let weighted = 0;
+  arr.forEach((x) => {
+    arr.forEach((y) => {
+      weighted += x.pop * y.pop * Math.abs(x.income - y.income);
+    });
+  });
+  return clamp(weighted / (2 * pop * sum), 0, 1);
+}
 
 /** 个体对数民生指数：以开局实际收入为 100，收入翻倍约 +38 点。 */
 export function livingIndexFor(real: number, baseline: number): number {
@@ -41,15 +64,16 @@ export function computeEconomy(
   state: GameState,
   content: ContentRegistry,
   rules: RuleSnapshot,
-  refGdp: number = state.reference?.capacityGdp ?? 2100
+  refGdp: number = state.reference?.capacityGdp ?? 2100,
+  relationOverride?: EconomyRelationOverride
 ): EconomyDetail {
   const { agId, indId } = getCoreSectorIds(content);
   const ag = state.sectors[agId];
   const ind = state.sectors[indId];
-  const ar = getActiveRelation(state, agId, content);
-  const ir = getActiveRelation(state, indId, content);
-  const fitA = relationFit(state, agId, ag.relation, content);
-  const fitI = relationFit(state, indId, ind.relation, content);
+  const ar = getActiveRelation(state, agId, content, relationOverride?.agriculture);
+  const ir = getActiveRelation(state, indId, content, relationOverride?.industry);
+  const fitA = relationFit(state, agId, ar.id, content);
+  const fitI = relationFit(state, indId, ir.id, content);
   const caps = getCapacities(state, content, refGdp);
   const g = state.groups;
   const groupDefs = content.groupMap;
@@ -86,8 +110,8 @@ export function computeEconomy(
   const rates = state.policies;
   const distA = distributionFor(ar, agId, content, rules);
   const distI = distributionFor(ir, indId, content, rules);
-  const wageShareA = effectiveWageShare(state, agId, ag.relation, content, rules);
-  const wageShareI = effectiveWageShare(state, indId, ind.relation, content, rules);
+  const wageShareA = effectiveWageShare(state, agId, ar.id, content, rules);
+  const wageShareI = effectiveWageShare(state, indId, ir.id, content, rules);
   let collection = clamp(0.75 + state.admin / 200 + rules.tax.collectionMod + rules.tech.collection, 0.45, 1.25);
   collection *= rules.tax.collectionMul;
   const cpi = Math.max(0.3, ag.price * 0.52 + ind.price * 0.33 + 0.15);
@@ -256,9 +280,9 @@ export function makeMetrics(
   e: EconomyDetail,
   prev: { gdp: number; living: number; stability: number } | null,
   content: ContentRegistry,
-  rules: RuleSnapshot
+  rules: RuleSnapshot,
+  powers: Record<string, number>
 ): MetricsSnapshot {
-  const powers = computePowers(state, content, rules);
   const groupMetrics: Record<string, GroupMetric> = {};
   Object.keys(state.groups).forEach((k) => {
     groupMetrics[k] = {
@@ -296,7 +320,7 @@ export function makeMetrics(
     fitA: e.fitA,
     fitI: e.fitI,
     gini: e.gini,
-    powers: powers.shares,
+    powers,
     groups: groupMetrics,
     economy: e
   };

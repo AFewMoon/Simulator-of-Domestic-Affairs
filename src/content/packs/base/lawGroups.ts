@@ -10,6 +10,6 @@ import { WELFARE } from './laws/welfare';
 import { EXPRESSION } from './laws/expression';
 
 export const LAW_GROUPS: LawGroupDef[] = [
-  // ELECTION 必须在 POLITY 之后：选举法的权重修正要覆盖政体的默认权重；默认无选举不改动任何数值。
+  // ELECTION 必须在 POLITY 之后：选举法的权重修正要覆盖政体的默认权重；无选举按经济收入前二分配权重。
   POLITY, ELECTION, LABOR, TAX, EDUCATION, RESEARCH, ADMIN, WELFARE, EXPRESSION
 ];

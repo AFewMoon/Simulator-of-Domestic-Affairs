@@ -35,8 +35,8 @@ test('v6.5 balance: living index is log-scaled and initial budget keeps a modest
   assert.ok(m.stateProfit > 0 && m.taxRevenue > 0);
 });
 
-test('v6.5 balance: all five ordinary endings are reachable with moderate growth', () => {
-  const cooperative = runScenario(CASES.D) as Record<string, any>;
+test('v6.6 balance: all five ordinary endings are reachable with moderate growth', () => {
+  const cooperative = runScenario(CASES.A) as Record<string, any>;
   assert.equal(cooperative.ending?.title, '协同现代化');
   assert.ok(cooperative.ending.annualGrowth >= 2.0 && cooperative.ending.annualGrowth <= 2.8,
     `balanced path growth ${cooperative.ending.annualGrowth}`);
@@ -52,7 +52,8 @@ test('v6.5 balance: all five ordinary endings are reachable with moderate growth
   assert.ok(gradual.ending.annualGrowth <= 1.2);
   assert.ok(gradual.metrics.living < 150);
 
-  const unfinished = runScenario(CASES.I) as Record<string, any>;
+  // 无选举新规则下，未改革且仅完成一半任期的渐进路径自然落在“未完成的腾飞”。
+  const unfinished = runScenario({ policies: {}, reforms: [], techs: [], turns: 200 }) as Record<string, any>;
   assert.equal(unfinished.ending?.title, '未完成的腾飞');
 
   const stagnation = runScenario({

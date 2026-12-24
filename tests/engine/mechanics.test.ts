@@ -52,9 +52,15 @@ test('laws: 9 groups / 40 options, metadata and requirements', () => {
         assert.equal(res.reason, 'same_as_current');
         assert.equal(st.pendingReform, null);
       } else {
-        assert.equal(res.ok, true, `startReform ${group.id}.${law.id}`);
-        assert.equal(st.pendingReform?.key, group.id);
-        assert.equal(st.pendingReform?.target, law.id);
+        const support = supportFor(st, 'law', group.id, law.id, registry, resolveRules(st, registry));
+        if (support < REFORM_SUPPORT_FLOOR) {
+          assert.equal(res.ok, false, `blocked by support floor ${group.id}.${law.id}`);
+          assert.equal(res.reason, 'support_too_low');
+        } else {
+          assert.equal(res.ok, true, `startReform ${group.id}.${law.id}`);
+          assert.equal(st.pendingReform?.key, group.id);
+          assert.equal(st.pendingReform?.target, law.id);
+        }
       }
     }
   }
@@ -160,7 +166,7 @@ test('laws: concrete mechanism chains including polity, proportional tax and pro
   {
     const s1 = fresh({ admin: 60, education: 60 }); s1.laws.polity = 'monarchyAbs'; const m1 = recalc(s1).metrics;
     const s2 = fresh({ admin: 60, education: 60 }); s2.laws.polity = 'parliamentary'; const m2 = recalc(s2).metrics;
-    assert.ok(m2.powers.landlords < m1.powers.landlords && m2.powers.workers > m1.powers.workers, 'polity changes power shares');
+    assert.ok(m2.powers.landlords > m1.powers.landlords && m2.powers.capitalists < m1.powers.capitalists, 'polity reweights the income top-two power shares');
     const s3 = fresh({ admin: 60, education: 60 }); s3.laws.polity = 'dictatorship'; const r3 = recalc(s3).rules;
     const s4 = fresh({ admin: 60, education: 60 }); s4.laws.polity = 'council'; const r4 = recalc(s4).rules;
     const support = 50;
@@ -490,7 +496,7 @@ test('reform support floor: low weighted support blocks non-polity reforms, poli
   const mk = (over: Partial<GameState> = {}): GameState =>
     fresh({ politicalCapital: 100, admin: 100, education: 100, stability: 70, ...over });
 
-  // 政体影响：同一禁止结社在君主专制可启动，在君主立宪下低于门槛。
+  // 政体影响支持力度：君主专制下禁止结社支持高于君主立宪。
   const monarchy = mk();
   const supportMonarchy = supportFor(monarchy, 'law', 'labor', 'ban', registry, resolveRules(monarchy, registry));
   assert.ok(supportMonarchy >= REFORM_SUPPORT_FLOOR, `monarchy ban support ${supportMonarchy}`);
@@ -499,15 +505,21 @@ test('reform support floor: low weighted support blocks non-polity reforms, poli
   const constitutional = mk();
   constitutional.laws.polity = 'constitutional';
   const supportConst = supportFor(constitutional, 'law', 'labor', 'ban', registry, resolveRules(constitutional, registry));
-  assert.ok(supportConst < REFORM_SUPPORT_FLOOR, `constitutional ban support ${supportConst}`);
-  const pcBefore = constitutional.politicalCapital;
-  const stabBefore = constitutional.stability;
-  const blocked = commandStartReform(constitutional, 'law', 'labor', 'ban', registry);
+  assert.ok(supportConst < supportMonarchy, `constitutional ban support ${supportConst} < monarchy ${supportMonarchy}`);
+
+  // 选举制度影响门槛：普选制下禁止结社低于 25%，不扣资本、不改稳定。
+  const universalBan = mk();
+  universalBan.laws.election = 'universal';
+  const supportUniversalBan = supportFor(universalBan, 'law', 'labor', 'ban', registry, resolveRules(universalBan, registry));
+  assert.ok(supportUniversalBan < REFORM_SUPPORT_FLOOR, `universal ban support ${supportUniversalBan}`);
+  const pcBefore = universalBan.politicalCapital;
+  const stabBefore = universalBan.stability;
+  const blocked = commandStartReform(universalBan, 'law', 'labor', 'ban', registry);
   assert.equal(blocked.ok, false);
   assert.equal(blocked.reason, 'support_too_low');
-  assert.equal(constitutional.pendingReform, null);
-  assert.equal(constitutional.politicalCapital, pcBefore, 'no capital charged when below floor');
-  assert.equal(constitutional.stability, stabBefore, 'no stability loss when below floor');
+  assert.equal(universalBan.pendingReform, null);
+  assert.equal(universalBan.politicalCapital, pcBefore, 'no capital charged when below floor');
+  assert.equal(universalBan.stability, stabBefore, 'no stability loss when below floor');
 
   // 选举制度影响：同一改革在地产选举制可启动，在普选制下低于门槛。
   const landed = mk(); landed.laws.election = 'landed';
@@ -606,16 +618,17 @@ test('reform rejection spends full capital, preserves stability and pending, set
 test('reform pass path: low-support pass still costs stability and logs chance; floor and polity rules hold', () => {
   const s = fresh({ politicalCapital: 100, admin: 100, education: 100, stability: 70 });
   const rules = resolveRules(s, registry);
-  const support = supportFor(s, 'law', 'labor', 'ban', registry, rules);
+  const support = supportFor(s, 'law', 'labor', 'bargaining', registry, rules);
   const cost = reformCost(support, rules);
   const seedBefore = s.seed;
   const stabilityBefore = s.stability;
-  const passed = startReformWithRoll(s, 'law', 'labor', 'ban', registry, 'pass');
+  const passed = startReformWithRoll(s, 'law', 'labor', 'bargaining', registry, 'pass');
   assert.equal(passed.ok, true);
   assert.equal(s.seed, seedBefore, 'pass also does not advance event seed');
   assert.equal(s.politicalCapital, 100 - cost);
+  assert.ok(support < 45 && support >= REFORM_SUPPORT_FLOOR, `low-support but eligible bargaining ${support}`);
   assert.ok(s.stability < stabilityBefore, 'low-support passing reform still costs stability');
-  assert.equal(s.pendingReform?.target, 'ban');
+  assert.equal(s.pendingReform?.target, 'bargaining');
   assert.ok(Math.abs((s.pendingReform?.support ?? 0) - support) < 1e-9);
   const startLog = s.logs.find((l) => l.title.includes('启动改革'));
   assert.ok(startLog);
@@ -624,7 +637,7 @@ test('reform pass path: low-support pass still costs stability and logs chance; 
 
   // 支持率门槛先于掷值：低于 25% 不扣资本、不冷却、不写日志。
   const blocked = fresh({ politicalCapital: 100, admin: 100, education: 100, stability: 70 });
-  blocked.laws.polity = 'constitutional';
+  blocked.laws.election = 'universal';
   const blockedSupport = supportFor(blocked, 'law', 'labor', 'ban', registry, resolveRules(blocked, registry));
   assert.ok(blockedSupport < REFORM_SUPPORT_FLOOR);
   const pcBefore = blocked.politicalCapital;
