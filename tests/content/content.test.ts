@@ -166,3 +166,42 @@ test('election law modal previews seven-group power redistribution and politics 
   assert.match(page, /选举制度「无选举（世袭任命）」/);
   assert.match(page, /地产选举制先利地主、次利自耕农/);
 });
+
+test('law and relation modals show current election and 25% support floor; low-support options are disabled', async () => {
+  const { createInitialState, selectSnapshot, explainMetric } = await import('../../src/engine/index');
+  const { renderModal } = await import('../../src/app/modals/registry');
+  const content = createBaseRegistry();
+
+  const base = createInitialState(content);
+  base.admin = 100; base.education = 100; base.politicalCapital = 100;
+  const baseCtx = { state: base, snapshot: selectSnapshot(base, content), content };
+  const baseLaw = renderModal({ type: 'law', groupId: 'labor' }, baseCtx)?.html ?? '';
+  assert.match(baseLaw, /当前政体：/);
+  assert.match(baseLaw, /当前选举制度：无选举（世袭任命）/);
+  assert.match(baseLaw, /加权支持低于 25% 的选项无法启动/);
+  assert.doesNotMatch(baseLaw, /低于 25% 支持门槛，无法启动/);
+
+  const universal = createInitialState(content);
+  universal.admin = 100; universal.education = 100; universal.politicalCapital = 100;
+  universal.laws.election = 'universal';
+  const uniCtx = { state: universal, snapshot: selectSnapshot(universal, content), content };
+  const html = renderModal({ type: 'law', groupId: 'labor' }, uniCtx)?.html ?? '';
+  assert.match(html, /当前选举制度：普选制/);
+  assert.match(html, /支持不足/);
+  assert.match(html, /低于 25% 支持门槛，无法启动/);
+  const banCard = html.split('<div class="option-card').find((chunk) => chunk.includes('data-target="ban"')) ?? '';
+  assert.ok(banCard.length > 0, 'ban card rendered');
+  assert.match(banCard, /disabled>支持不足</);
+
+  const rel = renderModal({ type: 'relation', sector: 'industry' } as any, uniCtx)?.html ?? '';
+  assert.match(rel, /当前选举制度：普选制/);
+  assert.match(rel, /低于 25% 支持门槛的选项无法启动/);
+
+  const snap = selectSnapshot(universal, content);
+  const ex = explainMetric('law:labor:support:ban', universal, snap, content);
+  if (!ex) throw new Error('explainMetric returned null');
+  assert.ok(ex.terms.some((t) => t.label === '当前政体'));
+  assert.ok(ex.terms.some((t) => t.label === '当前选举制度'));
+  assert.ok(ex.terms.some((t) => t.label === '最低支持门槛' && t.note?.includes('无法启动')));
+  assert.match(ex.summary, /无法启动/);
+});

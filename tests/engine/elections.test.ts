@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createBaseRegistry } from '../../src/content/index';
 import {
   commandStartReform, computePowers, createInitialState, explainMetric, previewPowers,
-  recalculateSnapshot, resolveRules, supportFor, type GameState
+  recalculateSnapshot, REFORM_SUPPORT_FLOOR, resolveRules, supportFor, type GameState
 } from '../../src/engine/index';
 
 const registry = createBaseRegistry();
@@ -89,6 +89,24 @@ test('election law changes weighted reform support and power explanations', () =
   assert.match(exp.formula, /人群选举倍率/);
   assert.ok(exp.terms.some((t) => /人群选举倍率/.test(t.label)));
   assert.ok(exp.terms.some((t) => /地产选举制/.test(t.note ?? '')));
+});
+
+test('election system moves another policy across the reform support floor', () => {
+  const make = (election: string): GameState => {
+    const s = fresh({ politicalCapital: 100, admin: 100, education: 100, stability: 70 });
+    s.laws.election = election;
+    return s;
+  };
+  const landed = make('landed');
+  const universal = make('universal');
+  const landedSupport = supportFor(landed, 'law', 'labor', 'ban', registry, resolveRules(landed, registry));
+  const universalSupport = supportFor(universal, 'law', 'labor', 'ban', registry, resolveRules(universal, registry));
+  assert.ok(landedSupport >= REFORM_SUPPORT_FLOOR, `landed support ${landedSupport}`);
+  assert.ok(universalSupport < REFORM_SUPPORT_FLOOR, `universal support ${universalSupport}`);
+  assert.ok(landedSupport - universalSupport > 10, 'election system shifts support by more than 10 points');
+  assert.equal(commandStartReform(landed, 'law', 'labor', 'ban', registry).ok, true);
+  assert.equal(commandStartReform(universal, 'law', 'labor', 'ban', registry).reason, 'support_too_low');
+  assert.equal(universal.pendingReform, null);
 });
 
 test('election options unlock by administrative and educational capacity', () => {

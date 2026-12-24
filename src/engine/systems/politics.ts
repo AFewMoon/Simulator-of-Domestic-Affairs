@@ -103,6 +103,14 @@ export function supportFor(
   return clamp(support, 2, 98);
 }
 
+/** 非政体组改革的加权支持率准入门槛（%）；低于此值无法启动改革。 */
+export const REFORM_SUPPORT_FLOOR = 25;
+
+/** 政体变更允许以强制力推动，不设支持率门槛；其余法律组与生产关系改革均受 25% 门槛约束。 */
+export function reformSupportFloor(kind: 'law' | 'relation', key: string): number {
+  return kind === 'law' && key === 'polity' ? 0 : REFORM_SUPPORT_FLOOR;
+}
+
 export function reformCost(support: number, rules?: RuleSnapshot): number {
   const base = 12 + Math.max(0, 55 - support) * 0.65;
   if (!rules) return Math.round(base);

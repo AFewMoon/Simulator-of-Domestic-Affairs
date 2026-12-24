@@ -42,6 +42,7 @@ function failText(reason?: CommandFailReason): string {
     case 'not_found': return '未找到对应内容';
     case 'same_as_current': return '已是现行制度';
     case 'requirement_unmet': return '承载条件不足';
+    case 'support_too_low': return '支持率低于门槛，无法启动改革';
     case 'insufficient_capital': return '政治资本不足';
     case 'insufficient_tech_points': return '科技点不足';
     case 'insufficient_treasury': return '国库不足';

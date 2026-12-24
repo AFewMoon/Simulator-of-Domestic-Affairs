@@ -5,7 +5,7 @@ import {
   canUseTool, commandAdvanceTurn, commandChoosePromise, commandDismissReport, commandResearchTech, commandResolveEvent,
   commandSetPolicy, commandSetPolicyLock, commandSettle, commandStartReform, commandUseTool, completeReform, computeEconomy,
   createInitialState, effectiveWageShare, evaluateCondition, explainMetric, finishGame, maybeGenerateReport, recalculateSnapshot, reformCost,
-  resolveIdentity, diffIdentity, resolveRules, selectSnapshot, supportFor, techPointGain, toolCost, type GameState
+  REFORM_SUPPORT_FLOOR, reformSupportFloor, resolveIdentity, diffIdentity, resolveRules, selectSnapshot, supportFor, techPointGain, toolCost, type GameState
 } from '../../src/engine/index';
 import { describeEventChoice } from '../../src/content/format';
 import type { ContentRegistry } from '../../src/content/schema';
@@ -475,6 +475,60 @@ test('reforms, cooldowns, wage share and quarter-end snapshot consistency', () =
     assert.ok(economyLog && economyLog.details.length >= 5 && economyLog.data?.gdp !== undefined, 'structured detailed economy log');
     assert.ok(s.logs.some((l) => l.category === 'society' && l.details.length >= 7), 'per-group society log details');
   }
+});
+
+test('reform support floor: low weighted support blocks non-polity reforms, polity group is exempt', () => {
+  assert.equal(REFORM_SUPPORT_FLOOR, 25);
+  assert.equal(reformSupportFloor('law', 'polity'), 0);
+  assert.equal(reformSupportFloor('law', 'labor'), 25);
+  assert.equal(reformSupportFloor('relation', 'industry'), 25);
+
+  const mk = (over: Partial<GameState> = {}): GameState =>
+    fresh({ politicalCapital: 100, admin: 100, education: 100, stability: 70, ...over });
+
+  // 政体影响：同一禁止结社在君主专制可启动，在君主立宪下低于门槛。
+  const monarchy = mk();
+  const supportMonarchy = supportFor(monarchy, 'law', 'labor', 'ban', registry, resolveRules(monarchy, registry));
+  assert.ok(supportMonarchy >= REFORM_SUPPORT_FLOOR, `monarchy ban support ${supportMonarchy}`);
+  assert.equal(commandStartReform(monarchy, 'law', 'labor', 'ban', registry).ok, true);
+
+  const constitutional = mk();
+  constitutional.laws.polity = 'constitutional';
+  const supportConst = supportFor(constitutional, 'law', 'labor', 'ban', registry, resolveRules(constitutional, registry));
+  assert.ok(supportConst < REFORM_SUPPORT_FLOOR, `constitutional ban support ${supportConst}`);
+  const pcBefore = constitutional.politicalCapital;
+  const stabBefore = constitutional.stability;
+  const blocked = commandStartReform(constitutional, 'law', 'labor', 'ban', registry);
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.reason, 'support_too_low');
+  assert.equal(constitutional.pendingReform, null);
+  assert.equal(constitutional.politicalCapital, pcBefore, 'no capital charged when below floor');
+  assert.equal(constitutional.stability, stabBefore, 'no stability loss when below floor');
+
+  // 选举制度影响：同一改革在地产选举制可启动，在普选制下低于门槛。
+  const landed = mk(); landed.laws.election = 'landed';
+  const universal = mk(); universal.laws.election = 'universal';
+  const supportLanded = supportFor(landed, 'law', 'labor', 'ban', registry, resolveRules(landed, registry));
+  const supportUniversal = supportFor(universal, 'law', 'labor', 'ban', registry, resolveRules(universal, registry));
+  assert.ok(supportLanded >= REFORM_SUPPORT_FLOOR && supportUniversal < REFORM_SUPPORT_FLOOR, `landed ${supportLanded}, universal ${supportUniversal}`);
+  assert.equal(commandStartReform(landed, 'law', 'labor', 'ban', registry).ok, true);
+  assert.equal(commandStartReform(universal, 'law', 'labor', 'ban', registry).reason, 'support_too_low');
+
+  // 政体组豁免：低支持的独裁专制改革仍可启动。
+  const toDict = mk();
+  toDict.laws.polity = 'constitutional';
+  const dictSupport = supportFor(toDict, 'law', 'polity', 'dictatorship', registry, resolveRules(toDict, registry));
+  assert.ok(dictSupport < REFORM_SUPPORT_FLOOR, `dictatorship support ${dictSupport}`);
+  assert.equal(commandStartReform(toDict, 'law', 'polity', 'dictatorship', registry).ok, true);
+
+  // 生产关系同样受门槛约束：地主占绝对权力时，工人合作社无法启动。
+  const elite = mk();
+  elite.laws.election = 'landed';
+  elite.groups.landlords.pop = 1_000_000;
+  elite.groups.landlords.wealth = 1_000_000_000;
+  const coopSupport = supportFor(elite, 'relation', 'industry', 'coopInd', registry, resolveRules(elite, registry));
+  assert.ok(coopSupport < REFORM_SUPPORT_FLOOR, `coopInd support under elite capture ${coopSupport}`);
+  assert.equal(commandStartReform(elite, 'relation', 'industry', 'coopInd', registry).reason, 'support_too_low');
 });
 
 test('value explanations: every key family returns formula, terms and current value', () => {

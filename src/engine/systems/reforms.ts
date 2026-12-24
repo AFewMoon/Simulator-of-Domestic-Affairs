@@ -5,7 +5,7 @@ import { addLog } from '../state';
 import { applyEffects } from '../rules/effects';
 import { lawReqMet, relationReqMet } from '../rules/requirements';
 import { resolveRules } from '../rules/modifiers';
-import { computePowers, reformCost, reformDuration, supportFor } from './politics';
+import { computePowers, reformCost, reformDuration, reformSupportFloor, supportFor } from './politics';
 import { relationFit } from './production';
 
 function supportBreakdown(
@@ -104,6 +104,7 @@ export function startReform(
 
   const rules = resolveRules(state, content);
   const support = supportFor(state, kind, key, target, content, rules);
+  if (support < reformSupportFloor(kind, key)) return { ok: false, reason: 'support_too_low' };
   const cost = reformCost(support, rules);
   if (state.politicalCapital < cost) return { ok: false, reason: 'insufficient_capital' };
   const name = targetDef.name;

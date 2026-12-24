@@ -71,7 +71,7 @@ export function diagnose(
     push(56, 'warn', '人力资本薄弱', `教育 ${fmt(state.education)}，复杂协作与技术扩散受限，拖慢下一阶段生产力。`, 'finance', '增加教育支出');
   }
   if (state.politicalCapital < 12) {
-    push(52, 'warn', '政治资本不足', `政治资本 ${fmt(state.politicalCapital, 0)}，低支持改革需更多资本，强推会额外损耗稳定。`, 'politics', '查看改革');
+    push(52, 'warn', '政治资本不足', `政治资本 ${fmt(state.politicalCapital, 0)}，低支持改革需更多资本，加权支持低于门槛时无法启动，强推会额外损耗稳定。`, 'politics', '查看改革');
   }
   let unmetLaw: { name: string; requirements?: { admin?: number; education?: number } } | undefined;
   for (const group of content.lawGroups) {

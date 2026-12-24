@@ -6,7 +6,7 @@ export * from './diagnostics';
 export * from './sectorUtils';
 export * from './systems/commands';
 export { computeEconomy, makeMetrics, historyPoint } from './systems/economy';
-export { computePowers, previewPowers, weightedGini, supportFor, reformCost, reformDuration, toolCost, eliteVetoPenalty } from './systems/politics';
+export { computePowers, previewPowers, weightedGini, supportFor, reformCost, reformDuration, toolCost, eliteVetoPenalty, REFORM_SUPPORT_FLOOR, reformSupportFloor } from './systems/politics';
 export { productiveForce, relationFit, effectiveWageShare, getCapacities, getActiveRelation, distributionFor } from './systems/production';
 export { resolveRules, createBaseRules, applyModifier } from './rules/modifiers';
 export { evaluateCondition } from './rules/conditions';
