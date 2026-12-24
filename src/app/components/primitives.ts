@@ -1,6 +1,7 @@
 import type { ViewContext } from '../context';
+import type { GroupDef, RelationDef } from '../../content/schema';
 import type { EconomyDetail, LogEntry } from '../../engine/types';
-import { clamp, fmt } from '../../shared/format';
+import { clamp, fmt, fmtCompactNumber } from '../../shared/format';
 import { effectiveWageShare, getActiveRelation, relationFit } from '../../engine/systems/production';
 import { sectorArtSVG } from '../svg/sectorArt';
 import { iconSVG } from '../svg/icons';
@@ -16,6 +17,43 @@ export function bar(value: number, color = '', max = 100): string {
 
 export function badge(text: string, tone = 'neutral'): string {
   return `<span class="badge ${tone}">${esc(text)}</span>`;
+}
+
+/** 生产关系对上层建筑的权力倍率标签（如“地主 ×1.35”）。 */
+export function relationPowerTagsHTML(rel: RelationDef, content: ViewContext['content']): string {
+  const entries = Object.entries(rel.power ?? {});
+  if (!entries.length) return '';
+  const tags = entries.map(([id, mult]) => {
+    const name = content.groupMap[id]?.name ?? id;
+    return badge(`${name} ×${fmtCompactNumber(mult)}`, mult > 1 ? 'good' : mult < 1 ? 'bad' : 'neutral');
+  }).join('');
+  return `<div class="option-tags relation-power-tags"><span class="tiny muted">上层建筑倍率</span>${tags}</div>`;
+}
+
+/** 七类人群“现行 → 推行后”权力份额推演（选举制度与生产关系共用）。 */
+export function powerPreviewHTML(
+  groups: GroupDef[],
+  before: Record<string, number>,
+  after: Record<string, number>,
+  targetName: string
+): string {
+  const rows = groups.map((def) => {
+    const from = before[def.id] ?? 0;
+    const to = after[def.id] ?? 0;
+    return { def, from, to, delta: to - from };
+  });
+  const topGainers = [...rows].filter((r) => r.delta > 0.05).sort((a, b) => b.delta - a.delta).slice(0, 2);
+  const topLine = topGainers.length
+    ? `主要受益：${topGainers.map((r) => `${esc(r.def.name)} <b>+${fmt(r.delta, 1)}</b>`).join('、')}`
+    : '相对现行制度无人获益';
+  return `<div class="power-preview" aria-label="权力份额推演">
+      <div class="power-preview-head"><span>权力份额推演</span><span class="tiny muted">现行 → ${esc(targetName)}</span></div>
+      <div class="power-preview-rows">${rows.map((r) => {
+        const cls = r.delta > 0.05 ? 'up' : r.delta < -0.05 ? 'down' : 'flat';
+        return `<div class="power-preview-row" style="background:linear-gradient(90deg,${r.def.color}33 ${Math.max(0, Math.min(100, r.to))}%,#f1f3ee ${Math.max(0, Math.min(100, r.to))}%)"><span class="pp-name"><i class="dot" style="background:${r.def.color}"></i>${esc(r.def.name)}</span><span class="pp-flow"><span class="pp-from">${fmt(r.from, 1)}%</span><span class="pp-arrow">→</span><b class="pp-to">${fmt(r.to, 1)}%</b></span><em class="pp-delta ${cls}">${r.delta > 0.05 ? '+' : ''}${fmt(r.delta, 1)}</em></div>`;
+      }).join('')}</div>
+      <div class="power-preview-foot">${topLine} · 合计 100%</div>
+    </div>`;
 }
 
 export function trend(n: number, suffix = ''): string {
@@ -86,6 +124,7 @@ export function relationCard(sectorId: string, ctx: ViewContext): string {
   const laborKey = isAg ? 'prod:laborA' : 'prod:laborI';
   return `<article class="card card-flat">
     <div class="card-head"><div class="sector-title"><div class="sector-art">${art}</div><div><h3>${esc(title)}</h3><div class="sector-relation">${esc(r.name)} ${explainBtn(relKey)}</div></div></div>${badge(fit.label, fit.tone)}</div>
+    ${relationPowerTagsHTML(r, content)}
     <div style="display:flex;justify-content:space-between;align-items:end;gap:12px"><div><div class="tiny muted">适配度 ${explainBtn(fitKey)}</div><div class="fit-number">${Math.round(fit.value * 100)}<span style="font-size:15px">%</span></div></div><div style="text-align:right"><div class="tiny muted">生产力 ${explainBtn(isAg ? 'prod:pfA' : 'prod:pfI')}</div><strong style="font-family:Georgia,serif;font-size:24px">${fmt(fit.pf)}</strong><div class="tiny muted">最适 ${r.ideal}</div></div></div>
     ${bar(fit.value * 100, fit.tone === 'bad' ? 'red' : fit.tone === 'warn' ? 'amber' : '')}
     <div class="sector-stats"><div class="mini-stat"><span>技术</span><strong>${fmt(x.tech)}</strong></div><div class="mini-stat"><span>资本</span><strong>${fmt(x.capital)}</strong></div><div class="mini-stat"><span>劳动 ${explainBtn(laborKey)}</span><strong>${fmt(labor)}</strong></div></div>

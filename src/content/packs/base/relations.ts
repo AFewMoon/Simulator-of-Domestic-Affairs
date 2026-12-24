@@ -8,7 +8,7 @@ export const RELATIONS: RelationDef[] = [
     ideal: 30, min: 15, max: 50, laborShare: 0.24, investment: 0.28, innovation: 0.90,
     distribution: { farmLaborers: 0.10, peasants: 0.14, landlords: 0.34, state: 0.06, capitalists: 0.06, retained: 0.30 },
     prefs: P(-20, -8, 34, -10, -4, -6, 10),
-    power: { landlords: 1.15 },
+    power: { landlords: 1.35, farmLaborers: 0.90 },
     orgGrowth: { landlords: 0.3, farmLaborers: 0.5 },
     adminDrag: 2,
     onEnter: [
@@ -23,6 +23,7 @@ export const RELATIONS: RelationDef[] = [
     ideal: 38, min: 22, max: 58, laborShare: 0.72, investment: 0.18, innovation: 1.00,
     distribution: { farmLaborers: 0.10, peasants: 0.62, landlords: 0.05, state: 0.06, capitalists: 0.02, retained: 0.15 },
     prefs: P(14, 36, -28, 10, 12, 6, -10),
+    power: { peasants: 1.20 },
     orgGrowth: { peasants: 0.4, landlords: 0.2 },
     onEnter: [
       { kind: 'landSettlement', transferShare: 0.22, farmerShare: 0.65, annuityRate: 0.03, from: ['estate', 'agriCorp'] },
@@ -36,7 +37,7 @@ export const RELATIONS: RelationDef[] = [
     distribution: { farmLaborers: 0.33, peasants: 0.45, state: 0.08, retained: 0.14 },
     requirements: { admin: 42, education: 32 },
     prefs: P(28, 26, -40, 20, 8, 14, -22),
-    power: { peasants: 0.9, farmLaborers: 1.1 },
+    power: { peasants: 1.15, farmLaborers: 1.10 },
     orgGrowth: { peasants: 0.7, farmLaborers: 0.9 },
     onEnter: [
       { kind: 'landSettlement', transferShare: 0.18, farmerShare: 0.75, annuityRate: 0.02, from: ['estate', 'smallholder', 'agriCorp'] },
@@ -50,7 +51,7 @@ export const RELATIONS: RelationDef[] = [
     distribution: { farmLaborers: 0.18, peasants: 0.06, capitalists: 0.40, state: 0.04, retained: 0.32 },
     requirements: { admin: 45, education: 35 },
     prefs: P(-10, -18, 6, -4, 2, 8, 32),
-    power: { capitalists: 1.2 },
+    power: { capitalists: 1.25 },
     orgGrowth: { farmLaborers: 0.5, capitalists: 0.5 },
     onEnter: [
       { kind: 'landSettlement', transferShare: 0.15, farmerShare: 0.25, annuityRate: 0.015, from: ['estate', 'smallholder', 'coop'] },
@@ -64,6 +65,7 @@ export const RELATIONS: RelationDef[] = [
     ideal: 24, min: 12, max: 42, laborShare: 0.45, investment: 0.16, innovation: 0.95,
     distribution: { workers: 0.35, pettyBourgeois: 0.10, capitalists: 0.25, state: 0.05, retained: 0.25 },
     prefs: P(0, 2, 6, -6, 22, 0, 8),
+    power: { pettyBourgeois: 1.10 },
     orgGrowth: { pettyBourgeois: 0.5, workers: 0.3 }
   },
   {
@@ -73,7 +75,7 @@ export const RELATIONS: RelationDef[] = [
     distribution: { workers: 0.44, pettyBourgeois: 0.06, capitalists: 0.22, state: 0.05, retained: 0.23 },
     requirements: { admin: 40, education: 30 },
     prefs: P(6, 4, -2, 8, -6, 10, 34),
-    power: { capitalists: 1.15 },
+    power: { capitalists: 1.25 },
     orgGrowth: { workers: 0.6, intellectuals: 0.4 }
   },
   {
@@ -83,7 +85,7 @@ export const RELATIONS: RelationDef[] = [
     distribution: { workers: 0.58, pettyBourgeois: 0.08, intellectuals: 0.04, capitalists: 0.04, state: 0.06, retained: 0.20 },
     requirements: { admin: 46, education: 36 },
     prefs: P(16, 12, -36, 38, 4, 16, -44),
-    power: { workers: 1.2 },
+    power: { workers: 1.35, capitalists: 0.85 },
     orgGrowth: { workers: 1.0 },
     onEnter: [{ kind: 'wealthLevy', group: 'capitalists', share: 0.06 }]
   },
@@ -94,7 +96,7 @@ export const RELATIONS: RelationDef[] = [
     distribution: { workers: 0.40, pettyBourgeois: 0.04, intellectuals: 0.04, state: 0.34, retained: 0.18 },
     requirements: { admin: 55, education: 40 },
     prefs: P(20, 12, -34, 26, 6, 12, -28),
-    power: { workers: 1.1, capitalists: 0.85 },
+    power: { workers: 1.2, intellectuals: 1.1, capitalists: 0.8 },
     orgGrowth: { workers: 0.8 },
     onEnter: [{ kind: 'wealthLevy', group: 'capitalists', share: 0.08 }]
   }

@@ -214,3 +214,58 @@ test('law and relation modals show current election and 25% support floor; low-s
   assert.match(ex.summary, /无法启动/);
   assert.match(ex.summary, /通过概率/);
 });
+
+test('relation modal previews superstructure power shifts; cards, group modal and explainers expose relation multipliers', async () => {
+  const { createInitialState, selectSnapshot, explainMetric } = await import('../../src/engine/index');
+  const { renderModal } = await import('../../src/app/modals/registry');
+  const { relationCard } = await import('../../src/app/components/primitives');
+  const { politicsView } = await import('../../src/app/views/politics');
+  const content = createBaseRegistry();
+  const state = createInitialState(content);
+  const ctx = { state, snapshot: selectSnapshot(state, content), content };
+
+  const agHtml = renderModal({ type: 'relation', sector: 'agriculture' } as any, ctx)?.html ?? '';
+  assert.match(agHtml, /现行生产关系：/);
+  assert.match(agHtml, /上层建筑倍率/);
+  assert.match(agHtml, /地主 ×1\.35/);
+  assert.match(agHtml, /雇农 ×0\.9/);
+  assert.equal((agHtml.match(/class="power-preview"/g) ?? []).length, 3, 'three non-current agriculture relation previews');
+  assert.equal((agHtml.match(/class="power-preview-row"/g) ?? []).length, 21, '7 groups × 3 previews');
+  assert.match(agHtml, /主要受益/);
+  assert.match(agHtml, /合计 100%/);
+  assert.match(agHtml, /现行 → 自耕农小农制/);
+
+  const indHtml = renderModal({ type: 'relation', sector: 'industry' } as any, ctx)?.html ?? '';
+  assert.match(indHtml, /工人 ×1\.35/);
+  assert.match(indHtml, /资本家 ×0\.85/);
+  assert.match(indHtml, /生产关系共同塑造权力份额/);
+  assert.equal((indHtml.match(/class="power-preview-row"/g) ?? []).length, 21, '7 groups × 3 previews');
+
+  const agCard = relationCard('agriculture', ctx as any);
+  assert.match(agCard, /上层建筑倍率/);
+  assert.match(agCard, /地主 ×1\.35/);
+  const indCard = relationCard('industry', ctx as any);
+  assert.match(indCard, /小市民 ×1\.1/);
+
+  const snap = selectSnapshot(state, content);
+  const powerEx = explainMetric('group:landlords:power', state, snap, content);
+  assert.ok(powerEx.terms.some((t) => t.label === '农业关系倍率' && /地主租佃庄园/.test(t.note ?? '')));
+  assert.ok(powerEx.terms.some((t) => t.label === '工业关系倍率' && /手工业作坊/.test(t.note ?? '')));
+  assert.ok(powerEx.terms.some((t) => t.label === '合计生产关系倍率'));
+  assert.match(powerEx.summary, /生产关系/);
+  assert.match(powerEx.notes.join(' '), /地主租佃庄园放大地主/);
+
+  const relEx = explainMetric('relation:industry:support:coopInd', state, snap, content);
+  assert.ok(relEx.terms.some((t) => t.label === '现行生产关系' && /农业/.test(t.value) && /工业/.test(t.value)));
+  assert.match(relEx.formula, /生产关系权力倍率/);
+  assert.match(relEx.summary, /现行生产关系/);
+  assert.match(relEx.notes.join(' '), /现行生产关系/);
+
+  const groupHtml = renderModal({ type: 'group', groupId: 'workers' }, ctx)?.html ?? '';
+  assert.match(groupHtml, /生产关系倍率 ×/);
+  const page = politicsView({ ...ctx, ui: { logFilter: 'all', toolTargets: {} } } as any);
+  assert.match(page, /现行生产关系（/);
+  assert.match(page, /上层建筑倍率/);
+  const lawHtml = renderModal({ type: 'law', groupId: 'labor' }, ctx)?.html ?? '';
+  assert.match(lawHtml, /现行农业\/工业生产关系/);
+});

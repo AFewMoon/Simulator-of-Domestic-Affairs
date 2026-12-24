@@ -63,13 +63,13 @@
       "pfi": 16.395652173913042,
       "gini": 0.670864120877649,
       "powers": {
-        "farmLaborers": 37.821256810402005,
-        "peasants": 25.712689813339946,
-        "landlords": 7.372283845026302,
-        "workers": 13.046408671973298,
-        "pettyBourgeois": 8.02295380682359,
-        "intellectuals": 4.0927548543853085,
-        "capitalists": 3.9316521980495582
+        "farmLaborers": 34.62699147897672,
+        "peasants": 26.15675140720864,
+        "landlords": 8.803883160273179,
+        "workers": 13.271721895568177,
+        "pettyBourgeois": 8.977662421941622,
+        "intellectuals": 4.16343727840029,
+        "capitalists": 3.999552357631363
       },
       "groupIndex": {
         "farmLaborers": 100.02497254961371,
@@ -174,18 +174,18 @@
     "year": 1930,
     "quarter": 1,
     "gameOver": true,
-    "treasury": 82151.62413638909,
+    "treasury": 77713.76868377508,
     "debt": 0,
     "politicalCapital": 100,
-    "stability": 59.65770888110788,
-    "legitimacy": 51.32797929859456,
-    "education": 84.5607941869584,
-    "infrastructure": 48.4485562934231,
-    "admin": 74.5774995476798,
+    "stability": 60.46678300342147,
+    "legitimacy": 51.45332134965609,
+    "education": 81.10632070827879,
+    "infrastructure": 47.515043439413915,
+    "admin": 72.61845508363675,
     "landAnnuity": 0,
     "agLand": 114,
-    "railLevel": 5,
-    "techPoints": 5548.512655434542,
+    "railLevel": 4,
+    "techPoints": 5472.1945066965945,
     "techs": [],
     "laws": {
       "polity": "monarchyAbs",
@@ -204,17 +204,17 @@
     "sectors": {
       "agriculture": {
         "relation": "estate",
-        "tech": 71.43626594693066,
-        "capital": 7016.865340760652,
+        "tech": 71.11288524518288,
+        "capital": 6794.910183199288,
         "price": 0.7800000000000002,
         "stock": 90
       },
       "industry": {
         "relation": "workshop",
-        "tech": 63.21820144530319,
-        "capital": 3310.5544112544344,
+        "tech": 62.728028131285804,
+        "capital": 3165.3008892606217,
         "price": 0.7800000000000002,
-        "stock": 79.50372097503987
+        "stock": 76.35098879379893
       }
     },
     "eventHistory": [
@@ -227,35 +227,35 @@
     ],
     "lastEvent": "intellectuals",
     "metrics": {
-      "gdp": 10989.831799876885,
-      "gdpNom": 8725.294533278255,
-      "gdpGrowth": 0.3067363994364136,
-      "population": 12837.62281191238,
-      "exports": 481.6715670659873,
-      "living": 219.5682730514499,
+      "gdp": 10652.03447298195,
+      "gdpNom": 8454.225429487944,
+      "gdpGrowth": 0.3125393226281581,
+      "population": 12712.136294322025,
+      "exports": 431.86104826248663,
+      "living": 216.24208562538152,
       "foodAccess": 1,
       "goodsAccess": 1,
-      "pfAvg": 70.2677941909031,
-      "pfa": 76.14131847646064,
-      "pfi": 64.39426990534557,
-      "gini": 0.6231318909476257,
+      "pfAvg": 68.67926026083518,
+      "pfa": 74.3223575882931,
+      "pfi": 63.03616293337725,
+      "gini": 0.6256017807858927,
       "powers": {
-        "farmLaborers": 38.378082782743704,
-        "peasants": 14.408062626150253,
-        "landlords": 4.9926527476848,
-        "workers": 25.11003146723439,
-        "pettyBourgeois": 11.436630001461335,
-        "intellectuals": 3.474373568422889,
-        "capitalists": 2.2001668063026316
+        "farmLaborers": 35.69576372460018,
+        "peasants": 14.910605437724826,
+        "landlords": 6.023724551372991,
+        "workers": 24.8781684692624,
+        "pettyBourgeois": 12.712939833213985,
+        "intellectuals": 3.5307819032184518,
+        "capitalists": 2.2480160806071576
       },
       "groupIndex": {
-        "farmLaborers": 221.19485059118566,
-        "peasants": 370.9549573327315,
-        "landlords": 247.81967754160993,
-        "workers": 159.42651710529302,
-        "pettyBourgeois": 155.98022613894983,
-        "intellectuals": 162.78448779741194,
-        "capitalists": 354.0138273121975
+        "farmLaborers": 216.10662056738116,
+        "peasants": 361.8124507734764,
+        "landlords": 244.91677539358628,
+        "workers": 159.41060621459673,
+        "pettyBourgeois": 152.519487446262,
+        "intellectuals": 157.2059293984418,
+        "capitalists": 344.8121514618212
       },
       "unemployment": {
         "farmLaborers": 0,
@@ -263,80 +263,80 @@
         "landlords": 0,
         "workers": 0,
         "pettyBourgeois": 0.05,
-        "intellectuals": 0.1008720497513449,
+        "intellectuals": 0.10562910178117835,
         "capitalists": 0
       },
-      "taxRevenue": 1066.1002798590582,
+      "taxRevenue": 1022.687019585929,
       "wealthTaxRevenue": 0,
       "luxuryTaxRevenue": 0,
-      "stateProfit": 402.7187927751554,
-      "expenses": 968.5076931938862,
-      "treasuryNet": 500.3113794403274,
+      "stateProfit": 391.4221391372985,
+      "expenses": 938.4190226731619,
+      "treasuryNet": 475.6901360500656,
       "cpi": 0.8130000000000003,
-      "livingEst": 219.5682730514499
+      "livingEst": 216.24208562538152
     },
     "groups": {
       "farmLaborers": {
-        "pop": 5287.448865653996,
-        "wealth": 193.2338105936453,
-        "approval": 73.5921697643293,
-        "radicalism": 1.8756000000000617,
+        "pop": 5312.182676839347,
+        "wealth": 198.77692206857196,
+        "approval": 73.02137414218139,
+        "radicalism": 1.875600000000084,
         "organization": 94.79999999999951,
-        "realIncome": 8.321216391467955,
+        "realIncome": 8.129306249548016,
         "baselineReal": 3.7596908907736237
       },
       "peasants": {
-        "pop": 1989.577826020453,
-        "wealth": 3377.807420787147,
-        "approval": 76.54706361259049,
+        "pop": 2001.1862461354551,
+        "wealth": 3317.955658382154,
+        "approval": 76.61181773727024,
         "radicalism": 5.173000000000004,
         "organization": 1,
-        "realIncome": 28.76622838802203,
+        "realIncome": 28.05560741468185,
         "baselineReal": 7.7623622852390435
       },
       "landlords": {
-        "pop": 217.00995839393556,
-        "wealth": 24707.517983618156,
-        "approval": 89.41275182148826,
+        "pop": 215.1444241771255,
+        "wealth": 24066.56321753845,
+        "approval": 89.62007768353217,
         "radicalism": 1.3450000000000009,
         "organization": 48.840000000000146,
-        "realIncome": 684.8984186703527,
+        "realIncome": 676.8313608123492,
         "baselineReal": 276.5507352447397
       },
       "workers": {
-        "pop": 3433.8756429103273,
-        "wealth": 1972.8281801636906,
-        "approval": 67.19883038859932,
-        "radicalism": 1.6094000001260849,
-        "organization": 62.79999999999973,
-        "realIncome": 30.687261633456274,
+        "pop": 3308.54364447855,
+        "wealth": 1913.513653916639,
+        "approval": 67.27508411837094,
+        "radicalism": 1.6094000001453195,
+        "organization": 58.79999999999973,
+        "realIncome": 30.68272141340331,
         "baselineReal": 19.27172261609834
       },
       "pettyBourgeois": {
-        "pop": 1427.9569265996165,
-        "wealth": 4776.008278926422,
-        "approval": 72.94863378801145,
+        "pop": 1399.5094365569776,
+        "wealth": 4624.859846647887,
+        "approval": 71.96663368146956,
         "radicalism": 4.095000000000004,
         "organization": 89.00000000000078,
-        "realIncome": 42.68570045216311,
+        "realIncome": 41.735232177162054,
         "baselineReal": 27.311067223539016
       },
       "intellectuals": {
-        "pop": 436.00107560979717,
-        "wealth": 3856.5707120131,
-        "approval": 67.41032477742154,
-        "radicalism": 6.621299562714997,
-        "organization": 2.6536053614014516,
-        "realIncome": 88.88567460418334,
+        "pop": 430.14158960308225,
+        "wealth": 3735.2270612874963,
+        "approval": 65.19508376476335,
+        "radicalism": 6.8624308549122865,
+        "organization": 2.643239175366599,
+        "realIncome": 85.83758254565475,
         "baselineReal": 54.54628113827483
       },
       "capitalists": {
-        "pop": 45.75251672425599,
-        "wealth": 19862.92423033292,
-        "approval": 84.9890446926581,
+        "pop": 45.42827653148565,
+        "wealth": 19141.063726723194,
+        "approval": 85.01576513892672,
         "radicalism": 1.3450000000000009,
         "organization": 1,
-        "realIncome": 2332.354269558938,
+        "realIncome": 2271.5952716991796,
         "baselineReal": 659.7550645395708
       }
     },
@@ -345,15 +345,15 @@
       "score": 96,
       "kind": "full",
       "years": 80,
-      "annualGrowth": 2.0926692183985462,
-      "totalGrowth": 424.2816883755031,
-      "gini": 0.6231318909476257
+      "annualGrowth": 2.052835889607274,
+      "totalGrowth": 408.16670535317945,
+      "gini": 0.6256017807858927
     },
     "historyLen": 321,
     "logHead": [
-      "结局 · 增长与分化: 任期届满：增长与分化。年均实际增长 2.09%，综合评价 96。",
-      "1930 年施政报告: 1930 年施政报告：GDP 10,989.8，民生 219.6，稳定 60。",
-      "1920 年代回望: 十年回望：1930 年代结束，民生 219.6，七类人群结构已变化。"
+      "结局 · 增长与分化: 任期届满：增长与分化。年均实际增长 2.05%，综合评价 96。",
+      "1930 年施政报告: 1930 年施政报告：GDP 10,652.0，民生 216.2，稳定 60。",
+      "1920 年代回望: 十年回望：1930 年代结束，民生 216.2，七类人群结构已变化。"
     ],
     "log": []
   },
@@ -362,18 +362,18 @@
     "year": 1930,
     "quarter": 1,
     "gameOver": true,
-    "treasury": 128884.78028839282,
+    "treasury": 128869.52703148854,
     "debt": 0,
     "politicalCapital": 100,
-    "stability": 55.78760210888073,
-    "legitimacy": 86.61588427991825,
+    "stability": 55.97978186689498,
+    "legitimacy": 86.93590391199332,
     "education": 100,
     "infrastructure": 74.2248629593816,
     "admin": 100,
     "landAnnuity": 151.1487738254943,
     "agLand": 115,
     "railLevel": 5,
-    "techPoints": 6095.939863051493,
+    "techPoints": 6095.939971209743,
     "techs": [
       "seed",
       "standard",
@@ -418,14 +418,14 @@
       "agriculture": {
         "relation": "coop",
         "tech": 130,
-        "capital": 7618.406888676791,
+        "capital": 7618.421163336791,
         "price": 0.7800000000000002,
         "stock": 90
       },
       "industry": {
         "relation": "coopInd",
         "tech": 130,
-        "capital": 22885.15865059413,
+        "capital": 22885.51025417795,
         "price": 0.7800000000000002,
         "stock": 90
       }
@@ -440,35 +440,35 @@
     ],
     "lastEvent": "railBoom",
     "metrics": {
-      "gdp": 41954.538791242696,
-      "gdpNom": 32933.57359993871,
-      "gdpGrowth": 0.38154432739612165,
-      "population": 14388.36958210218,
-      "exports": 3757.099561034806,
-      "living": 1474.4900923839548,
+      "gdp": 41954.73282294733,
+      "gdpNom": 32933.72499805658,
+      "gdpGrowth": 0.38154242642920444,
+      "population": 14388.366571401039,
+      "exports": 3757.1301099889374,
+      "living": 1474.4906224732601,
       "foodAccess": 1,
       "goodsAccess": 1,
       "pfAvg": 115.17248629593816,
       "pfa": 115.92248629593816,
       "pfi": 114.42248629593816,
-      "gini": 0.29100889327949414,
+      "gini": 0.2910098462873331,
       "powers": {
-        "farmLaborers": 2.311519102211266,
-        "peasants": 28.120897357828863,
-        "landlords": 1.7536898742982268,
-        "workers": 51.059119793111876,
-        "pettyBourgeois": 12.061691030396188,
-        "intellectuals": 4.273807691400452,
-        "capitalists": 0.41927515075312016
+        "farmLaborers": 2.0251920723397365,
+        "peasants": 31.483267060270492,
+        "landlords": 1.5365603133642238,
+        "workers": 50.329756352971025,
+        "pettyBourgeois": 10.568309721017034,
+        "intellectuals": 3.744655541681589,
+        "capitalists": 0.31225893835589796
       },
       "groupIndex": {
-        "farmLaborers": 26406.936340883032,
-        "peasants": 1078.9248725265159,
-        "landlords": 5.930124400352232,
-        "workers": 1135.926827388861,
-        "pettyBourgeois": 393.2841828995991,
-        "intellectuals": 375.9191804491102,
-        "capitalists": 46.7895644170213
+        "farmLaborers": 26408.721927035633,
+        "peasants": 1078.9241451887196,
+        "landlords": 5.930132091528425,
+        "workers": 1135.9299132713918,
+        "pettyBourgeois": 393.2861603230033,
+        "intellectuals": 375.9209348230378,
+        "capitalists": 46.78992116935585
       },
       "unemployment": {
         "farmLaborers": 0,
@@ -476,80 +476,80 @@
         "landlords": 0,
         "workers": 0,
         "pettyBourgeois": 0.05,
-        "intellectuals": 0.21946279950932002,
+        "intellectuals": 0.2194625841568515,
         "capitalists": 0
       },
-      "taxRevenue": 5571.37000971959,
-      "wealthTaxRevenue": 20.449827990875185,
+      "taxRevenue": 5571.394054671478,
+      "wealthTaxRevenue": 20.44997074469235,
       "luxuryTaxRevenue": 0,
-      "stateProfit": 724.0467680173986,
-      "expenses": 5598.70751198958,
-      "treasuryNet": 696.7092657474086,
+      "stateProfit": 724.0469113136927,
+      "expenses": 5598.73324966962,
+      "treasuryNet": 696.7077163155509,
       "cpi": 0.8130000000000003,
-      "livingEst": 1474.4900923839548
+      "livingEst": 1474.4906224732601
     },
     "groups": {
       "farmLaborers": {
-        "pop": 289.6649505259243,
-        "wealth": 1341.413100281282,
-        "approval": 99.97341770965701,
-        "radicalism": 1.8433131809706356e-16,
+        "pop": 289.64392663979044,
+        "wealth": 1341.411870535001,
+        "approval": 99.97341770965697,
+        "radicalism": 1.9504438584836943e-16,
         "organization": 100,
-        "realIncome": 976.9738687501144,
+        "realIncome": 977.0391071526162,
         "baselineReal": 3.7596908907736237
       },
       "peasants": {
-        "pop": 4792.470323668493,
-        "wealth": 19871.355127942825,
-        "approval": 85.85736149698386,
+        "pop": 4792.453315526203,
+        "wealth": 19871.337458673537,
+        "approval": 86.4625590319264,
         "radicalism": 2.7000000505576365,
         "organization": 100,
-        "realIncome": 83.73184208905494,
+        "realIncome": 83.73178542532928,
         "baselineReal": 7.7623622852390435
       },
       "landlords": {
         "pop": 244.0501320046087,
-        "wealth": 751.2511464991882,
-        "approval": 0.04955504861192984,
-        "radicalism": 87.26289521860802,
+        "wealth": 751.2517184453939,
+        "approval": 0.049556252109360294,
+        "radicalism": 87.26275543286867,
         "organization": 77.21599999999955,
-        "realIncome": 16.41821462239789,
+        "realIncome": 16.418235934769893,
         "baselineReal": 276.5507352447397
       },
       "workers": {
-        "pop": 6542.167173857849,
-        "wealth": 17841.118723352654,
+        "pop": 6542.199885106299,
+        "wealth": 17841.404264247074,
         "approval": 100,
-        "radicalism": 1.2579885332129323e-15,
+        "radicalism": 1.2817499685248017e-15,
         "organization": 100,
-        "realIncome": 218.54197254497544,
+        "realIncome": 218.54256884254283,
         "baselineReal": 19.27172261609834
       },
       "pettyBourgeois": {
-        "pop": 1844.159450542003,
-        "wealth": 9786.347149299085,
-        "approval": 84.23438057613507,
+        "pop": 1844.1616427403246,
+        "wealth": 9786.451053250916,
+        "approval": 83.96658354171912,
         "radicalism": 2.1500000505576367,
         "organization": 53.27999999999995,
-        "realIncome": 107.56766775953865,
+        "realIncome": 107.56821193601293,
         "baselineReal": 27.311067223539016
       },
       "intellectuals": {
-        "pop": 625.4580863899388,
-        "wealth": 8770.498818562566,
-        "approval": 79.55017929583074,
-        "radicalism": 8.700299124894267,
+        "pop": 625.4582042704509,
+        "wealth": 8770.567254397283,
+        "approval": 79.45837887978075,
+        "radicalism": 8.700283549948637,
         "organization": 93.50359876808949,
-        "realIncome": 204.87437370259553,
+        "realIncome": 204.87533240946408,
         "baselineReal": 54.54628113827483
       },
       "capitalists": {
         "pop": 50.3994651133608,
-        "wealth": 1430.063839194165,
-        "approval": 6.428343154567084,
-        "radicalism": 79.48415452452288,
+        "wealth": 1430.0784943217902,
+        "approval": 6.410135980990028,
+        "radicalism": 79.50612524300435,
         "organization": 39.91599999999983,
-        "realIncome": 307.96409713351176,
+        "realIncome": 307.9664549099066,
         "baselineReal": 659.7550645395708
       }
     },
@@ -558,14 +558,14 @@
       "score": 113,
       "kind": "full",
       "years": 80,
-      "annualGrowth": 3.8166252989380256,
-      "totalGrowth": 1901.4861767706648,
-      "gini": 0.29100889327949414
+      "annualGrowth": 3.816631300574369,
+      "totalGrowth": 1901.4954332608052,
+      "gini": 0.2910098462873331
     },
     "historyLen": 321,
     "logHead": [
       "结局 · 未完成的腾飞: 任期届满：未完成的腾飞。年均实际增长 3.82%，综合评价 113。",
-      "1930 年施政报告: 1930 年施政报告：GDP 41,954.5，民生 1,474.5，稳定 56。",
+      "1930 年施政报告: 1930 年施政报告：GDP 41,954.7，民生 1,474.5，稳定 56。",
       "1920 年代回望: 十年回望：1930 年代结束，民生 1,474.5，七类人群结构已变化。"
     ],
     "log": [
@@ -624,8 +624,8 @@
     "treasury": 319176.91605552234,
     "debt": 0,
     "politicalCapital": 100,
-    "stability": 54.19350216367897,
-    "legitimacy": 75.72385875125036,
+    "stability": 54.28863901437782,
+    "legitimacy": 75.92697002951326,
     "education": 100,
     "infrastructure": 66.19816888616131,
     "admin": 100,
@@ -712,13 +712,13 @@
       "pfi": 113.61981688861613,
       "gini": 0.23535416660650657,
       "powers": {
-        "farmLaborers": 5.757095397385843,
-        "peasants": 27.735304497598438,
-        "landlords": 1.6957754408953327,
-        "workers": 48.76516032942059,
-        "pettyBourgeois": 11.803354650073855,
-        "intellectuals": 3.872928479391412,
-        "capitalists": 0.3703812052345472
+        "farmLaborers": 5.1592817464784,
+        "peasants": 29.82634269894965,
+        "landlords": 1.519687042585807,
+        "workers": 49.16408921661329,
+        "pettyBourgeois": 10.57770073099514,
+        "intellectuals": 3.4707656951826067,
+        "capitalists": 0.2821328691951186
       },
       "groupIndex": {
         "farmLaborers": 1562.0193191459805,
@@ -751,8 +751,8 @@
       "farmLaborers": {
         "pop": 905.6110381326939,
         "wealth": 480.8071537864931,
-        "approval": 86.97132659213572,
-        "radicalism": 4.905103644605026e-16,
+        "approval": 86.86013023151772,
+        "radicalism": 5.106485619620387e-16,
         "organization": 1.1124999999999976,
         "realIncome": 58.431797747075784,
         "baselineReal": 3.7596908907736237
@@ -760,7 +760,7 @@
       "peasants": {
         "pop": 4329.262460627953,
         "wealth": 15650.639797990856,
-        "approval": 83.64217100775568,
+        "approval": 84.01836810027133,
         "radicalism": 3.1850004547613895,
         "organization": 75.31249999999977,
         "realIncome": 74.6694665004415,
@@ -769,8 +769,8 @@
       "landlords": {
         "pop": 242.67381281740285,
         "wealth": 7878.295684005351,
-        "approval": 18.253932562416836,
-        "radicalism": 55.59416717933218,
+        "approval": 18.222197637135064,
+        "radicalism": 55.648216880822595,
         "organization": 53.24250000000038,
         "realIncome": 116.26590733382173,
         "baselineReal": 276.5507352447397
@@ -778,8 +778,8 @@
       "workers": {
         "pop": 6354.518287940864,
         "wealth": 9820.709697804616,
-        "approval": 93.18138761136427,
-        "radicalism": 1.588729371136641e-15,
+        "approval": 93.25386257506642,
+        "radicalism": 1.6104536329530303e-15,
         "organization": 100,
         "realIncome": 168.84220879813182,
         "baselineReal": 19.27172261609834
@@ -787,7 +787,7 @@
       "pettyBourgeois": {
         "pop": 1852.1685159519568,
         "wealth": 9806.526752576841,
-        "approval": 84.5778134301038,
+        "approval": 84.36062765746355,
         "radicalism": 2.6350004547613897,
         "organization": 1,
         "realIncome": 101.90629120898421,
@@ -796,7 +796,7 @@
       "intellectuals": {
         "pop": 588.0186434276497,
         "wealth": 8641.335703969015,
-        "approval": 80.34064598246916,
+        "approval": 80.26804932306055,
         "radicalism": 9.333888274796397,
         "organization": 45.05371778400062,
         "realIncome": 207.9681477987144,
@@ -805,8 +805,8 @@
       "capitalists": {
         "pop": 50.16522388895475,
         "wealth": 13661.618979261442,
-        "approval": 72.2339084941271,
-        "radicalism": 0.5581994561852466,
+        "approval": 72.2179501410931,
+        "radicalism": 0.5581994561854992,
         "organization": 1,
         "realIncome": 1654.5051194896578,
         "baselineReal": 659.7550645395708
@@ -887,8 +887,8 @@
     "treasury": 1587607.9321572809,
     "debt": 0,
     "politicalCapital": 100,
-    "stability": 54.62833784634143,
-    "legitimacy": 81.78707219317391,
+    "stability": 54.69499256905671,
+    "legitimacy": 81.88802043423826,
     "education": 100,
     "infrastructure": 96.16046956825164,
     "admin": 96.56978615996779,
@@ -975,13 +975,13 @@
       "pfi": 115,
       "gini": 0.19853046189573928,
       "powers": {
-        "farmLaborers": 0.134050186233162,
-        "peasants": 20.2771836058465,
-        "landlords": 1.8873962292987614,
-        "workers": 59.73511444967183,
-        "pettyBourgeois": 13.303112080757751,
-        "intellectuals": 4.3047203050948255,
-        "capitalists": 0.35842314309717227
+        "farmLaborers": 0.12197991947479601,
+        "peasants": 22.141640765329353,
+        "landlords": 1.7174496100024255,
+        "workers": 59.29788201764033,
+        "pettyBourgeois": 12.105261364967665,
+        "intellectuals": 4.30882191233984,
+        "capitalists": 0.3069644102455823
       },
       "groupIndex": {
         "farmLaborers": 941316.0764991483,
@@ -1014,8 +1014,8 @@
       "farmLaborers": {
         "pop": 1.2137183697438776,
         "wealth": 49.475031695922326,
-        "approval": 99.99918424196204,
-        "radicalism": 7.563330683909544e-16,
+        "approval": 99.99918310457433,
+        "radicalism": 7.790051481759499e-16,
         "organization": 52.802499999999746,
         "realIncome": 32557.273296474556,
         "baselineReal": 3.7596908907736237
@@ -1023,7 +1023,7 @@
       "peasants": {
         "pop": 2942.282212247311,
         "wealth": 11086.618493465618,
-        "approval": 81.15135007261865,
+        "approval": 81.4883131360081,
         "radicalism": 2.855022631628764,
         "organization": 100,
         "realIncome": 85.83017468950706,
@@ -1032,8 +1032,8 @@
       "landlords": {
         "pop": 239.76353421059994,
         "wealth": 5674.258971310733,
-        "approval": 9.573447133329713,
-        "radicalism": 69.99120874364363,
+        "approval": 9.542684085773846,
+        "radicalism": 70.04385106373294,
         "organization": 100,
         "realIncome": 68.77000105975708,
         "baselineReal": 276.5507352447397
@@ -1041,8 +1041,8 @@
       "workers": {
         "pop": 7951.987422055011,
         "wealth": 3188.918606443128,
-        "approval": 90.09131326034979,
-        "radicalism": 8.36210534111813e-16,
+        "approval": 90.00865298321,
+        "radicalism": 8.382262674870166e-16,
         "organization": 100,
         "realIncome": 184.85311929227396,
         "baselineReal": 19.27172261609834
@@ -1050,7 +1050,7 @@
       "pettyBourgeois": {
         "pop": 1938.009825820709,
         "wealth": 7274.146990213572,
-        "approval": 81.91935685866328,
+        "approval": 81.7070612599914,
         "radicalism": 2.305022631628764,
         "organization": 43.642500000000354,
         "realIncome": 88.78668046398413,
@@ -1059,7 +1059,7 @@
       "intellectuals": {
         "pop": 600.9372630012542,
         "wealth": 9242.589027651482,
-        "approval": 79.92641530557401,
+        "approval": 79.92687218851987,
         "radicalism": 7.551090218596934,
         "organization": 78.90636200318708,
         "realIncome": 290.9064521256145,
@@ -1068,8 +1068,8 @@
       "capitalists": {
         "pop": 49.6691588487318,
         "wealth": 4769.953381994008,
-        "approval": 13.315802532252823,
-        "radicalism": 60.882890244562766,
+        "approval": 13.306440202322388,
+        "radicalism": 60.89902316663174,
         "organization": 28.3885000000002,
         "realIncome": 159.7185596858402,
         "baselineReal": 659.7550645395708
@@ -1154,8 +1154,8 @@
     "treasury": 201996.17373660934,
     "debt": 0,
     "politicalCapital": 100,
-    "stability": 61.44750514012771,
-    "legitimacy": 87.63829125808552,
+    "stability": 61.66651628429914,
+    "legitimacy": 88.00472107738081,
     "education": 100,
     "infrastructure": 75.43179705962416,
     "admin": 100,
@@ -1242,13 +1242,13 @@
       "pfi": 114.54317970596242,
       "gini": 0.30522189813558936,
       "powers": {
-        "farmLaborers": 0.3128136512198717,
-        "peasants": 28.611409303281558,
-        "landlords": 1.6946123392970451,
-        "workers": 52.392905314581306,
-        "pettyBourgeois": 12.002729854008223,
-        "intellectuals": 4.596513410463854,
-        "capitalists": 0.38901612714814476
+        "farmLaborers": 0.2733468146056392,
+        "peasants": 31.94647178216577,
+        "landlords": 1.48080776888049,
+        "workers": 51.505466384875035,
+        "pettyBourgeois": 10.48837849425906,
+        "intellectuals": 4.016583976251293,
+        "capitalists": 0.28894477896270504
       },
       "groupIndex": {
         "farmLaborers": 7605061.025469196,
@@ -1281,8 +1281,8 @@
       "farmLaborers": {
         "pop": 0.9181600000000001,
         "wealth": 1193.442750329354,
-        "approval": 98.17172168972309,
-        "radicalism": 1.2605736085241687e-16,
+        "approval": 98.16813181449159,
+        "radicalism": 1.3675947611370793e-16,
         "organization": 100,
         "realIncome": 285126.5690023332,
         "baselineReal": 3.7596908907736237
@@ -1290,7 +1290,7 @@
       "peasants": {
         "pop": 4836.433863658104,
         "wealth": 17789.75487667183,
-        "approval": 87.85566119789574,
+        "approval": 88.45704648922396,
         "radicalism": 2.3550158990462062,
         "organization": 100,
         "realIncome": 80.71055465352427,
@@ -1299,8 +1299,8 @@
       "landlords": {
         "pop": 244.071465524192,
         "wealth": 1355.465635605207,
-        "approval": 0.013291125754390773,
-        "radicalism": 87.6314117799308,
+        "approval": 0.013291125735702014,
+        "radicalism": 87.63141179215182,
         "organization": 37.42500000000005,
         "realIncome": 17.539727398944233,
         "baselineReal": 276.5507352447397
@@ -1308,8 +1308,8 @@
       "workers": {
         "pop": 6661.073092886019,
         "wealth": 15906.398799162762,
-        "approval": 99.99312744114053,
-        "radicalism": 1.3473080353863073e-15,
+        "approval": 99.99034261112044,
+        "radicalism": 1.3829299987426845e-15,
         "organization": 100,
         "realIncome": 206.55190977777568,
         "baselineReal": 19.27172261609834
@@ -1317,7 +1317,7 @@
       "pettyBourgeois": {
         "pop": 1829.4203880406797,
         "wealth": 8729.699648499107,
-        "approval": 85.61976523989917,
+        "approval": 85.34737651561248,
         "radicalism": 1.8050158990462069,
         "organization": 28.12499999999981,
         "realIncome": 106.93351266474424,
@@ -1326,7 +1326,7 @@
       "intellectuals": {
         "pop": 672.400288736599,
         "wealth": 8121.145363898399,
-        "approval": 79.0094603853002,
+        "approval": 78.90793433609966,
         "radicalism": 11.595705743808004,
         "organization": 73.41748209956559,
         "realIncome": 185.78968152659985,
@@ -1336,7 +1336,7 @@
         "pop": 50.403093696156695,
         "wealth": 1967.5531686284933,
         "approval": 3.0836349378941703,
-        "radicalism": 84.019551822915,
+        "radicalism": 84.01955191983897,
         "organization": 20.52500000000022,
         "realIncome": 280.3973209417862,
         "baselineReal": 659.7550645395708
@@ -1354,7 +1354,7 @@
     "historyLen": 321,
     "logHead": [
       "结局 · 协同现代化: 任期届满：协同现代化。年均实际增长 3.86%，综合评价 115。",
-      "1930 年施政报告: 1930 年施政报告：GDP 43,236.8，民生 1,407.3，稳定 61。",
+      "1930 年施政报告: 1930 年施政报告：GDP 43,236.8，民生 1,407.3，稳定 62。",
       "1920 年代回望: 十年回望：1930 年代结束，民生 1,407.3，七类人群结构已变化。"
     ],
     "log": [
@@ -1416,11 +1416,11 @@
     "year": 1930,
     "quarter": 1,
     "gameOver": true,
-    "treasury": 433839.06706836633,
+    "treasury": 433829.06706836633,
     "debt": 0,
     "politicalCapital": 100,
-    "stability": 58.50415354179905,
-    "legitimacy": 88.8844664450597,
+    "stability": 58.07780393301663,
+    "legitimacy": 89.27161499999688,
     "education": 100,
     "infrastructure": 87.63788124529064,
     "admin": 100,
@@ -1490,9 +1490,9 @@
       "unionDrive",
       "reclaimDrive",
       "agriCorpDebate",
-      "strike"
+      "schools"
     ],
-    "lastEvent": "strike",
+    "lastEvent": "schools",
     "metrics": {
       "gdp": 38367.41441706719,
       "gdpNom": 30134.586394397065,
@@ -1507,13 +1507,13 @@
       "pfi": 115,
       "gini": 0.20255561618895482,
       "powers": {
-        "farmLaborers": 8.573063632719071,
-        "peasants": 28.403324016267746,
-        "landlords": 1.7225143163410412,
-        "workers": 45.960779770607985,
-        "pettyBourgeois": 11.040292487125832,
-        "intellectuals": 3.9192696444950528,
-        "capitalists": 0.3807561324432702
+        "farmLaborers": 7.6979147371206205,
+        "peasants": 30.604653257476315,
+        "landlords": 1.5466779332019753,
+        "workers": 46.427677603763826,
+        "pettyBourgeois": 9.913285831031805,
+        "intellectuals": 3.5191857715791905,
+        "capitalists": 0.2906048658262799
       },
       "groupIndex": {
         "farmLaborers": 1545.8519668896013,
@@ -1546,8 +1546,8 @@
       "farmLaborers": {
         "pop": 1367.9409164131412,
         "wealth": 1,
-        "approval": 97.23229106304353,
-        "radicalism": 3.222521316971187e-17,
+        "approval": 97.11189809204592,
+        "radicalism": 3.2842457414656863e-17,
         "organization": 33.12999999999997,
         "realIncome": 57.92449429210985,
         "baselineReal": 3.7596908907736237
@@ -1555,7 +1555,7 @@
       "peasants": {
         "pop": 4525.4661131402945,
         "wealth": 15801.990694519358,
-        "approval": 92.44421324041146,
+        "approval": 92.84072036947022,
         "radicalism": 0.8100000202235685,
         "organization": 100,
         "realIncome": 94.42212675395845,
@@ -1565,7 +1565,7 @@
         "pop": 244.43674886280448,
         "wealth": 1083.260749559131,
         "approval": 0.8364288795376104,
-        "radicalism": 84.87977979751632,
+        "radicalism": 84.87977979751763,
         "organization": 91.57800000000069,
         "realIncome": 87.8595521950369,
         "baselineReal": 276.5507352447397
@@ -1574,7 +1574,7 @@
         "pop": 6125.410820698635,
         "wealth": 4317.500866431315,
         "approval": 100,
-        "radicalism": 3.85101863338081e-17,
+        "radicalism": 3.820135398859175e-17,
         "organization": 100,
         "realIncome": 180.8396151224356,
         "baselineReal": 19.27172261609834
@@ -1582,7 +1582,7 @@
       "pettyBourgeois": {
         "pop": 1746.612212742249,
         "wealth": 5194.821425753623,
-        "approval": 81.79912070787047,
+        "approval": 83.71630064412226,
         "radicalism": 0.2600000202235687,
         "organization": 76.09000000000039,
         "realIncome": 94.04379052134867,
@@ -1591,7 +1591,7 @@
       "intellectuals": {
         "pop": 599.7161346605437,
         "wealth": 5049.9176066799555,
-        "approval": 79.90987532587216,
+        "approval": 81.95449091482969,
         "radicalism": 7.645246757704257,
         "organization": 79.25249624842168,
         "realIncome": 173.827153884708,
@@ -1600,8 +1600,8 @@
       "capitalists": {
         "pop": 50.465196600902814,
         "wealth": 1527.5578788532714,
-        "approval": 21.20882812169083,
-        "radicalism": 48.16924211034165,
+        "approval": 24.015033019217313,
+        "radicalism": 47.01778077863101,
         "organization": 28.089999999999986,
         "realIncome": 812.7367871090153,
         "baselineReal": 659.7550645395708
@@ -1609,7 +1609,7 @@
     },
     "ending": {
       "title": "渐进改良",
-      "score": 114,
+      "score": 113,
       "kind": "full",
       "years": 80,
       "annualGrowth": 3.700703399908911,
@@ -1618,8 +1618,8 @@
     },
     "historyLen": 321,
     "logHead": [
-      "结局 · 渐进改良: 任期届满：渐进改良。年均实际增长 3.70%，综合评价 114。",
-      "1930 年施政报告: 1930 年施政报告：GDP 38,367.4，民生 967.6，稳定 59。",
+      "结局 · 渐进改良: 任期届满：渐进改良。年均实际增长 3.70%，综合评价 113。",
+      "1930 年施政报告: 1930 年施政报告：GDP 38,367.4，民生 967.6，稳定 58。",
       "1920 年代回望: 十年回望：1930 年代结束，民生 967.6，七类人群结构已变化。"
     ],
     "log": [
@@ -1684,8 +1684,8 @@
     "treasury": 126499.25048964401,
     "debt": 0,
     "politicalCapital": 100,
-    "stability": 42.3131169558496,
-    "legitimacy": 48.86762833417714,
+    "stability": 42.34628824571643,
+    "legitimacy": 48.95594837490253,
     "education": 100,
     "infrastructure": 75.57592177485267,
     "admin": 94.65235975074293,
@@ -1772,13 +1772,13 @@
       "pfi": 108.88527460413604,
       "gini": 0.5649242518067372,
       "powers": {
-        "farmLaborers": 31.427825555218035,
-        "peasants": 11.511351259659692,
-        "landlords": 4.6024407627350445,
-        "workers": 33.857523447060025,
-        "pettyBourgeois": 12.683386672508803,
-        "intellectuals": 3.502954138376003,
-        "capitalists": 2.4145181644423936
+        "farmLaborers": 28.592128003556088,
+        "peasants": 11.636327677268204,
+        "landlords": 5.461523060845399,
+        "workers": 34.225107746597324,
+        "pettyBourgeois": 14.103196406282642,
+        "intellectuals": 3.540985004552011,
+        "capitalists": 2.4407321008983307
       },
       "groupIndex": {
         "farmLaborers": 521.886096598839,
@@ -1811,8 +1811,8 @@
       "farmLaborers": {
         "pop": 4779.680277940884,
         "wealth": 1,
-        "approval": 73.9354293587244,
-        "radicalism": 7.817239645707817e-17,
+        "approval": 73.42662595020413,
+        "radicalism": 8.188335730777666e-17,
         "organization": 94.79999999999951,
         "realIncome": 19.62226862876233,
         "baselineReal": 3.7596908907736237
@@ -1820,7 +1820,7 @@
       "peasants": {
         "pop": 1764.5079450776273,
         "wealth": 4585.391934157533,
-        "approval": 76.64325956306793,
+        "approval": 76.66576726604099,
         "radicalism": 4.698000000000026,
         "organization": 1,
         "realIncome": 62.73340571714944,
@@ -1829,7 +1829,7 @@
       "landlords": {
         "pop": 239.22310446746351,
         "wealth": 43647.55429165256,
-        "approval": 88.44273383073596,
+        "approval": 88.59868221200979,
         "radicalism": 0.8700000000000269,
         "organization": 48.840000000000146,
         "realIncome": 1209.1445471284833,
@@ -1838,8 +1838,8 @@
       "workers": {
         "pop": 5186.879638112324,
         "wealth": 2386.912086024118,
-        "approval": 78.68480207681823,
-        "radicalism": 1.8235544743369696e-16,
+        "approval": 78.75069019118968,
+        "radicalism": 1.7940656665148513e-16,
         "organization": 62.79999999999973,
         "realIncome": 56.51769723031729,
         "baselineReal": 19.27172261609834
@@ -1847,7 +1847,7 @@
       "pettyBourgeois": {
         "pop": 1804.2262322064942,
         "wealth": 7369.241201892687,
-        "approval": 80.44472242668385,
+        "approval": 80.69763770260663,
         "radicalism": 3.6200000000000263,
         "organization": 89.00000000000078,
         "realIncome": 68.03904913733244,
@@ -1856,7 +1856,7 @@
       "intellectuals": {
         "pop": 508.4189285646005,
         "wealth": 4272.468268026281,
-        "approval": 69.22865388179744,
+        "approval": 69.2354685131725,
         "radicalism": 5.6389785457768555,
         "organization": 5.710979740601573,
         "realIncome": 93.82499215472092,
@@ -1865,7 +1865,7 @@
       "capitalists": {
         "pop": 49.576841893598484,
         "wealth": 44809.932775949295,
-        "approval": 85.27238830671425,
+        "approval": 85.27711760931835,
         "radicalism": 0.8700000000000269,
         "organization": 1,
         "realIncome": 5508.4242208707965,
@@ -1922,8 +1922,8 @@
     "treasury": 413159.4689297725,
     "debt": 0,
     "politicalCapital": 100,
-    "stability": 51.678115132992694,
-    "legitimacy": 53.497216527099056,
+    "stability": 51.67256467563083,
+    "legitimacy": 53.4987968648,
     "education": 100,
     "infrastructure": 73.80106989569558,
     "admin": 96.3728941475975,
@@ -2010,13 +2010,13 @@
       "pfi": 114.38010698956955,
       "gini": 0.4571432171552835,
       "powers": {
-        "farmLaborers": 23.061326475577545,
-        "peasants": 18.33879661774323,
-        "landlords": 1.6211109725653805,
-        "workers": 36.17946889256944,
-        "pettyBourgeois": 12.151304639743518,
-        "intellectuals": 3.6258381833751114,
-        "capitalists": 5.022154218425785
+        "farmLaborers": 22.737457117337456,
+        "peasants": 18.08124966797111,
+        "landlords": 1.5983443649777065,
+        "workers": 35.671370566824265,
+        "pettyBourgeois": 13.178719155826348,
+        "intellectuals": 3.5749175268042195,
+        "capitalists": 5.157941600258884
       },
       "groupIndex": {
         "farmLaborers": 2928.3211095522192,
@@ -2049,8 +2049,8 @@
       "farmLaborers": {
         "pop": 3576.5050146246535,
         "wealth": 2876.1250546782953,
-        "approval": 82.38608074973935,
-        "radicalism": 1.6483533374070844e-16,
+        "approval": 82.3280937251815,
+        "radicalism": 1.683087386454601e-16,
         "organization": 99.59999999999935,
         "realIncome": 110.0929562502203,
         "baselineReal": 3.7596908907736237
@@ -2058,7 +2058,7 @@
       "peasants": {
         "pop": 2911.266114980546,
         "wealth": 9434.213678044054,
-        "approval": 79.28326450908422,
+        "approval": 79.23625207360323,
         "radicalism": 4.4500000000000135,
         "organization": 1,
         "realIncome": 46.77144533463526,
@@ -2067,8 +2067,8 @@
       "landlords": {
         "pop": 245.70242130134852,
         "wealth": 2585.347546608878,
-        "approval": 16.6443012873171,
-        "radicalism": 57.81429460025578,
+        "approval": 16.64018086643212,
+        "radicalism": 57.821337448404,
         "organization": 1,
         "realIncome": 4.342189714223352,
         "baselineReal": 276.5507352447397
@@ -2076,8 +2076,8 @@
       "workers": {
         "pop": 5718.727324643843,
         "wealth": 9352.992367846195,
-        "approval": 84.9822969121709,
-        "radicalism": 2.1981456274129524e-15,
+        "approval": 84.89087976119629,
+        "radicalism": 2.245207750871705e-15,
         "organization": 58.79999999999973,
         "realIncome": 109.54801826563991,
         "baselineReal": 19.27172261609834
@@ -2085,7 +2085,7 @@
       "pettyBourgeois": {
         "pop": 1788.4778930807515,
         "wealth": 9097.868961910286,
-        "approval": 85.0567792494315,
+        "approval": 85.24157886223482,
         "radicalism": 3.9000000000000146,
         "organization": 89.00000000000078,
         "realIncome": 105.72850191288671,
@@ -2094,7 +2094,7 @@
       "intellectuals": {
         "pop": 543.426557735176,
         "wealth": 4666.741713268751,
-        "approval": 81.78906702561581,
+        "approval": 81.78022663631403,
         "radicalism": 3.2941531266420276,
         "organization": 11.327966556932026,
         "realIncome": 93.7108387880434,
@@ -2103,8 +2103,8 @@
       "capitalists": {
         "pop": 50.680375472265425,
         "wealth": 93706.14371099496,
-        "approval": 80.74760276472506,
-        "radicalism": 1.1500000000009327,
+        "approval": 80.77218057312194,
+        "radicalism": 1.1500000000009352,
         "organization": 51.34000000000034,
         "realIncome": 17158.02986724948,
         "baselineReal": 659.7550645395708
@@ -2173,8 +2173,8 @@
     "treasury": 205522.60094965308,
     "debt": 0,
     "politicalCapital": 100,
-    "stability": 46.5275029603966,
-    "legitimacy": 67.24342664088209,
+    "stability": 46.54937432095274,
+    "legitimacy": 67.32043072647849,
     "education": 100,
     "infrastructure": 74.137165157468,
     "admin": 97.43343158527131,
@@ -2261,13 +2261,13 @@
       "pfi": 112.03417022905766,
       "gini": 0.24493905935049315,
       "powers": {
-        "farmLaborers": 12.522830659146008,
-        "peasants": 33.85526758487043,
-        "landlords": 1.7887128188984802,
-        "workers": 35.18212283942212,
-        "pettyBourgeois": 12.345670899039494,
-        "intellectuals": 3.732253725319022,
-        "capitalists": 0.573141473304444
+        "farmLaborers": 11.594610158972161,
+        "peasants": 37.61500639834048,
+        "landlords": 1.6561293836818813,
+        "workers": 32.57434441072194,
+        "pettyBourgeois": 12.57364006857864,
+        "intellectuals": 3.455610647249356,
+        "capitalists": 0.5306589324555441
       },
       "groupIndex": {
         "farmLaborers": 1141.575893038632,
@@ -2300,8 +2300,8 @@
       "farmLaborers": {
         "pop": 1816.2086138145094,
         "wealth": 1054.1682226679043,
-        "approval": 85.41313821474579,
-        "radicalism": 3.564749832422377e-16,
+        "approval": 85.2444722156773,
+        "radicalism": 3.879434024869312e-16,
         "organization": 1,
         "realIncome": 42.881454759170154,
         "baselineReal": 3.7596908907736237
@@ -2309,7 +2309,7 @@
       "peasants": {
         "pop": 4868.998834801432,
         "wealth": 22172.824308968586,
-        "approval": 83.9174278580711,
+        "approval": 84.59348858682684,
         "radicalism": 3.4500000000000135,
         "organization": 37.299999999999834,
         "realIncome": 93.52850233352402,
@@ -2318,8 +2318,8 @@
       "landlords": {
         "pop": 240.06243565541686,
         "wealth": 7899.613082779995,
-        "approval": 21.938801807231606,
-        "radicalism": 48.802363683496544,
+        "approval": 21.914911879620952,
+        "radicalism": 48.84306745189406,
         "organization": 20.480000000000395,
         "realIncome": 127.88888178385199,
         "baselineReal": 276.5507352447397
@@ -2327,8 +2327,8 @@
       "workers": {
         "pop": 5072.026646658328,
         "wealth": 6239.122655364621,
-        "approval": 86.61883863169496,
-        "radicalism": 1.998029489294923e-15,
+        "approval": 86.15011843246609,
+        "radicalism": 1.995068275002995e-15,
         "organization": 61.49999999999919,
         "realIncome": 67.03454005617715,
         "baselineReal": 19.27172261609834
@@ -2336,7 +2336,7 @@
       "pettyBourgeois": {
         "pop": 1742.0916034798595,
         "wealth": 7069.467197039971,
-        "approval": 85.86311462997362,
+        "approval": 85.90465064526684,
         "radicalism": 2.9000000000000137,
         "organization": 91.6999999999993,
         "realIncome": 67.82563698665948,
@@ -2345,7 +2345,7 @@
       "intellectuals": {
         "pop": 530.404662399866,
         "wealth": 4578.27370503852,
-        "approval": 75.64711475704993,
+        "approval": 75.59845964315122,
         "radicalism": 5.21749183240944,
         "organization": 12.024919821545705,
         "realIncome": 89.59718668284566,
@@ -2354,8 +2354,8 @@
       "capitalists": {
         "pop": 49.720125331750864,
         "wealth": 24862.706200799777,
-        "approval": 77.79336792838698,
-        "radicalism": 0.23360000000001824,
+        "approval": 77.78570242414476,
+        "radicalism": 0.23360000000001835,
         "organization": 1,
         "realIncome": 3488.3447521423013,
         "baselineReal": 659.7550645395708
@@ -2428,8 +2428,8 @@
     "treasury": 145373.70192025168,
     "debt": 0,
     "politicalCapital": 100,
-    "stability": 43.39669878578642,
-    "legitimacy": 73.40914943298282,
+    "stability": 43.42390647495371,
+    "legitimacy": 73.50381540173613,
     "education": 100,
     "infrastructure": 73.52886265867019,
     "admin": 100,
@@ -2516,13 +2516,13 @@
       "pfi": 114.35288626586701,
       "gini": 0.2385791829663903,
       "powers": {
-        "farmLaborers": 13.01481896951433,
-        "peasants": 35.79767180239677,
-        "landlords": 1.7188293519019622,
-        "workers": 33.507893151270835,
-        "pettyBourgeois": 12.063097169998386,
-        "intellectuals": 3.4694019662097633,
-        "capitalists": 0.428287588707947
+        "farmLaborers": 12.010074835211935,
+        "peasants": 39.64090948450757,
+        "landlords": 1.5861357114267824,
+        "workers": 30.92108351715826,
+        "pettyBourgeois": 12.24500856331714,
+        "intellectuals": 3.2015641051337336,
+        "capitalists": 0.3952237832445903
       },
       "groupIndex": {
         "farmLaborers": 1110.3518354027917,
@@ -2555,8 +2555,8 @@
       "farmLaborers": {
         "pop": 1916.9176668542793,
         "wealth": 1010.9029505199996,
-        "approval": 85.90656095396854,
-        "radicalism": 3.0814935884734243e-16,
+        "approval": 85.7239033835021,
+        "radicalism": 3.2827678787299086e-16,
         "organization": 1,
         "realIncome": 41.688483004443064,
         "baselineReal": 3.7596908907736237
@@ -2564,7 +2564,7 @@
       "peasants": {
         "pop": 5249.1148791383275,
         "wealth": 22439.19383737786,
-        "approval": 84.13999887053377,
+        "approval": 84.83121661158872,
         "radicalism": 3.325000000000007,
         "organization": 41.54749999999959,
         "realIncome": 88.9931156846599,
@@ -2573,8 +2573,8 @@
       "landlords": {
         "pop": 242.66921604418346,
         "wealth": 7708.422754332751,
-        "approval": 21.01968875059075,
-        "radicalism": 50.37710266658095,
+        "approval": 20.99579117303859,
+        "radicalism": 50.41779434904932,
         "organization": 19.529500000000155,
         "realIncome": 128.63318822913533,
         "baselineReal": 276.5507352447397
@@ -2582,8 +2582,8 @@
       "workers": {
         "pop": 4912.763038857032,
         "wealth": 5768.091500880462,
-        "approval": 86.66537202496644,
-        "radicalism": 5.170280292409839e-15,
+        "approval": 86.20042956639946,
+        "radicalism": 5.303117372518169e-15,
         "organization": 65.74750000000053,
         "realIncome": 67.5107580149967,
         "baselineReal": 19.27172261609834
@@ -2591,7 +2591,7 @@
       "pettyBourgeois": {
         "pop": 1743.5738595587648,
         "wealth": 6815.544163762967,
-        "approval": 85.71930214019767,
+        "approval": 85.75257438267018,
         "radicalism": 2.775000000000007,
         "organization": 91.9475000000009,
         "realIncome": 66.87930949526942,
@@ -2600,7 +2600,7 @@
       "intellectuals": {
         "pop": 503.263555870325,
         "wealth": 4643.755348780654,
-        "approval": 81.38608727086002,
+        "approval": 81.3390570768184,
         "radicalism": 2.920365312817575,
         "organization": 16.55649328746921,
         "realIncome": 95.29277235771907,
@@ -2609,8 +2609,8 @@
       "capitalists": {
         "pop": 50.16444114392162,
         "wealth": 23293.322603719294,
-        "approval": 76.10540756371896,
-        "radicalism": 0.24720000000000678,
+        "approval": 76.09944538081872,
+        "radicalism": 0.2472000000000068,
         "organization": 1,
         "realIncome": 3386.5081379839444,
         "baselineReal": 659.7550645395708
@@ -2685,8 +2685,8 @@
     "treasury": 246786.51831988897,
     "debt": 0,
     "politicalCapital": 100,
-    "stability": 44.39007069205891,
-    "legitimacy": 48.76605504079306,
+    "stability": 44.43724521825621,
+    "legitimacy": 48.85500234138099,
     "education": 98.54374997000474,
     "infrastructure": 39.57615089421024,
     "admin": 80.54630210581215,
@@ -2773,13 +2773,13 @@
       "pfi": 97.45604141424816,
       "gini": 0.6481981310510442,
       "powers": {
-        "farmLaborers": 40.204244830754874,
-        "peasants": 15.002367812868854,
-        "landlords": 4.782768192039481,
-        "workers": 28.548650260208277,
-        "pettyBourgeois": 6.190103294450576,
-        "intellectuals": 3.0955839500203517,
-        "capitalists": 2.1762816596575867
+        "farmLaborers": 37.13813233640685,
+        "peasants": 15.398040224614014,
+        "landlords": 5.76263219700073,
+        "workers": 29.30159229185452,
+        "pettyBourgeois": 6.988697169841132,
+        "intellectuals": 3.177226873493639,
+        "capitalists": 2.233678906789125
       },
       "groupIndex": {
         "farmLaborers": 367.45266415424595,
@@ -2812,7 +2812,7 @@
       "farmLaborers": {
         "pop": 6129.914333589634,
         "wealth": 1,
-        "approval": 72.70644607598008,
+        "approval": 72.15553470156526,
         "radicalism": 2.5906000000000966,
         "organization": 94.79999999999951,
         "realIncome": 13.826476896332336,
@@ -2821,7 +2821,7 @@
       "peasants": {
         "pop": 2295.622478585268,
         "wealth": 5259.989485310073,
-        "approval": 75.83683020616213,
+        "approval": 75.90732511805955,
         "radicalism": 5.208000000000097,
         "organization": 1,
         "realIncome": 49.548995610955856,
@@ -2830,7 +2830,7 @@
       "landlords": {
         "pop": 233.96688071180512,
         "wealth": 45539.31659799897,
-        "approval": 89.89639777301605,
+        "approval": 90.07403626244616,
         "radicalism": 1.3800000000000967,
         "organization": 48.840000000000146,
         "realIncome": 1293.45172998543,
@@ -2839,8 +2839,8 @@
       "workers": {
         "pop": 4335.218452881569,
         "wealth": 3150.717104335521,
-        "approval": 76.79703609693595,
-        "radicalism": 2.4438578665739468,
+        "approval": 76.93106901631961,
+        "radicalism": 2.4438578665739463,
         "organization": 62.79999999999973,
         "realIncome": 47.652716884998235,
         "baselineReal": 19.27172261609834
@@ -2848,7 +2848,7 @@
       "pettyBourgeois": {
         "pop": 789.333769210488,
         "wealth": 6630.3243031363045,
-        "approval": 81.12321950258062,
+        "approval": 81.26713463275952,
         "radicalism": 4.130000000000097,
         "organization": 89.00000000000078,
         "realIncome": 119.16266999620831,
@@ -2857,7 +2857,7 @@
       "intellectuals": {
         "pop": 449.34083160269574,
         "wealth": 4146.7376197079075,
-        "approval": 77.54681196687208,
+        "approval": 77.56134484961133,
         "radicalism": 2.3736199183054976,
         "organization": 1,
         "realIncome": 99.68697077411736,
@@ -2866,7 +2866,7 @@
       "capitalists": {
         "pop": 48.677805269836796,
         "wealth": 38082.4922807465,
-        "approval": 86.20201094637653,
+        "approval": 86.21230798716198,
         "radicalism": 1.3800000000000967,
         "organization": 1,
         "realIncome": 4410.720430748821,
@@ -2923,8 +2923,8 @@
     "treasury": 30982.690317828645,
     "debt": 0,
     "politicalCapital": 100,
-    "stability": 48.19266740247781,
-    "legitimacy": 70.06425708951998,
+    "stability": 48.123088814442056,
+    "legitimacy": 69.9583233210155,
     "education": 100,
     "infrastructure": 75.37285118165086,
     "admin": 95.51354954088625,
@@ -3011,13 +3011,13 @@
       "pfi": 111.38424056564624,
       "gini": 0.48721938383004376,
       "powers": {
-        "farmLaborers": 32.227256383809795,
-        "peasants": 11.826398481852369,
-        "landlords": 2.485984278846549,
-        "workers": 36.44191273966673,
-        "pettyBourgeois": 12.611346517962453,
-        "intellectuals": 3.8406468213844045,
-        "capitalists": 0.5664547764777003
+        "farmLaborers": 29.454969659708958,
+        "peasants": 12.0100618597834,
+        "landlords": 2.963650880236494,
+        "workers": 37.00785382496886,
+        "pettyBourgeois": 14.087920109671991,
+        "intellectuals": 3.9002918747569884,
+        "capitalists": 0.575251790873309
       },
       "groupIndex": {
         "farmLaborers": 600.6861308765125,
@@ -3050,7 +3050,7 @@
       "farmLaborers": {
         "pop": 4680.457050182721,
         "wealth": 868.121865504888,
-        "approval": 88.6272524658526,
+        "approval": 88.12931939467697,
         "radicalism": 0.2686000000000149,
         "organization": 100,
         "realIncome": 22.592656036146423,
@@ -3059,7 +3059,7 @@
       "peasants": {
         "pop": 1727.703359106739,
         "wealth": 6832.724208394523,
-        "approval": 79.1862467271963,
+        "approval": 79.21946717184474,
         "radicalism": 3.7650000000000143,
         "organization": 1,
         "realIncome": 75.18915856771704,
@@ -3068,7 +3068,7 @@
       "landlords": {
         "pop": 239.45473267925655,
         "wealth": 42237.54692980791,
-        "approval": 81.70226809201333,
+        "approval": 81.78856048906752,
         "radicalism": 0.46500000000001424,
         "organization": 89.93600000000049,
         "realIncome": 1126.8366536547242,
@@ -3077,7 +3077,7 @@
       "workers": {
         "pop": 5292.117642152068,
         "wealth": 8050.165574395936,
-        "approval": 90.50168130959679,
+        "approval": 90.60347431110827,
         "radicalism": 0.18500000000001446,
         "organization": 100,
         "realIncome": 81.4934732588151,
@@ -3086,7 +3086,7 @@
       "pettyBourgeois": {
         "pop": 1796.0059750104836,
         "wealth": 9877.321741988093,
-        "approval": 86.9375037071179,
+        "approval": 87.2020468572775,
         "radicalism": 3.215000000000014,
         "organization": 100,
         "realIncome": 79.9293226558255,
@@ -3095,7 +3095,7 @@
       "intellectuals": {
         "pop": 533.9571064060054,
         "wealth": 5594.563340967682,
-        "approval": 81.36414064005042,
+        "approval": 81.37463583416262,
         "radicalism": 5.337373223717595,
         "organization": 54.47834139996294,
         "realIncome": 100.34462909658218,
@@ -3104,7 +3104,7 @@
       "capitalists": {
         "pop": 49.616385148882,
         "wealth": 37195.5560095672,
-        "approval": 85.96004148350151,
+        "approval": 85.96163036501834,
         "radicalism": 0.46500000000001424,
         "organization": 1,
         "realIncome": 4530.268720304841,
@@ -3176,8 +3176,8 @@
     "treasury": 38088.55955243032,
     "debt": 0,
     "politicalCapital": 100,
-    "stability": 47.652798793763786,
-    "legitimacy": 80.23379458587843,
+    "stability": 47.579033479061636,
+    "legitimacy": 80.0999752567159,
     "education": 100,
     "infrastructure": 93.17336365755881,
     "admin": 97.60363475141241,
@@ -3264,13 +3264,13 @@
       "pfi": 112.083211611948,
       "gini": 0.4623582403575511,
       "powers": {
-        "farmLaborers": 29.533379634734285,
-        "peasants": 10.768536130380093,
-        "landlords": 2.2930533550622636,
-        "workers": 39.85108491715814,
-        "pettyBourgeois": 13.185833261390629,
-        "intellectuals": 3.9550363204767693,
-        "capitalists": 0.4130763807978126
+        "farmLaborers": 26.91267227548012,
+        "peasants": 10.903296817511679,
+        "landlords": 2.725531800681308,
+        "workers": 40.349793332243884,
+        "pettyBourgeois": 14.68592920188253,
+        "intellectuals": 4.004530829825555,
+        "capitalists": 0.41824574237492573
       },
       "groupIndex": {
         "farmLaborers": 669.3160109321032,
@@ -3303,8 +3303,8 @@
       "farmLaborers": {
         "pop": 4243.515226833981,
         "wealth": 487.80275104638235,
-        "approval": 90.3904746445365,
-        "radicalism": 1.263323398982106e-15,
+        "approval": 89.91949990119575,
+        "radicalism": 1.2757993542078362e-15,
         "organization": 100,
         "realIncome": 25.15986751758052,
         "baselineReal": 3.7596908907736237
@@ -3312,7 +3312,7 @@
       "peasants": {
         "pop": 1561.2415479531246,
         "wealth": 6172.048929975341,
-        "approval": 80.37934473423768,
+        "approval": 80.40385486944331,
         "radicalism": 3.2750000000000155,
         "organization": 1,
         "realIncome": 81.76859482827334,
@@ -3321,7 +3321,7 @@
       "landlords": {
         "pop": 239.96869206114306,
         "wealth": 39594.56790698382,
-        "approval": 80.8506971726241,
+        "approval": 80.92888105860588,
         "radicalism": 8.512936156589846e-15,
         "organization": 100,
         "realIncome": 1095.2731697253237,
@@ -3330,8 +3330,8 @@
       "workers": {
         "pop": 5739.644078985532,
         "wealth": 7281.976413211287,
-        "approval": 91.51895141272294,
-        "radicalism": 1.1105070729527447e-15,
+        "approval": 91.60889695619595,
+        "radicalism": 1.1104905735848324e-15,
         "organization": 100,
         "realIncome": 89.23975734009701,
         "baselineReal": 19.27172261609834
@@ -3339,7 +3339,7 @@
       "pettyBourgeois": {
         "pop": 1869.4617420782947,
         "wealth": 9777.211321644567,
-        "approval": 87.05300075406196,
+        "approval": 87.321663855995,
         "radicalism": 2.725000000000015,
         "organization": 100,
         "realIncome": 86.22459122512063,
@@ -3348,7 +3348,7 @@
       "intellectuals": {
         "pop": 540.5807312273233,
         "wealth": 5170.397347450078,
-        "approval": 79.04856332032757,
+        "approval": 79.0572965405414,
         "radicalism": 4.622153774389018,
         "organization": 76.63115586426336,
         "realIncome": 95.79305269034495,
@@ -3357,7 +3357,7 @@
       "capitalists": {
         "pop": 49.70410453575622,
         "wealth": 38200.000098607954,
-        "approval": 85.36119509039166,
+        "approval": 85.36213394487721,
         "radicalism": 8.511220402321175e-15,
         "organization": 8.162499999999948,
         "realIncome": 5111.004449547115,
@@ -3422,9 +3422,9 @@
     "gameOver": true,
     "treasury": 521.0980363477671,
     "debt": 0,
-    "politicalCapital": 71.67901132639743,
-    "stability": 61.89083019250816,
-    "legitimacy": 40.533078917152594,
+    "politicalCapital": 71.7241110378953,
+    "stability": 62.05140783452585,
+    "legitimacy": 40.71089355487804,
     "education": 33.20141478821733,
     "infrastructure": 31.904238933340373,
     "admin": 40.91742924730794,
@@ -3491,13 +3491,13 @@
       "pfi": 20.10646139644505,
       "gini": 0.6636025561312897,
       "powers": {
-        "farmLaborers": 37.30772717118858,
-        "peasants": 24.826211185519416,
-        "landlords": 7.404373828881317,
-        "workers": 14.452733613777838,
-        "pettyBourgeois": 8.087208388028701,
-        "intellectuals": 4.042308502507348,
-        "capitalists": 3.8794373100968005
+        "farmLaborers": 34.1348318526443,
+        "peasants": 25.238695948888473,
+        "landlords": 8.836509151013368,
+        "workers": 14.692864190294982,
+        "pettyBourgeois": 9.043734110736604,
+        "intellectuals": 4.109471012874375,
+        "capitalists": 3.9438937335479043
       },
       "groupIndex": {
         "farmLaborers": 114.60587629148789,
@@ -3530,8 +3530,8 @@
       "farmLaborers": {
         "pop": 2834.0493745331682,
         "wealth": 197.99276228577835,
-        "approval": 44.43231960690961,
-        "radicalism": 18.358692161513474,
+        "approval": 43.929422516364504,
+        "radicalism": 18.89779422311679,
         "organization": 20.87999999999998,
         "realIncome": 4.2586382345439935,
         "baselineReal": 3.7596908907736237
@@ -3539,8 +3539,8 @@
       "peasants": {
         "pop": 1809.6093737209405,
         "wealth": 1195.1642512595154,
-        "approval": 53.20361019823496,
-        "radicalism": 7.462085692500569,
+        "approval": 53.27141940142902,
+        "radicalism": 7.446273567513582,
         "organization": 11.399999999999991,
         "realIncome": 8.646482168001226,
         "baselineReal": 7.7623622852390435
@@ -3548,7 +3548,7 @@
       "landlords": {
         "pop": 131.06100306701907,
         "wealth": 4031.177623250558,
-        "approval": 62.81092002985812,
+        "approval": 63.037026774193684,
         "radicalism": 2.215613326839611,
         "organization": 45.144000000000005,
         "realIncome": 297.38610633344416,
@@ -3557,8 +3557,8 @@
       "workers": {
         "pop": 1038.327662507255,
         "wealth": 452.7525177130716,
-        "approval": 46.67116702452665,
-        "radicalism": 8.06628751060836,
+        "approval": 46.70804672187546,
+        "radicalism": 8.027369606048405,
         "organization": 30.47999999999999,
         "realIncome": 20.32743790804834,
         "baselineReal": 19.27172261609834
@@ -3566,8 +3566,8 @@
       "pettyBourgeois": {
         "pop": 508.7969830679894,
         "wealth": 1022.7978460258446,
-        "approval": 52.07642404371746,
-        "radicalism": 5.518654736505623,
+        "approval": 52.227144120858654,
+        "radicalism": 5.484648424532492,
         "organization": 27.39999999999999,
         "realIncome": 30.3732236648028,
         "baselineReal": 27.311067223539016
@@ -3575,8 +3575,8 @@
       "intellectuals": {
         "pop": 201.71244050810873,
         "wealth": 591.8165700474435,
-        "approval": 51.24888516722742,
-        "radicalism": 3.5472078647431853,
+        "approval": 51.259794616873144,
+        "radicalism": 3.5446448894075178,
         "organization": 46.951850782223765,
         "realIncome": 59.610993455080404,
         "baselineReal": 54.54628113827483
@@ -3584,7 +3584,7 @@
       "capitalists": {
         "pop": 30.201506071318764,
         "wealth": 2904.542149753632,
-        "approval": 60.69526299406187,
+        "approval": 60.705734912941615,
         "radicalism": 1.9999421710179304,
         "organization": 36.54400000000004,
         "realIncome": 755.6510370942839,
@@ -3623,9 +3623,9 @@
     "gameOver": true,
     "treasury": 1884.7133285169248,
     "debt": 0,
-    "politicalCapital": 77.25217016708457,
-    "stability": 66.39808838878733,
-    "legitimacy": 46.0646161986561,
+    "politicalCapital": 77.3400224655014,
+    "stability": 66.50515920543519,
+    "legitimacy": 46.3741421552663,
     "education": 38.84201366469348,
     "infrastructure": 33.774482936225276,
     "admin": 46.51013635399804,
@@ -3697,13 +3697,13 @@
       "pfi": 24.971325921013527,
       "gini": 0.4448665239149379,
       "powers": {
-        "farmLaborers": 31.84318116349697,
-        "peasants": 30.540788462364738,
-        "landlords": 5.49293782819518,
-        "workers": 15.971065594373474,
-        "pettyBourgeois": 8.290002865266766,
-        "intellectuals": 4.049336791983573,
-        "capitalists": 3.8126872943192947
+        "farmLaborers": 29.777470960795828,
+        "peasants": 34.27147948146782,
+        "landlords": 5.136603526787094,
+        "workers": 14.935000982081345,
+        "pettyBourgeois": 8.527441091696339,
+        "intellectuals": 3.78665084102832,
+        "capitalists": 3.5653531161432515
       },
       "groupIndex": {
         "farmLaborers": 156.035933234487,
@@ -3736,8 +3736,8 @@
       "farmLaborers": {
         "pop": 2420.6004157479647,
         "wealth": 519.0010218181566,
-        "approval": 61.211053991679734,
-        "radicalism": 4.997216579169845,
+        "approval": 60.80860531908303,
+        "radicalism": 5.28764752890355,
         "organization": 20.259999999999962,
         "realIncome": 5.917098349786773,
         "baselineReal": 3.7596908907736237
@@ -3745,8 +3745,8 @@
       "peasants": {
         "pop": 2233.452638469545,
         "wealth": 1943.3009079330272,
-        "approval": 68.11357225555142,
-        "radicalism": 5.186741177143778,
+        "approval": 68.56956051390975,
+        "radicalism": 5.183330957871837,
         "organization": 10.599999999999985,
         "realIncome": 37.072564886867134,
         "baselineReal": 7.7623622852390435
@@ -3754,8 +3754,8 @@
       "landlords": {
         "pop": 133.5063101356969,
         "wealth": 3347.3080011474876,
-        "approval": 33.64237453839292,
-        "radicalism": 11.617272975881951,
+        "approval": 33.672612927904034,
+        "radicalism": 11.545391165084899,
         "organization": 44.588,
         "realIncome": 74.99371957249359,
         "baselineReal": 276.5507352447397
@@ -3763,8 +3763,8 @@
       "workers": {
         "pop": 1170.1446441844378,
         "wealth": 473.1412658882624,
-        "approval": 43.36080648293506,
-        "radicalism": 8.500579937818442,
+        "approval": 43.243983079489006,
+        "radicalism": 8.553441177750535,
         "organization": 30.95999999999998,
         "realIncome": 17.867361336864775,
         "baselineReal": 19.27172261609834
@@ -3772,8 +3772,8 @@
       "pettyBourgeois": {
         "pop": 529.0147691134414,
         "wealth": 1096.1969193420741,
-        "approval": 60.893082300205066,
-        "radicalism": 4.2687053590028645,
+        "approval": 60.97149406722906,
+        "radicalism": 4.261371178394386,
         "organization": 29.799999999999983,
         "realIncome": 33.96399413943089,
         "baselineReal": 27.311067223539016
@@ -3781,8 +3781,8 @@
       "intellectuals": {
         "pop": 205.2388714131476,
         "wealth": 667.0552010499645,
-        "approval": 65.16119226071062,
-        "radicalism": 1.700628934422247,
+        "approval": 65.13125920204118,
+        "radicalism": 1.700076174569261,
         "organization": 45.99404465334983,
         "realIncome": 74.51304874893607,
         "baselineReal": 54.54628113827483
@@ -3790,7 +3790,7 @@
       "capitalists": {
         "pop": 30.664873386335007,
         "wealth": 3172.050429797566,
-        "approval": 52.06204011630772,
+        "approval": 52.03377779929978,
         "radicalism": 1.3529162315094838,
         "organization": 33.08800000000008,
         "realIncome": 615.2873252247966,
@@ -3837,9 +3837,9 @@
     "gameOver": true,
     "treasury": 3950.723883721302,
     "debt": 0,
-    "politicalCapital": 90.60077211658935,
-    "stability": 71.91320424023468,
-    "legitimacy": 53.54508256265902,
+    "politicalCapital": 90.62647331892171,
+    "stability": 72.17751962988842,
+    "legitimacy": 53.9662313167372,
     "education": 48.62514312407725,
     "infrastructure": 36.21630797775653,
     "admin": 51.666940802983795,
@@ -3916,13 +3916,13 @@
       "pfi": 32.5282972900886,
       "gini": 0.4033387636625273,
       "powers": {
-        "farmLaborers": 30.41549040576856,
-        "peasants": 31.03814220383499,
-        "landlords": 5.19368465179838,
-        "workers": 17.328674822627676,
-        "pettyBourgeois": 8.464920032257314,
-        "intellectuals": 3.956217473610657,
-        "capitalists": 3.6028704101024385
+        "farmLaborers": 28.411321562985485,
+        "peasants": 34.79153393641469,
+        "landlords": 4.851457029639087,
+        "workers": 16.18683592070936,
+        "pettyBourgeois": 8.697854876454269,
+        "intellectuals": 3.695530314202547,
+        "capitalists": 3.3654663595945795
       },
       "groupIndex": {
         "farmLaborers": 213.83382731635515,
@@ -3955,8 +3955,8 @@
       "farmLaborers": {
         "pop": 2407.2541395793096,
         "wealth": 521.1231069768045,
-        "approval": 79.45322831151464,
-        "radicalism": 0.6463249578844338,
+        "approval": 79.1067719026569,
+        "radicalism": 0.6838884231417584,
         "organization": 16.099999999999937,
         "realIncome": 8.019756821373287,
         "baselineReal": 3.7596908907736237
@@ -3964,8 +3964,8 @@
       "peasants": {
         "pop": 2351.968850203455,
         "wealth": 2251.9444610329556,
-        "approval": 82.57464648258889,
-        "radicalism": 4.543164862530116,
+        "approval": 83.19774824170048,
+        "radicalism": 4.54272379502936,
         "organization": 12.19999999999998,
         "realIncome": 45.44476846777999,
         "baselineReal": 7.7623622852390435
@@ -3973,8 +3973,8 @@
       "landlords": {
         "pop": 137.93126702789388,
         "wealth": 3460.00174476809,
-        "approval": 18.800420565850846,
-        "radicalism": 43.542674386374955,
+        "approval": 18.74373399135798,
+        "radicalism": 43.59939350557846,
         "organization": 43.179999999999986,
         "realIncome": 67.40640296403159,
         "baselineReal": 276.5507352447397
@@ -3982,8 +3982,8 @@
       "workers": {
         "pop": 1326.451857409827,
         "wealth": 509.2493199240126,
-        "approval": 57.15633219834178,
-        "radicalism": 4.410912883071836,
+        "approval": 56.97329307589271,
+        "radicalism": 4.494228126709001,
         "organization": 31.599999999999966,
         "realIncome": 22.50704379187737,
         "baselineReal": 19.27172261609834
@@ -3991,8 +3991,8 @@
       "pettyBourgeois": {
         "pop": 562.6218717113081,
         "wealth": 1194.5747302384093,
-        "approval": 67.35484338482328,
-        "radicalism": 3.94556421707252,
+        "approval": 67.39922754860038,
+        "radicalism": 3.9446156362180003,
         "organization": 32.999999999999986,
         "realIncome": 37.73277853123702,
         "baselineReal": 27.311067223539016
@@ -4000,8 +4000,8 @@
       "intellectuals": {
         "pop": 211.51330278690506,
         "wealth": 775.1987562106206,
-        "approval": 78.14345057095332,
-        "radicalism": 1.2190936649878337,
+        "approval": 78.09751731464995,
+        "radicalism": 1.219022172691464,
         "organization": 42.212938640017924,
         "realIncome": 85.23622630757315,
         "baselineReal": 54.54628113827483
@@ -4009,8 +4009,8 @@
       "capitalists": {
         "pop": 31.499612878840114,
         "wealth": 3431.604411339132,
-        "approval": 45.628035496623205,
-        "radicalism": 3.7135838220420707,
+        "approval": 45.585633484063294,
+        "radicalism": 3.757716071306599,
         "organization": 28.480000000000086,
         "realIncome": 569.0413358703361,
         "baselineReal": 659.7550645395708
@@ -4065,8 +4065,8 @@
     "treasury": 5911.510494476257,
     "debt": 0,
     "politicalCapital": 100,
-    "stability": 78.7903191470053,
-    "legitimacy": 77.54115564986176,
+    "stability": 78.94600387565697,
+    "legitimacy": 77.81926348679124,
     "education": 58.42362834889609,
     "infrastructure": 39.21117042059155,
     "admin": 58.76946554118472,
@@ -4143,13 +4143,13 @@
       "pfi": 43.35497517887667,
       "gini": 0.3811834082747899,
       "powers": {
-        "farmLaborers": 31.29410869965315,
-        "peasants": 33.1602365228263,
-        "landlords": 2.4775869807316537,
-        "workers": 20.5772473733095,
-        "pettyBourgeois": 8.346179316934075,
-        "intellectuals": 3.2165260283949926,
-        "capitalists": 0.9281150781503223
+        "farmLaborers": 29.11982858205847,
+        "peasants": 37.02755988558009,
+        "landlords": 2.3054469730542353,
+        "workers": 19.14756294714433,
+        "pettyBourgeois": 8.542925593200534,
+        "intellectuals": 2.993045351620117,
+        "capitalists": 0.8636306673422125
       },
       "groupIndex": {
         "farmLaborers": 284.0937651198817,
@@ -4182,8 +4182,8 @@
       "farmLaborers": {
         "pop": 2375.5216618103,
         "wealth": 538.0500455958954,
-        "approval": 89.02829893269143,
-        "radicalism": 0.050130769331601904,
+        "approval": 88.6518375692148,
+        "radicalism": 0.05304429663569109,
         "organization": 12.649999999999933,
         "realIncome": 10.59264464646537,
         "baselineReal": 3.7596908907736237
@@ -4191,8 +4191,8 @@
       "peasants": {
         "pop": 2499.8911108295965,
         "wealth": 2807.47064055137,
-        "approval": 87.9493999370276,
-        "radicalism": 3.4620232993096054,
+        "approval": 88.60978537799464,
+        "radicalism": 3.461989088882063,
         "organization": 15.949999999999978,
         "realIncome": 55.54050483125663,
         "baselineReal": 7.7623622852390435
@@ -4200,8 +4200,8 @@
       "landlords": {
         "pop": 143.66927210569693,
         "wealth": 3598.3670066251266,
-        "approval": 17.48671933232425,
-        "radicalism": 55.007583458607776,
+        "approval": 17.45351136059037,
+        "radicalism": 55.073091893896475,
         "organization": 43.04999999999997,
         "realIncome": 78.61762982735397,
         "baselineReal": 276.5507352447397
@@ -4209,8 +4209,8 @@
       "workers": {
         "pop": 1548.766049819045,
         "wealth": 594.3041051626348,
-        "approval": 76.92638083719629,
-        "radicalism": 0.34212272570573254,
+        "approval": 76.72136533359544,
+        "radicalism": 0.3485848887548775,
         "organization": 34.149999999999956,
         "realIncome": 31.707396104801806,
         "baselineReal": 19.27172261609834
@@ -4218,8 +4218,8 @@
       "pettyBourgeois": {
         "pop": 609.1279484870236,
         "wealth": 1344.0926384713848,
-        "approval": 79.74644920642015,
-        "radicalism": 2.908331260268933,
+        "approval": 79.78228774420863,
+        "radicalism": 2.908257685687865,
         "organization": 38.74999999999998,
         "realIncome": 45.668623814639105,
         "baselineReal": 27.311067223539016
@@ -4227,8 +4227,8 @@
       "intellectuals": {
         "pop": 219.8617405562005,
         "wealth": 933.3469640429659,
-        "approval": 82.79841053762755,
-        "radicalism": 0.19217454374173268,
+        "approval": 82.75764445979561,
+        "radicalism": 0.19216899859950257,
         "organization": 41.62721354112695,
         "realIncome": 93.46220507119968,
         "baselineReal": 54.54628113827483
@@ -4236,8 +4236,8 @@
       "capitalists": {
         "pop": 32.57506322017605,
         "wealth": 3783.0139028432213,
-        "approval": 58.260999172501066,
-        "radicalism": 3.115275801457526,
+        "approval": 58.24701701668244,
+        "radicalism": 3.136706749787545,
         "organization": 24.350000000000087,
         "realIncome": 866.6664264176443,
         "baselineReal": 659.7550645395708
@@ -4298,8 +4298,8 @@
     "treasury": 8400.207159532663,
     "debt": 0,
     "politicalCapital": 100,
-    "stability": 79.14396252260771,
-    "legitimacy": 80.6574832648346,
+    "stability": 79.20845807666645,
+    "legitimacy": 80.75045690114881,
     "education": 68.98192927670063,
     "infrastructure": 41.60322169419657,
     "admin": 65.87790747151755,
@@ -4378,13 +4378,13 @@
       "pfi": 48.734091022867574,
       "gini": 0.3723415810666269,
       "powers": {
-        "farmLaborers": 29.308832616895312,
-        "peasants": 33.17666092510909,
-        "landlords": 2.4197495491090386,
-        "workers": 22.485397867514838,
-        "pettyBourgeois": 8.5476157499395,
-        "intellectuals": 3.1705998868889647,
-        "capitalists": 0.8911434045432525
+        "farmLaborers": 27.266542982398654,
+        "peasants": 37.03782527068573,
+        "landlords": 2.2511372578308593,
+        "workers": 20.918576848315084,
+        "pettyBourgeois": 8.747203575731694,
+        "intellectuals": 2.949667058592116,
+        "capitalists": 0.829047006445854
       },
       "groupIndex": {
         "farmLaborers": 379.86490421979664,
@@ -4417,8 +4417,8 @@
       "farmLaborers": {
         "pop": 2324.6250300778197,
         "wealth": 554.4934730815171,
-        "approval": 91.74223810066495,
-        "radicalism": 0.006483762883525931,
+        "approval": 91.41628896815213,
+        "radicalism": 0.0068605897394921015,
         "organization": 11.849999999999921,
         "realIncome": 14.163953768100374,
         "baselineReal": 3.7596908907736237
@@ -4426,8 +4426,8 @@
       "peasants": {
         "pop": 2610.2671535438535,
         "wealth": 3366.071301532997,
-        "approval": 88.88888786183045,
-        "radicalism": 3.277422455646212,
+        "approval": 89.48884252074907,
+        "radicalism": 3.277418030972438,
         "organization": 20.909999999999958,
         "realIncome": 69.9312579540407,
         "baselineReal": 7.7623622852390435
@@ -4435,8 +4435,8 @@
       "landlords": {
         "pop": 148.4310720172882,
         "wealth": 3729.4553234827913,
-        "approval": 21.33326327620201,
-        "radicalism": 55.3618648340047,
+        "approval": 21.30256826259959,
+        "radicalism": 55.41645615063249,
         "organization": 44.873999999999924,
         "realIncome": 94.40723508499886,
         "baselineReal": 276.5507352447397
@@ -4444,8 +4444,8 @@
       "workers": {
         "pop": 1768.7162540833822,
         "wealth": 696.987818060563,
-        "approval": 91.25752650275511,
-        "radicalism": 0.04424912404332871,
+        "approval": 91.01404093385818,
+        "radicalism": 0.0450849207702488,
         "organization": 38.149999999999956,
         "realIncome": 35.733477049051196,
         "baselineReal": 19.27172261609834
@@ -4453,8 +4453,8 @@
       "pettyBourgeois": {
         "pop": 650.6517473904661,
         "wealth": 1493.8940750618362,
-        "approval": 85.18864515706771,
-        "radicalism": 2.7269449384244413,
+        "approval": 85.22434392041906,
+        "radicalism": 2.72693542250948,
         "organization": 45.309999999999924,
         "realIncome": 51.11137807362551,
         "baselineReal": 27.311067223539016
@@ -4462,8 +4462,8 @@
       "intellectuals": {
         "pop": 226.87687443182213,
         "wealth": 1073.8229389881376,
-        "approval": 86.00275994153006,
-        "radicalism": 0.02485527731739204,
+        "approval": 85.96282569442815,
+        "radicalism": 0.024854560125378927,
         "organization": 41.71374989204716,
         "realIncome": 102.58248077287857,
         "baselineReal": 54.54628113827483
@@ -4471,8 +4471,8 @@
       "capitalists": {
         "pop": 33.46180067374888,
         "wealth": 4194.251120347244,
-        "approval": 65.11313711914858,
-        "radicalism": 0.5183703145778414,
+        "approval": 65.10167448906837,
+        "radicalism": 0.5211421289583827,
         "organization": 22.97400000000011,
         "realIncome": 1071.7088212412457,
         "baselineReal": 659.7550645395708
@@ -4535,8 +4535,8 @@
     "treasury": 9186.282055601645,
     "debt": 0,
     "politicalCapital": 100,
-    "stability": 78.57604791984753,
-    "legitimacy": 79.7096732660017,
+    "stability": 78.62189151227044,
+    "legitimacy": 79.79711667148929,
     "education": 70.10545454455684,
     "infrastructure": 42.20424836237251,
     "admin": 66.90394871944876,
@@ -4615,13 +4615,13 @@
       "pfi": 49.65099565587499,
       "gini": 0.36920566573995245,
       "powers": {
-        "farmLaborers": 28.83513271139237,
-        "peasants": 33.184754024577565,
-        "landlords": 2.405657954578195,
-        "workers": 22.93150033986288,
-        "pettyBourgeois": 8.601213774185892,
-        "intellectuals": 3.1595897883687836,
-        "capitalists": 0.8821514070343102
+        "farmLaborers": 26.82410983480822,
+        "peasants": 37.04445527776646,
+        "landlords": 2.237882302968934,
+        "workers": 21.332209216793355,
+        "pettyBourgeois": 8.8014817143637,
+        "intellectuals": 2.939233343034273,
+        "capitalists": 0.8206283102650695
       },
       "groupIndex": {
         "farmLaborers": 392.67785081018604,
@@ -4654,8 +4654,8 @@
       "farmLaborers": {
         "pop": 2312.158512441032,
         "wealth": 559.4095879253346,
-        "approval": 90.06873527143159,
-        "radicalism": 0.003888282516590721,
+        "approval": 89.72295953875525,
+        "radicalism": 0.004114263833637022,
         "organization": 11.649999999999919,
         "realIncome": 14.644541404187631,
         "baselineReal": 3.7596908907736237
@@ -4663,8 +4663,8 @@
       "peasants": {
         "pop": 2638.7768483862055,
         "wealth": 3536.703660120292,
-        "approval": 87.46424834537194,
-        "radicalism": 3.2664451194108386,
+        "approval": 88.11193472489725,
+        "radicalism": 3.2664424659545075,
         "organization": 22.149999999999952,
         "realIncome": 71.16295061505724,
         "baselineReal": 7.7623622852390435
@@ -4672,8 +4672,8 @@
       "landlords": {
         "pop": 149.6459808725355,
         "wealth": 3767.9531535208685,
-        "approval": 19.81994653890966,
-        "radicalism": 53.917697477448975,
+        "approval": 19.789471527814133,
+        "radicalism": 53.97122226315922,
         "organization": 45.32999999999991,
         "realIncome": 95.75926508453084,
         "baselineReal": 276.5507352447397
@@ -4681,8 +4681,8 @@
       "workers": {
         "pop": 1823.6798977180763,
         "wealth": 726.9225684354045,
-        "approval": 90.22183984873267,
-        "radicalism": 0.026535994372848665,
+        "approval": 89.95777993760055,
+        "radicalism": 0.02703721779188583,
         "organization": 39.149999999999956,
         "realIncome": 36.797807858798365,
         "baselineReal": 19.27172261609834
@@ -4690,8 +4690,8 @@
       "pettyBourgeois": {
         "pop": 661.6859876216109,
         "wealth": 1535.4566992564935,
-        "approval": 84.55817721193748,
-        "radicalism": 2.716158754548623,
+        "approval": 84.59399437020694,
+        "radicalism": 2.7161530478985747,
         "organization": 46.94999999999991,
         "realIncome": 52.09312540243912,
         "baselineReal": 27.311067223539016
@@ -4699,8 +4699,8 @@
       "intellectuals": {
         "pop": 228.68477141821543,
         "wealth": 1111.4059853848344,
-        "approval": 85.69155499147725,
-        "radicalism": 0.014905594478753253,
+        "approval": 85.65174668432188,
+        "radicalism": 0.014905164382030761,
         "organization": 41.771855721375786,
         "realIncome": 103.32198964619259,
         "baselineReal": 54.54628113827483
@@ -4708,8 +4708,8 @@
       "capitalists": {
         "pop": 33.687231264714526,
         "wealth": 4313.901898812619,
-        "approval": 71.58902727937608,
-        "radicalism": 0.3639446676780718,
+        "approval": 71.57773990694292,
+        "radicalism": 0.36560691190086375,
         "organization": 22.630000000000116,
         "realIncome": 1124.3937597285126,
         "baselineReal": 659.7550645395708
@@ -4772,8 +4772,8 @@
     "treasury": 41885.104297262726,
     "debt": 0,
     "politicalCapital": 100,
-    "stability": 60.21982590757047,
-    "legitimacy": 72.94159871956305,
+    "stability": 60.25255444411882,
+    "legitimacy": 73.00494798222634,
     "education": 100,
     "infrastructure": 53.59530250135653,
     "admin": 92.78229954689962,
@@ -4860,13 +4860,13 @@
       "pfi": 85.56887815810495,
       "gini": 0.31704901147071596,
       "powers": {
-        "farmLaborers": 20.85581472278776,
-        "peasants": 33.49971533523601,
-        "landlords": 2.17517482113397,
-        "workers": 29.87098983674286,
-        "pettyBourgeois": 9.627347156937207,
-        "intellectuals": 3.229797127531527,
-        "capitalists": 0.7411609996306695
+        "farmLaborers": 19.371443430818225,
+        "peasants": 37.33852736173305,
+        "landlords": 2.020361062840539,
+        "workers": 27.74498131750109,
+        "pettyBourgeois": 9.836353777119774,
+        "intellectuals": 2.9999227160679878,
+        "capitalists": 0.6884103339193396
       },
       "groupIndex": {
         "farmLaborers": 776.3639006587867,
@@ -4899,8 +4899,8 @@
       "farmLaborers": {
         "pop": 2072.991251595186,
         "wealth": 683.3096018828622,
-        "approval": 87.42643412032525,
-        "radicalism": 1.407251060382816e-7,
+        "approval": 87.15277420285723,
+        "radicalism": 1.489038442519581e-7,
         "organization": 7.649999999999869,
         "realIncome": 29.070363506088434,
         "baselineReal": 3.7596908907736237
@@ -4908,8 +4908,8 @@
       "peasants": {
         "pop": 3289.4503069323982,
         "wealth": 8325.549898736912,
-        "approval": 85.7503107746338,
-        "radicalism": 3.2000070928444737,
+        "approval": 86.44148476705362,
+        "radicalism": 3.2000070927484394,
         "organization": 46.950000000000024,
         "realIncome": 103.19036255937839,
         "baselineReal": 7.7623622852390435
@@ -4917,8 +4917,8 @@
       "landlords": {
         "pop": 176.14475685825045,
         "wealth": 4770.18324998152,
-        "approval": 22.35578460163762,
-        "radicalism": 47.79186092300179,
+        "approval": 22.327807301230287,
+        "radicalism": 47.83973439382143,
         "organization": 54.44999999999969,
         "realIncome": 132.10921875694385,
         "baselineReal": 276.5507352447397
@@ -4926,8 +4926,8 @@
       "workers": {
         "pop": 2941.3529418969533,
         "wealth": 1758.543934316082,
-        "approval": 89.6505995323955,
-        "radicalism": 9.603933371653805e-7,
+        "approval": 89.27530485504036,
+        "radicalism": 9.785336648015328e-7,
         "organization": 67.14999999999995,
         "realIncome": 56.23484094843635,
         "baselineReal": 19.27172261609834
@@ -4935,8 +4935,8 @@
       "pettyBourgeois": {
         "pop": 914.6530617226726,
         "wealth": 2734.0496082219447,
-        "approval": 83.34609595913163,
-        "radicalism": 2.650007082480328,
+        "approval": 83.38349627031603,
+        "radicalism": 2.6500070822737927,
         "organization": 79.74999999999964,
         "realIncome": 72.79384791721132,
         "baselineReal": 27.311067223539016
@@ -4944,8 +4944,8 @@
       "intellectuals": {
         "pop": 294.76727875700385,
         "wealth": 2039.8722035415838,
-        "approval": 88.78273647298468,
-        "radicalism": 5.394647520173925e-7,
+        "approval": 88.7413047009307,
+        "radicalism": 5.394491859142041e-7,
         "organization": 45.21002224410236,
         "realIncome": 120.63793220228129,
         "baselineReal": 54.54628113827483
@@ -4953,8 +4953,8 @@
       "capitalists": {
         "pop": 38.52880339175452,
         "wealth": 8237.214692048623,
-        "approval": 78.39890839624718,
-        "radicalism": 0.08261487051021367,
+        "approval": 78.38932736997005,
+        "radicalism": 0.08261493067032127,
         "organization": 15.75000000000023,
         "realIncome": 2230.7008174255716,
         "baselineReal": 659.7550645395708
@@ -5025,8 +5025,8 @@
     "treasury": 96300.4021313853,
     "debt": 0,
     "politicalCapital": 100,
-    "stability": 51.051906252392556,
-    "legitimacy": 69.48676050861474,
+    "stability": 51.084254994697545,
+    "legitimacy": 69.57077800371829,
     "education": 100,
     "infrastructure": 64.07643444556578,
     "admin": 98.52105995239265,
@@ -5113,13 +5113,13 @@
       "pfi": 100.61371515373516,
       "gini": 0.2759986652363362,
       "powers": {
-        "farmLaborers": 15.675194912776558,
-        "peasants": 34.443075661482176,
-        "landlords": 2.0237274948600956,
-        "workers": 33.02460641181874,
-        "pettyBourgeois": 10.30892470513329,
-        "intellectuals": 3.8889532314756226,
-        "capitalists": 0.6355175824535092
+        "farmLaborers": 14.524894767374239,
+        "peasants": 38.29862803479147,
+        "landlords": 1.8752193554369099,
+        "workers": 30.601146303746596,
+        "pettyBourgeois": 10.507662078465026,
+        "intellectuals": 3.6035683611424965,
+        "capitalists": 0.588881099043268
       },
       "groupIndex": {
         "farmLaborers": 1039.811261696589,
@@ -5152,8 +5152,8 @@
       "farmLaborers": {
         "pop": 1918.6311038713932,
         "wealth": 849.3023455116565,
-        "approval": 87.28273458972791,
-        "radicalism": 5.093136978855513e-12,
+        "approval": 87.07054929428814,
+        "radicalism": 5.38914268252237e-12,
         "organization": 3.649999999999883,
         "realIncome": 38.990122090140964,
         "baselineReal": 3.7596908907736237
@@ -5161,8 +5161,8 @@
       "peasants": {
         "pop": 4160.344332722646,
         "wealth": 15173.108058386015,
-        "approval": 85.34258191246552,
-        "radicalism": 3.200000000256705,
+        "approval": 86.03705173575665,
+        "radicalism": 3.200000000256701,
         "organization": 71.7500000000002,
         "realIncome": 103.33941692479463,
         "baselineReal": 7.7623622852390435
@@ -5170,8 +5170,8 @@
       "landlords": {
         "pop": 207.33584148230548,
         "wealth": 6135.627479213787,
-        "approval": 23.080767332861278,
-        "radicalism": 46.61077968542843,
+        "approval": 23.053983036602684,
+        "radicalism": 46.656441308471926,
         "organization": 63.56999999999947,
         "realIncome": 139.21072791034877,
         "baselineReal": 276.5507352447397
@@ -5179,8 +5179,8 @@
       "workers": {
         "pop": 4001.511043337453,
         "wealth": 3507.8784928949945,
-        "approval": 87.71757552169066,
-        "radicalism": 3.4758650801320666e-11,
+        "approval": 87.28611489242004,
+        "radicalism": 3.5415187336223773e-11,
         "organization": 91.14999999999995,
         "realIncome": 60.585029008494445,
         "baselineReal": 19.27172261609834
@@ -5188,8 +5188,8 @@
       "pettyBourgeois": {
         "pop": 1210.1479659731108,
         "wealth": 4579.370357634527,
-        "approval": 84.49907493307957,
-        "radicalism": 2.6500000002563295,
+        "approval": 84.53476789019061,
+        "radicalism": 2.6500000002563224,
         "organization": 100,
         "realIncome": 77.370190361885,
         "baselineReal": 27.311067223539016
@@ -5197,8 +5197,8 @@
       "intellectuals": {
         "pop": 447.81351613556365,
         "wealth": 3316.0229981141956,
-        "approval": 85.44316831252543,
-        "radicalism": 1.9524361747799855e-11,
+        "approval": 85.39189665303995,
+        "radicalism": 1.952379837785117e-11,
         "organization": 50.010022244102544,
         "realIncome": 105.20225594081177,
         "baselineReal": 54.54628113827483
@@ -5206,8 +5206,8 @@
       "capitalists": {
         "pop": 44.06621248079156,
         "wealth": 14700.022274985562,
-        "approval": 77.74186652285036,
-        "radicalism": 0.08260000053819487,
+        "approval": 77.73340562345398,
+        "radicalism": 0.08260000054037218,
         "organization": 8.870000000000205,
         "realIncome": 2820.115605178345,
         "baselineReal": 659.7550645395708

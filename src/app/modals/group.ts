@@ -1,5 +1,6 @@
 import type { ViewContext } from '../context';
-import { fmt } from '../../shared/format';
+import { fmt, fmtCompactNumber } from '../../shared/format';
+import { relationPowerFactor } from '../../engine/systems/politics';
 import { badge, bar, esc, explainBtn } from '../components/primitives';
 import { portraitHTML } from '../components/portrait';
 
@@ -10,6 +11,8 @@ export function groupModal(ctx: ViewContext, groupId: string): string {
   if (!def || !g) return '';
   const gm = snapshot.metrics.groups[groupId];
   const power = snapshot.metrics.powers[groupId] ?? 0;
+  const powerFactor = relationPowerFactor(state, content, groupId);
+  const powerFactorTitle = `农业：${powerFactor.agriculture.relationName} ×${fmtCompactNumber(powerFactor.agriculture.multiplier)}；工业：${powerFactor.industry.relationName} ×${fmtCompactNumber(powerFactor.industry.multiplier)}`;
   const popShare = g.pop / Math.max(snapshot.metrics.population, 1) * 100;
 
   // 当前制度下该群体的主要好恶，来自各法律选项的 prefs。
@@ -35,7 +38,7 @@ export function groupModal(ctx: ViewContext, groupId: string): string {
       <div class="group-profile-art">${portraitHTML(def.id, { size: 'lg', color: def.color, showName: true })}</div>
       <div class="group-profile-main">
         <div class="group-profile-stats">
-          <div><span class="tiny muted">政治权力 ${explainBtn(`group:${def.id}:power`)}</span><strong>${fmt(power)}%</strong></div>
+          <div><span class="tiny muted">政治权力 ${explainBtn(`group:${def.id}:power`)}</span><strong>${fmt(power)}%</strong><div class="tiny muted" title="${esc(powerFactorTitle)}">生产关系倍率 ×${fmtCompactNumber(powerFactor.total)}</div></div>
           <div><span class="tiny muted">支持率 ${explainBtn(`group:${def.id}:approval`)}</span><strong>${fmt(g.approval, 0)}</strong></div>
           <div><span class="tiny muted">激进程度 ${explainBtn(`group:${def.id}:radicalism`)}</span><strong>${fmt(g.radicalism, 0)}</strong></div>
           <div><span class="tiny muted">组织度 ${explainBtn(`group:${def.id}:organization`)}</span><strong>${fmt(g.organization, 0)}</strong></div>

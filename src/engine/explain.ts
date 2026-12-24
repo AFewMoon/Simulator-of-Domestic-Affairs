@@ -5,7 +5,7 @@ import { getCoreSectorIds } from './sectorUtils';
 import {
   distributionFor, getActiveRelation, productiveForce, relationFit, sectorLaborPool
 } from './systems/production';
-import { computePowers, REFORM_PASS_CHANCE_MAX, REFORM_PASS_CHANCE_MIN, REFORM_SUPPORT_FLOOR, reformCost, reformDuration, reformPassChance, reformSupportFloor, supportFor, toolCost } from './systems/politics';
+import { computePowers, REFORM_PASS_CHANCE_MAX, REFORM_PASS_CHANCE_MIN, REFORM_SUPPORT_FLOOR, reformCost, reformDuration, reformPassChance, reformSupportFloor, relationPowerFactor, supportFor, toolCost } from './systems/politics';
 import { techPointGain } from './systems/tech';
 import { describeEffects } from '../shared/effectTargets';
 import { namingFromRegistry } from '../content/format';
@@ -131,17 +131,21 @@ function groupExplain(key: string, state: GameState, snapshot: WorldSnapshot, co
       const electionName = content.getLaw('election', state.laws.election)?.name ?? '无选举（世袭任命）';
       const totalWealth = Object.values(state.groups).reduce((a, x) => a + Math.max(x.wealth, 0), 0) || 1;
       const wealthShare = Math.max(g.wealth, 0) / totalWealth * 100;
+      const factor = relationPowerFactor(state, content, id);
       return make(key, `${name} · 政治权力`, `${P(powers[id] ?? 0)}%`, '份额',
         '（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 人群选举倍率 × 生产关系权力倍率',
-        '权力份额由政体内置权重与现行选举制度共同决定，决定改革支持率、政治代表程度与稳定。',
+        '权力份额由政体内置权重、现行选举制度与现行农业/工业生产关系共同决定；生产关系的上层建筑倍率放大或压缩该群体政治分量，进而影响改革支持率、精英否决、通过概率与稳定。',
         [
           { label: '人口', value: P(g.pop, 0), note: `权重 ${P(rules.elections.popWeight, 2)}` },
           { label: '财富份额', value: `${P(wealthShare)}%`, note: `财富权重 ${P(rules.elections.wealthWeight, 2)}` },
           { label: '组织度', value: P(g.organization, 0), note: `权重 ${P(rules.elections.orgWeight, 2)}` },
           { label: '人群选举倍率', value: `×${P(groupMult, 2)}`, note: `根据「${electionName}」的选民基础` },
+          { label: '农业关系倍率', value: `×${P(factor.agriculture.multiplier, 2)}`, note: `当前农业关系：${factor.agriculture.relationName}` },
+          { label: '工业关系倍率', value: `×${P(factor.industry.multiplier, 2)}`, note: `当前工业关系：${factor.industry.relationName}` },
+          { label: '合计生产关系倍率', value: `×${P(factor.total, 2)}`, note: '农业关系倍率 × 工业关系倍率，直接乘入政治权力 raw' },
           { label: '当前权力份额', value: `${P(powers[id] ?? 0)}%` }
         ],
-        [`当前政体：${content.getLaw('polity', state.laws.polity)?.name ?? '—'}；选举制度：${electionName}；生产关系 power 倍率也会改变不同群体话语权。`]);
+        [`当前政体：${content.getLaw('polity', state.laws.polity)?.name ?? '—'}；选举制度：${electionName}；生产关系 power 倍率直接进入上层建筑：地主租佃庄园放大地主、工人合作社放大工人，并经由权力份额影响改革支持与通过概率。`]);
     }
     case 'wealth':
       return make(key, `${name} · 财富存量`, P(g.wealth), '百万元',
@@ -219,6 +223,9 @@ function reformExplain(key: string, state: GameState, snapshot: WorldSnapshot, c
   const floor = reformSupportFloor(kind, groupOrSector);
   const polityName = content.getLaw('polity', state.laws.polity)?.name ?? '—';
   const electionName = content.getLaw('election', state.laws.election)?.name ?? '无选举（世袭任命）';
+  const { agId, indId } = getCoreSectorIds(content);
+  const agRelationName = getActiveRelation(state, agId, content).name;
+  const indRelationName = getActiveRelation(state, indId, content).name;
   const floorNote = floor > 0
     ? (support >= floor ? `已达到 ${floor}% 门槛，可以启动` : `低于 ${floor}% 门槛，无法启动`)
     : '政体变更可由强制力推动，不设支持门槛';
@@ -227,14 +234,16 @@ function reformExplain(key: string, state: GameState, snapshot: WorldSnapshot, c
     value: `${(def.prefs[k] ?? 0) >= 0 ? '+' : ''}${P((powers[k] ?? 0) / 100 * (def.prefs[k] ?? 0))}`,
     note: `态度 ${(def.prefs[k] ?? 0) >= 0 ? '+' : ''}${def.prefs[k] ?? 0}`
   }));
+  const formula = '50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率；成本 = (12 + max(0, 55 − 支持) × 0.65) × 政体倍率 × 共识系数；通过概率 = clamp(支持率, 10%, 90%)，先扣全额政治资本再掷值判定';
   return make(key, `${def.name} · 改革支持与成本`, `${P(support, 0)}%`, '支持率',
-    '50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；成本 = (12 + max(0, 55 − 支持) × 0.65) × 政体倍率 × 共识系数；通过概率 = clamp(支持率, 10%, 90%)，先扣全额政治资本再掷值判定',
-    `当前政体「${polityName}」与选举制度「${electionName}」决定七类人群的权力份额与精英否决强度，从而影响支持率、通过概率与所需成本；加权支持低于 ${REFORM_SUPPORT_FLOOR}% 的改革无法启动（政体变更除外）。本次需要 ${cost} 政治资本、${duration} 季完成；按当前支持率，通过概率约 ${Math.round(chance * 100)}%，未通过仍消耗全额政治资本并进入 2 季冷却。`,
+    formula,
+    `当前政体「${polityName}」、选举制度「${electionName}」与现行生产关系（农业「${agRelationName}」、工业「${indRelationName}」）共同决定七类人群的权力份额与精英否决强度，从而影响支持率、通过概率与所需成本；加权支持低于 ${REFORM_SUPPORT_FLOOR}% 的改革无法启动（政体变更除外）。本次需要 ${cost} 政治资本、${duration} 季完成；按当前支持率，通过概率约 ${Math.round(chance * 100)}%，未通过仍消耗全额政治资本并进入 2 季冷却。`,
     [
       ...terms,
       { label: '精英否决惩罚', value: `−${P(50 + terms.reduce((s, t) => s + Number(t.value), 0) - support, 1)}`, note: `精英否决强度 ${P(rules.regime.eliteVeto, 2)}（当前政体：${polityName}）` },
       { label: '当前政体', value: polityName, note: `设定基础权重与精英否决；成本倍率 ×${P(rules.regime.reformCostMult, 2)}，时长修正 ${rules.regime.reformDurationMod >= 0 ? '+' : ''}${rules.regime.reformDurationMod} 季，共识门槛 ${P(rules.regime.consensus, 2)}` },
       { label: '当前选举制度', value: electionName, note: `以权重覆盖与人群选举倍率重排七类人群权力份额；当前生效权重：人口 ${P(rules.elections.popWeight, 2)} / 财富 ${P(rules.elections.wealthWeight, 2)} / 组织 ${P(rules.elections.orgWeight, 2)}` },
+      { label: '现行生产关系', value: `农业「${agRelationName}」 / 工业「${indRelationName}」`, note: '通过上层建筑倍率直接乘入各阶层权力份额，影响加权支持、精英否决与通过概率' },
       { label: '最低支持门槛', value: floor > 0 ? `${floor}%` : '不设门槛', note: floorNote },
       { label: '通过概率', value: `${Math.round(chance * 100)}%`, note: `= 加权支持率（下限 ${Math.round(REFORM_PASS_CHANCE_MIN * 100)}%、上限 ${Math.round(REFORM_PASS_CHANCE_MAX * 100)}%）；每次尝试先扣全额政治资本，再用确定性掷值判定，同存档同回合重试结果一致` },
       { label: '失败代价', value: `${cost} 政治资本 + 2 季冷却`, note: '政治资本不退；不损耗稳定、不进入待决改革；该法律组/部门冷却 2 季后可重新尝试' },
@@ -242,7 +251,7 @@ function reformExplain(key: string, state: GameState, snapshot: WorldSnapshot, c
       { label: '改革时长', value: `${duration} 季`, note: `基础 ${baseDuration} 季 + 政体修正 ${rules.regime.reformDurationMod} 季` }
     ],
     [
-      `同一改革会因当前政体与选举制度决定的权力份额、精英否决不同而得到不同的加权支持与通过概率；低于 ${REFORM_SUPPORT_FLOOR}% 门槛时无法启动（政体变更除外）。`,
+      `同一改革会因当前政体、选举制度与现行生产关系决定的权力份额、精英否决不同而得到不同的加权支持与通过概率；低于 ${REFORM_SUPPORT_FLOOR}% 门槛时无法启动（政体变更除外）。`,
       '每次尝试先扣全额政治资本：通过后进入推行，支持率低于 45% 会额外损耗稳定；未通过不退资本并进入 2 季冷却，但稳定不受损。',
       '改革完成后：法律组冷却 8 季，生产关系冷却 16 季。'
     ]

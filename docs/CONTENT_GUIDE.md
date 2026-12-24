@@ -85,7 +85,7 @@ interface ContentPack {
 - 政体组的选项 ID 会进入政体画像（合法性与压制、改革成本/时长、工具成本倍率）；新增政体时同时检查 `src/engine/rules/modifiers.ts` 与 `src/engine/systems/politics.ts`。
 - 选举组（`laws/election.ts`）是权重覆盖型法律组的范例：选项用 `elections.popWeight/wealthWeight/orgWeight`（`op: 'set'`）覆盖三项权重，用 `elections.groupMult`（`op: 'mul'`, `group: <GroupId>`）给特定人群乘选举倍率；默认 `none` 不覆盖、不加倍率。权力份额公式会归一化，**不要加对所有人群同乘的全局参数**（如 turnout），它会在 `raw/Σraw` 中抵消。新增或调整这类选项后，用 `previewPowers(state, content, 'election', lawId)` 核对各人群 delta，并同步 `effect` 文案中的倍率/权重、`README.md`/`游戏设计说明.md` 的标定表与 `tests/engine/elections.test.ts` 的受益前二断言。
 - 言论组当前四档：`prohibit` 禁止出版（stage 1）、`censorship` 出版审查（stage 2）、`license` 出版许可（stage 3）、`free` 出版与结社自由（stage 4）。`prohibit` 仍是默认选项，旧 v3/v4 存档的 `expression='censorship'` 在迁移层落到 `prohibit`，不要改动这一历史映射。
-- 法律选项的 `prefs` 会经当前权力结构加权得到支持率；加权支持低于 `REFORM_SUPPORT_FLOOR`（25%）的选项会被 `startReform` 以 `support_too_low` 拒绝，弹窗标「支持不足」并禁用。`polity` 政体组豁免门槛（可由强制力推动），但仍同样参与通过概率判定。达到门槛且资本足够后，每次尝试先扣全额政治资本，按 `reformPassChance(support) = clamp(support / 100, 10%, 90%)` 判定：确定性掷值 `reformRoll(state.seed, state.turn, kind, key, target)` 不小于概率时返回 `reform_rejected`，不退资本、不损耗稳定、该法律组/部门冷却 2 季。政体与选举制度通过权力份额、精英否决影响支持率与通过概率，因此不需要为选项声明额外制度字段；新增高争议选项时可用 `supportFor` 检查其在极化政体/选举制度组合下是否仍可启动、并估算通过概率。v6.3 引入该机制后 22 场景黄金基线已重建，`goldenScenarios` 对 `reform_rejected` 在冷却后重试。
+- 法律选项的 `prefs` 会经当前权力结构加权得到支持率（权重基础来自政体/选举制度，并乘以现行农业与工业生产关系的 `power` 倍率）；加权支持低于 `REFORM_SUPPORT_FLOOR`（25%）的选项会被 `startReform` 以 `support_too_low` 拒绝，弹窗标「支持不足」并禁用。`polity` 政体组豁免门槛（可由强制力推动），但仍同样参与通过概率判定。达到门槛且资本足够后，每次尝试先扣全额政治资本，按 `reformPassChance(support) = clamp(support / 100, 10%, 90%)` 判定：确定性掷值 `reformRoll(state.seed, state.turn, kind, key, target)` 不小于概率时返回 `reform_rejected`，不退资本、不损耗稳定、该法律组/部门冷却 2 季。政体、选举制度与生产关系通过权力份额、精英否决影响支持率与通过概率，因此不需要为选项声明额外制度字段；新增高争议选项时可用 `supportFor` 检查其在极化政体/选举制度/生产关系组合下是否仍可启动、并估算通过概率。v6.3 引入通过概率机制、v6.4 调整生产关系权力倍率后，22 场景黄金基线均已重建，`goldenScenarios` 对 `reform_rejected` 在冷却后重试。
 
 ### 新增施政承诺
 
@@ -165,7 +165,7 @@ interface ContentPack {
   distribution: { farmLaborers: 0.18, peasants: 0.06, capitalists: 0.40, state: 0.04, retained: 0.32 },
   requirements: { admin: 45, education: 35 },
   prefs: { farmLaborers: -10, peasants: -18, landlords: 6, workers: -4, pettyBourgeois: 2, intellectuals: 8, capitalists: 32 },
-  power: { capitalists: 1.2 },
+  power: { capitalists: 1.25 },
   orgGrowth: { farmLaborers: 0.5, capitalists: 0.5 },
   onEnter: [
     { kind: 'landSettlement', transferShare: 0.15, farmerShare: 0.25, annuityRate: 0.015, from: ['estate', 'smallholder', 'coop'] },
@@ -175,6 +175,8 @@ interface ContentPack {
 ```
 
 - `owner` 决定剩余归属；`distribution` 声明部门净收入在人群、国家与留存之间的分配（可被劳动法再划转）；`requirements` 是硬前置；`power` / `orgGrowth` / `adminDrag` 由引擎按数据驱动，不要恢复对关系 ID 的硬编码分支。
+- **`power` 必须为非空声明（v6.4 起 8 条基础关系全部声明）**：表示该生产关系对上层建筑阶层力量的乘数，取值须为正数，可写多个人群（如租佃庄园 `{ landlords: 1.35, farmLaborers: 0.90 }`）；农业与工业关系倍率在 `computePowers` 中相乘后计入权利份额，未列人群按 1 计。不要写只作用于单个部门的无意义倍率；`power` 直接改变支持率、精英否决、通过概率与稳定，新增/修改后必须同步 `tests/engine/relationPower.test.ts`、`tests/engine/elections.test.ts`（既有受益前二口径，如资产选举制资本家须居首）与 `游戏设计说明.md` 倍率表，并重建黄金基线。
+- 界面不需要自定义关系代码：`relationPowerTagsHTML` 自动渲染倍率标签，`modals/relation.ts` 对每个非现行选项调用 `previewRelationPowers(state, content, sectorId, relationId)` 渲染七人群推演（纯函数、不改状态）；群体档案调用 `relationPowerFactor` 显示合计倍率。
 - 涉及年金、资产折价、人口流动等产权转型时，用 `onEnter` 声明（`landSettlement`、`clearLandAnnuity`、`popShift`、`wealthLevy` 等）；新增 `duration` 可覆盖生产关系默认 3 季。
 - 农业与工业关系视觉由 `src/app/svg/sectorArt.ts` 按关系 ID 呈现，新增关系时补充对应插画分支。
 

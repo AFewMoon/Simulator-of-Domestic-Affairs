@@ -129,6 +129,7 @@
     .option-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     .option-card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:12px;display:flex;flex-direction:column;gap:6px}.option-card.current{border-color:var(--green2);background:#f0f5f0}.option-card h3{margin:0;font-size:16px}.option-card p{margin:0;font-size:12px;line-height:1.48;color:var(--muted)}
     .option-tags{display:flex;gap:4px;flex-wrap:wrap}.option-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:6px;border-top:1px solid var(--line)}
+    .relation-power-tags{margin:2px 0 7px}
     .support-box{min-width:90px}.support-box span{font-size:10px;color:var(--muted)}
     .modal.modal-law{padding:15px 18px}.modal.modal-law .modal-head{margin-bottom:8px}.modal.modal-law .modal-head h2{font-size:19px}.modal.modal-law .modal-head .help-text{margin-top:3px;font-size:11px;line-height:1.4}.modal.modal-law .option-grid{gap:8px}.modal.modal-law .option-card{padding:9px 11px;gap:4px}.modal.modal-law .option-card h3{font-size:15px}.modal.modal-law .option-card p{font-size:11px;line-height:1.4}.modal.modal-law .support-box span{font-size:9px}.modal.modal-law .option-tags .badge{padding:2px 6px;font-size:10px}.modal.modal-law .option-foot{padding-top:4px}
     .ending-score{font-family:Georgia,serif;font-size:58px;color:var(--green2);line-height:1}.ending-metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:16px 0}.ending-metrics.settle-metrics{grid-template-columns:repeat(4,1fr)}.ending-metrics>div{background:var(--card);border:1px solid var(--line);padding:12px;border-radius:7px}.ending-metrics span{font-size:11px;color:var(--muted);display:block}.ending-metrics strong{font-size:20px}
@@ -730,7 +731,7 @@
       innovation: 0.9,
       distribution: { farmLaborers: 0.1, peasants: 0.14, landlords: 0.34, state: 0.06, capitalists: 0.06, retained: 0.3 },
       prefs: P(-20, -8, 34, -10, -4, -6, 10),
-      power: { landlords: 1.15 },
+      power: { landlords: 1.35, farmLaborers: 0.9 },
       orgGrowth: { landlords: 0.3, farmLaborers: 0.5 },
       adminDrag: 2,
       onEnter: [
@@ -753,6 +754,7 @@
       innovation: 1,
       distribution: { farmLaborers: 0.1, peasants: 0.62, landlords: 0.05, state: 0.06, capitalists: 0.02, retained: 0.15 },
       prefs: P(14, 36, -28, 10, 12, 6, -10),
+      power: { peasants: 1.2 },
       orgGrowth: { peasants: 0.4, landlords: 0.2 },
       onEnter: [
         { kind: "landSettlement", transferShare: 0.22, farmerShare: 0.65, annuityRate: 0.03, from: ["estate", "agriCorp"] },
@@ -774,7 +776,7 @@
       distribution: { farmLaborers: 0.33, peasants: 0.45, state: 0.08, retained: 0.14 },
       requirements: { admin: 42, education: 32 },
       prefs: P(28, 26, -40, 20, 8, 14, -22),
-      power: { peasants: 0.9, farmLaborers: 1.1 },
+      power: { peasants: 1.15, farmLaborers: 1.1 },
       orgGrowth: { peasants: 0.7, farmLaborers: 0.9 },
       onEnter: [
         { kind: "landSettlement", transferShare: 0.18, farmerShare: 0.75, annuityRate: 0.02, from: ["estate", "smallholder", "agriCorp"] },
@@ -796,7 +798,7 @@
       distribution: { farmLaborers: 0.18, peasants: 0.06, capitalists: 0.4, state: 0.04, retained: 0.32 },
       requirements: { admin: 45, education: 35 },
       prefs: P(-10, -18, 6, -4, 2, 8, 32),
-      power: { capitalists: 1.2 },
+      power: { capitalists: 1.25 },
       orgGrowth: { farmLaborers: 0.5, capitalists: 0.5 },
       onEnter: [
         { kind: "landSettlement", transferShare: 0.15, farmerShare: 0.25, annuityRate: 0.015, from: ["estate", "smallholder", "coop"] },
@@ -818,6 +820,7 @@
       innovation: 0.95,
       distribution: { workers: 0.35, pettyBourgeois: 0.1, capitalists: 0.25, state: 0.05, retained: 0.25 },
       prefs: P(0, 2, 6, -6, 22, 0, 8),
+      power: { pettyBourgeois: 1.1 },
       orgGrowth: { pettyBourgeois: 0.5, workers: 0.3 }
     },
     {
@@ -835,7 +838,7 @@
       distribution: { workers: 0.44, pettyBourgeois: 0.06, capitalists: 0.22, state: 0.05, retained: 0.23 },
       requirements: { admin: 40, education: 30 },
       prefs: P(6, 4, -2, 8, -6, 10, 34),
-      power: { capitalists: 1.15 },
+      power: { capitalists: 1.25 },
       orgGrowth: { workers: 0.6, intellectuals: 0.4 }
     },
     {
@@ -853,7 +856,7 @@
       distribution: { workers: 0.58, pettyBourgeois: 0.08, intellectuals: 0.04, capitalists: 0.04, state: 0.06, retained: 0.2 },
       requirements: { admin: 46, education: 36 },
       prefs: P(16, 12, -36, 38, 4, 16, -44),
-      power: { workers: 1.2 },
+      power: { workers: 1.35, capitalists: 0.85 },
       orgGrowth: { workers: 1 },
       onEnter: [{ kind: "wealthLevy", group: "capitalists", share: 0.06 }]
     },
@@ -872,7 +875,7 @@
       distribution: { workers: 0.4, pettyBourgeois: 0.04, intellectuals: 0.04, state: 0.34, retained: 0.18 },
       requirements: { admin: 55, education: 40 },
       prefs: P(20, 12, -34, 26, 6, 12, -28),
-      power: { workers: 1.1, capitalists: 0.85 },
+      power: { workers: 1.2, intellectuals: 1.1, capitalists: 0.8 },
       orgGrowth: { workers: 0.8 },
       onEnter: [{ kind: "wealthLevy", group: "capitalists", share: 0.08 }]
     }
@@ -2360,7 +2363,7 @@
         "① 读结构：看闭环、主要矛盾与七类人群的权力分布。",
         "② 调预算：税率与支出下一季生效；可直接输入数字，也可锁定防止误触。",
         "③ 用工具箱：奢侈税、鼓动群体、促进出口、鼓励工厂就业、开垦荒地、发展铁路，各有成本与冷却。",
-        "④ 推改革：法律 {lawGroups} 组（含七种政体与五档选举制度）、生产关系 {sectors} 类，同时只能推一项；支持率按政治权力加权，政体与选举制度通过权力份额与精英否决影响支持力度与通过概率；加权支持低于 25% 的选项无法启动（政体变更除外）。每次尝试先扣全额政治资本，按通过概率（= 加权支持率，下限 10%、上限 90%）判定；未通过不退资本并进入 2 季冷却。",
+        "④ 推改革：法律 {lawGroups} 组（含七种政体与五档选举制度）、生产关系 {sectors} 类，同时只能推一项；支持率按政治权力加权，政体、选举制度与现行农业/工业生产关系通过权力份额与精英否决影响支持力度与通过概率；加权支持低于 25% 的选项无法启动（政体变更除外）。每次尝试先扣全额政治资本，按通过概率（= 加权支持率，下限 10%、上限 90%）判定；未通过不退资本并进入 2 季冷却。",
         "⑤ 看反作用：产权与分配表改变收入、财富与组织；科技推高生产力，也让旧关系滞后；SVG 场景随年代与制度演化。"
       ]
     },
@@ -2370,7 +2373,7 @@
         "人口：以 6,480 万为基准（雇农、自耕农、地主、工人、小市民、知识分子、资本家）；人口随民生自然增长并因岗位迁移。",
         "生产力：技术、资本密集度、教育、基建与铁路；适配度按适配区间、最适点、承载条件直接作用于产出与创新。",
         "科技点：教育、支出、知识分子与科研制度；可研究 {techs} 个节点，提高投入产出率并降低维护。",
-        "政治权力：人口、财富、组织经政体权重、选举制度（人群选举倍率与权重覆盖）与生产关系倍率修正；七种政体改变改革成本、合法性、共识与政变风险；五档选举制度（无选举、地产、资产、普选、民主集中制）决定不同人群谁更有话语权。",
+        "政治权力：人口、财富、组织经政体权重、选举制度（人群选举倍率与权重覆盖）与生产关系倍率修正；农业/工业生产关系通过“上层建筑倍率”放大或压缩特定阶层（如地主租佃庄园放大地主、工人合作社放大工人），并进一步改变改革支持与通过概率；七种政体改变改革成本、合法性、共识与政变风险；五档选举制度（无选举、地产、资产、普选、民主集中制）决定不同人群谁更有话语权。",
         "财政：比例税制叠加所得税、财产与遗产税、奢侈税；征收效率受行政与税制影响；债务按名义产值计，超 60% 拖累稳定。"
       ]
     },
@@ -2752,21 +2755,34 @@
   }
 
   // src/engine/systems/politics.ts
-  function computePowers(state, content, rules) {
+  function relationPowerDetail(agRel, indRel, groupId) {
+    const agMult = agRel.power?.[groupId] ?? 1;
+    const indMult = indRel.power?.[groupId] ?? 1;
+    return {
+      agriculture: { relationId: agRel.id, relationName: agRel.name, multiplier: agMult },
+      industry: { relationId: indRel.id, relationName: indRel.name, multiplier: indMult },
+      total: agMult * indMult
+    };
+  }
+  function relationPowerFactor(state, content, groupId, override) {
+    const { agId, indId } = getCoreSectorIds(content);
+    return relationPowerDetail(
+      getActiveRelation(state, agId, content, override?.agriculture),
+      getActiveRelation(state, indId, content, override?.industry),
+      groupId
+    );
+  }
+  function computePowers(state, content, rules, override) {
     const law3 = rules.elections;
     const totalWealth = Object.values(state.groups).reduce((a, g) => a + Math.max(g.wealth, 0), 0) || 1;
     const raw = {};
-    const agId = getSectorByRole(content, "agriculture").id;
-    const indId = getSectorByRole(content, "industry").id;
-    const agRel = getActiveRelation(state, agId, content);
-    const indRel = getActiveRelation(state, indId, content);
+    const { agId, indId } = getCoreSectorIds(content);
+    const agRel = getActiveRelation(state, agId, content, override?.agriculture);
+    const indRel = getActiveRelation(state, indId, content, override?.industry);
     Object.keys(state.groups).forEach((k) => {
       const g = state.groups[k];
       const wealth = Math.max(g.wealth, 0) / totalWealth;
-      let mult = 1;
-      for (const p of [agRel.power, indRel.power]) {
-        if (p && p[k]) mult *= p[k];
-      }
+      const mult = relationPowerDetail(agRel, indRel, k).total;
       const electionMult = law3.groupMult?.[k] ?? 1;
       raw[k] = Math.max(
         0.1,
@@ -2779,6 +2795,16 @@
       shares[k] = raw[k] / total * 100;
     });
     return { raw, shares, total };
+  }
+  function previewRelationPowers(state, content, sectorId, relationId) {
+    const sector = content.sectorMap[sectorId];
+    if (!sector) throw new Error(`未知部门：${sectorId}`);
+    const override = sector.role === "agriculture" ? { agriculture: relationId } : { industry: relationId };
+    const rules = resolveRules(state, content);
+    return {
+      before: computePowers(state, content, rules).shares,
+      after: computePowers(state, content, rules, override).shares
+    };
   }
   function previewPowers(state, content, groupId, lawId) {
     const beforeRules = resolveRules(state, content);
@@ -5660,21 +5686,25 @@
         const electionName = content.getLaw("election", state.laws.election)?.name ?? "无选举（世袭任命）";
         const totalWealth = Object.values(state.groups).reduce((a, x) => a + Math.max(x.wealth, 0), 0) || 1;
         const wealthShare = Math.max(g.wealth, 0) / totalWealth * 100;
+        const factor = relationPowerFactor(state, content, id);
         return make(
           key,
           `${name} · 政治权力`,
           `${P2(powers[id] ?? 0)}%`,
           "份额",
           "（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 人群选举倍率 × 生产关系权力倍率",
-          "权力份额由政体内置权重与现行选举制度共同决定，决定改革支持率、政治代表程度与稳定。",
+          "权力份额由政体内置权重、现行选举制度与现行农业/工业生产关系共同决定；生产关系的上层建筑倍率放大或压缩该群体政治分量，进而影响改革支持率、精英否决、通过概率与稳定。",
           [
             { label: "人口", value: P2(g.pop, 0), note: `权重 ${P2(rules.elections.popWeight, 2)}` },
             { label: "财富份额", value: `${P2(wealthShare)}%`, note: `财富权重 ${P2(rules.elections.wealthWeight, 2)}` },
             { label: "组织度", value: P2(g.organization, 0), note: `权重 ${P2(rules.elections.orgWeight, 2)}` },
             { label: "人群选举倍率", value: `×${P2(groupMult2, 2)}`, note: `根据「${electionName}」的选民基础` },
+            { label: "农业关系倍率", value: `×${P2(factor.agriculture.multiplier, 2)}`, note: `当前农业关系：${factor.agriculture.relationName}` },
+            { label: "工业关系倍率", value: `×${P2(factor.industry.multiplier, 2)}`, note: `当前工业关系：${factor.industry.relationName}` },
+            { label: "合计生产关系倍率", value: `×${P2(factor.total, 2)}`, note: "农业关系倍率 × 工业关系倍率，直接乘入政治权力 raw" },
             { label: "当前权力份额", value: `${P2(powers[id] ?? 0)}%` }
           ],
-          [`当前政体：${content.getLaw("polity", state.laws.polity)?.name ?? "—"}；选举制度：${electionName}；生产关系 power 倍率也会改变不同群体话语权。`]
+          [`当前政体：${content.getLaw("polity", state.laws.polity)?.name ?? "—"}；选举制度：${electionName}；生产关系 power 倍率直接进入上层建筑：地主租佃庄园放大地主、工人合作社放大工人，并经由权力份额影响改革支持与通过概率。`]
         );
       }
       case "wealth":
@@ -5764,24 +5794,29 @@
     const floor = reformSupportFloor(kind, groupOrSector);
     const polityName = content.getLaw("polity", state.laws.polity)?.name ?? "—";
     const electionName = content.getLaw("election", state.laws.election)?.name ?? "无选举（世袭任命）";
+    const { agId, indId } = getCoreSectorIds(content);
+    const agRelationName = getActiveRelation(state, agId, content).name;
+    const indRelationName = getActiveRelation(state, indId, content).name;
     const floorNote = floor > 0 ? support >= floor ? `已达到 ${floor}% 门槛，可以启动` : `低于 ${floor}% 门槛，无法启动` : "政体变更可由强制力推动，不设支持门槛";
     const terms = Object.keys(state.groups).map((k) => ({
       label: `${content.groupMap[k]?.name ?? k}（权力 ${P2(powers[k] ?? 0)}%）`,
       value: `${(def.prefs[k] ?? 0) >= 0 ? "+" : ""}${P2((powers[k] ?? 0) / 100 * (def.prefs[k] ?? 0))}`,
       note: `态度 ${(def.prefs[k] ?? 0) >= 0 ? "+" : ""}${def.prefs[k] ?? 0}`
     }));
+    const formula = "50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率；成本 = (12 + max(0, 55 − 支持) × 0.65) × 政体倍率 × 共识系数；通过概率 = clamp(支持率, 10%, 90%)，先扣全额政治资本再掷值判定";
     return make(
       key,
       `${def.name} · 改革支持与成本`,
       `${P2(support, 0)}%`,
       "支持率",
-      "50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；成本 = (12 + max(0, 55 − 支持) × 0.65) × 政体倍率 × 共识系数；通过概率 = clamp(支持率, 10%, 90%)，先扣全额政治资本再掷值判定",
-      `当前政体「${polityName}」与选举制度「${electionName}」决定七类人群的权力份额与精英否决强度，从而影响支持率、通过概率与所需成本；加权支持低于 ${REFORM_SUPPORT_FLOOR}% 的改革无法启动（政体变更除外）。本次需要 ${cost} 政治资本、${duration} 季完成；按当前支持率，通过概率约 ${Math.round(chance * 100)}%，未通过仍消耗全额政治资本并进入 2 季冷却。`,
+      formula,
+      `当前政体「${polityName}」、选举制度「${electionName}」与现行生产关系（农业「${agRelationName}」、工业「${indRelationName}」）共同决定七类人群的权力份额与精英否决强度，从而影响支持率、通过概率与所需成本；加权支持低于 ${REFORM_SUPPORT_FLOOR}% 的改革无法启动（政体变更除外）。本次需要 ${cost} 政治资本、${duration} 季完成；按当前支持率，通过概率约 ${Math.round(chance * 100)}%，未通过仍消耗全额政治资本并进入 2 季冷却。`,
       [
         ...terms,
         { label: "精英否决惩罚", value: `−${P2(50 + terms.reduce((s, t) => s + Number(t.value), 0) - support, 1)}`, note: `精英否决强度 ${P2(rules.regime.eliteVeto, 2)}（当前政体：${polityName}）` },
         { label: "当前政体", value: polityName, note: `设定基础权重与精英否决；成本倍率 ×${P2(rules.regime.reformCostMult, 2)}，时长修正 ${rules.regime.reformDurationMod >= 0 ? "+" : ""}${rules.regime.reformDurationMod} 季，共识门槛 ${P2(rules.regime.consensus, 2)}` },
         { label: "当前选举制度", value: electionName, note: `以权重覆盖与人群选举倍率重排七类人群权力份额；当前生效权重：人口 ${P2(rules.elections.popWeight, 2)} / 财富 ${P2(rules.elections.wealthWeight, 2)} / 组织 ${P2(rules.elections.orgWeight, 2)}` },
+        { label: "现行生产关系", value: `农业「${agRelationName}」 / 工业「${indRelationName}」`, note: "通过上层建筑倍率直接乘入各阶层权力份额，影响加权支持、精英否决与通过概率" },
         { label: "最低支持门槛", value: floor > 0 ? `${floor}%` : "不设门槛", note: floorNote },
         { label: "通过概率", value: `${Math.round(chance * 100)}%`, note: `= 加权支持率（下限 ${Math.round(REFORM_PASS_CHANCE_MIN * 100)}%、上限 ${Math.round(REFORM_PASS_CHANCE_MAX * 100)}%）；每次尝试先扣全额政治资本，再用确定性掷值判定，同存档同回合重试结果一致` },
         { label: "失败代价", value: `${cost} 政治资本 + 2 季冷却`, note: "政治资本不退；不损耗稳定、不进入待决改革；该法律组/部门冷却 2 季后可重新尝试" },
@@ -5789,7 +5824,7 @@
         { label: "改革时长", value: `${duration} 季`, note: `基础 ${baseDuration} 季 + 政体修正 ${rules.regime.reformDurationMod} 季` }
       ],
       [
-        `同一改革会因当前政体与选举制度决定的权力份额、精英否决不同而得到不同的加权支持与通过概率；低于 ${REFORM_SUPPORT_FLOOR}% 门槛时无法启动（政体变更除外）。`,
+        `同一改革会因当前政体、选举制度与现行生产关系决定的权力份额、精英否决不同而得到不同的加权支持与通过概率；低于 ${REFORM_SUPPORT_FLOOR}% 门槛时无法启动（政体变更除外）。`,
         "每次尝试先扣全额政治资本：通过后进入推行，支持率低于 45% 会额外损耗稳定；未通过不退资本并进入 2 季冷却，但稳定不受损。",
         "改革完成后：法律组冷却 8 季，生产关系冷却 16 季。"
       ]
@@ -6517,6 +6552,32 @@
   function badge(text, tone = "neutral") {
     return `<span class="badge ${tone}">${esc(text)}</span>`;
   }
+  function relationPowerTagsHTML(rel, content) {
+    const entries = Object.entries(rel.power ?? {});
+    if (!entries.length) return "";
+    const tags = entries.map(([id, mult]) => {
+      const name = content.groupMap[id]?.name ?? id;
+      return badge(`${name} ×${fmtCompactNumber(mult)}`, mult > 1 ? "good" : mult < 1 ? "bad" : "neutral");
+    }).join("");
+    return `<div class="option-tags relation-power-tags"><span class="tiny muted">上层建筑倍率</span>${tags}</div>`;
+  }
+  function powerPreviewHTML(groups, before, after, targetName) {
+    const rows = groups.map((def) => {
+      const from = before[def.id] ?? 0;
+      const to = after[def.id] ?? 0;
+      return { def, from, to, delta: to - from };
+    });
+    const topGainers = [...rows].filter((r) => r.delta > 0.05).sort((a, b) => b.delta - a.delta).slice(0, 2);
+    const topLine = topGainers.length ? `主要受益：${topGainers.map((r) => `${esc(r.def.name)} <b>+${fmt(r.delta, 1)}</b>`).join("、")}` : "相对现行制度无人获益";
+    return `<div class="power-preview" aria-label="权力份额推演">
+      <div class="power-preview-head"><span>权力份额推演</span><span class="tiny muted">现行 → ${esc(targetName)}</span></div>
+      <div class="power-preview-rows">${rows.map((r) => {
+      const cls = r.delta > 0.05 ? "up" : r.delta < -0.05 ? "down" : "flat";
+      return `<div class="power-preview-row" style="background:linear-gradient(90deg,${r.def.color}33 ${Math.max(0, Math.min(100, r.to))}%,#f1f3ee ${Math.max(0, Math.min(100, r.to))}%)"><span class="pp-name"><i class="dot" style="background:${r.def.color}"></i>${esc(r.def.name)}</span><span class="pp-flow"><span class="pp-from">${fmt(r.from, 1)}%</span><span class="pp-arrow">→</span><b class="pp-to">${fmt(r.to, 1)}%</b></span><em class="pp-delta ${cls}">${r.delta > 0.05 ? "+" : ""}${fmt(r.delta, 1)}</em></div>`;
+    }).join("")}</div>
+      <div class="power-preview-foot">${topLine} · 合计 100%</div>
+    </div>`;
+  }
   function trend(n, suffix = "") {
     if (Math.abs(n) < 0.05) return '<span class="muted">持平</span>';
     return `<span class="${n > 0 ? "delta-up" : "delta-down"}">${n > 0 ? "↑" : "↓"} ${fmt(Math.abs(n), 1)}${suffix}</span>`;
@@ -6582,6 +6643,7 @@
     const laborKey = isAg ? "prod:laborA" : "prod:laborI";
     return `<article class="card card-flat">
     <div class="card-head"><div class="sector-title"><div class="sector-art">${art}</div><div><h3>${esc(title)}</h3><div class="sector-relation">${esc(r.name)} ${explainBtn(relKey)}</div></div></div>${badge(fit.label, fit.tone)}</div>
+    ${relationPowerTagsHTML(r, content)}
     <div style="display:flex;justify-content:space-between;align-items:end;gap:12px"><div><div class="tiny muted">适配度 ${explainBtn(fitKey)}</div><div class="fit-number">${Math.round(fit.value * 100)}<span style="font-size:15px">%</span></div></div><div style="text-align:right"><div class="tiny muted">生产力 ${explainBtn(isAg ? "prod:pfA" : "prod:pfI")}</div><strong style="font-family:Georgia,serif;font-size:24px">${fmt(fit.pf)}</strong><div class="tiny muted">最适 ${r.ideal}</div></div></div>
     ${bar(fit.value * 100, fit.tone === "bad" ? "red" : fit.tone === "warn" ? "amber" : "")}
     <div class="sector-stats"><div class="mini-stat"><span>技术</span><strong>${fmt(x.tech)}</strong></div><div class="mini-stat"><span>资本</span><strong>${fmt(x.capital)}</strong></div><div class="mini-stat"><span>劳动 ${explainBtn(laborKey)}</span><strong>${fmt(labor)}</strong></div></div>
@@ -6889,6 +6951,10 @@
     const powers = snapshot.metrics.powers;
     const regime2 = content.getLaw("polity", state.laws.polity);
     const election = content.getLaw("election", state.laws.election);
+    const relationSummary = content.sectors.map((sector) => {
+      const rel = content.getRelation(sector.id, state.sectors[sector.id]?.relation);
+      return `${sector.name}「${rel?.name ?? "—"}」`;
+    }).join("、");
     const identity = resolveIdentity(state, content);
     const activeModifiers = (state.modifiers ?? []).filter((m) => m.expiresTurn === void 0 || m.expiresTurn > state.turn);
     const ministries = [
@@ -6899,7 +6965,7 @@
       ["劳工", identity.ministries.labor],
       ["福利", identity.ministries.welfare]
     ];
-    return `<div class="section-intro"><div><h2>法律与内部政治</h2><p>${content.counts.lawGroups} 组法律 · ${content.counts.laws} 项选择，按落后到先进分阶排序；政体「${esc(regime2?.name ?? "—")}」决定基础权力权重与改革成本，选举制度「${esc(election?.name ?? "—")}」决定各人群的选举倍率与权重覆盖——二者共同决定各改革选项的权力加权支持与通过概率——加权支持低于 ${REFORM_SUPPORT_FLOOR}% 的选项无法启动（政体变更除外）；达到门槛后每次尝试先扣政治资本，按支持率对应的通过概率（10%–90%）判定，未通过不退资本并进入 2 季冷却。</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${badge(`政治资本 ${fmt(state.politicalCapital, 0)} / 100`, "neutral")}${badge(`合法性 ${fmt(state.legitimacy, 0)}`, state.legitimacy < 35 ? "bad" : "neutral")}</div></div>
+    return `<div class="section-intro"><div><h2>法律与内部政治</h2><p>${content.counts.lawGroups} 组法律 · ${content.counts.laws} 项选择，按落后到先进分阶排序；政体「${esc(regime2?.name ?? "—")}」决定基础权力权重与改革成本，选举制度「${esc(election?.name ?? "—")}」决定各人群的选举倍率与权重覆盖，现行生产关系（${esc(relationSummary)}）通过上层建筑倍率放大或压缩特定阶层权力——三者共同决定各改革选项的权力加权支持与通过概率——加权支持低于 ${REFORM_SUPPORT_FLOOR}% 的选项无法启动（政体变更除外）；达到门槛后每次尝试先扣政治资本，按支持率对应的通过概率（10%–90%）判定，未通过不退资本并进入 2 季冷却。</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${badge(`政治资本 ${fmt(state.politicalCapital, 0)} / 100`, "neutral")}${badge(`合法性 ${fmt(state.legitimacy, 0)}`, state.legitimacy < 35 ? "bad" : "neutral")}</div></div>
     <div class="identity-card">
       ${portraitHTML("narrator", { size: "sm" })}
       <div class="identity-main">
@@ -6921,7 +6987,7 @@
       const gm = snapshot.metrics.groups[def.id];
       return `<div class="group-card"><button class="group-portrait-btn" data-action="open-group" data-group="${esc(def.id)}" aria-label="查看${esc(def.name)}档案">${portraitHTML(def.id, { size: "sm", color: def.color })}</button><div class="group-head"><h3>${esc(def.name)}</h3><span class="dot" style="background:${def.color}"></span></div><div class="tiny muted group-role">${esc(def.role)}</div><div class="group-power"><span class="tiny muted" style="font-family:inherit;margin-right:3px">权力</span>${fmt(powers[def.id] ?? 0)}% ${explainBtn(`group:${def.id}:power`)}</div><div class="dual-meter"><div><span>支持 ${fmt(g.approval, 0)} ${explainBtn(`group:${def.id}:approval`)}</span>${bar(g.approval)}</div><div><span>激进 ${fmt(g.radicalism, 0)} ${explainBtn(`group:${def.id}:radicalism`)}</span>${bar(g.radicalism, "red")}</div></div><div class="metric-row"><span class="tiny muted">组织度 ${explainBtn(`group:${def.id}:organization`)}</span><strong class="small">${fmt(g.organization, 0)}</strong></div><div class="metric-row"><span class="tiny muted">人口（万） ${explainBtn(`group:${def.id}:pop`)}</span><strong class="small">${fmt(g.pop, 0)}</strong></div><div class="metric-row"><span class="tiny muted">财富 ${explainBtn(`group:${def.id}:wealth`)}</span><strong class="small">${fmt(g.wealth)}</strong></div><div class="metric-row"><span class="tiny muted">人均实际收入 ${explainBtn(`group:${def.id}:real`)}</span><strong class="small">${fmt(gm.real, 1)} 元</strong></div><button class="btn btn-small group-profile-link" data-action="open-group" data-group="${esc(def.id)}">查看群体档案 →</button></div>`;
     }).join("")}</div></div>
-    <details class="details-more"><summary>改革支持率如何计算</summary><div class="details-body">50% + 各阶层“权力份额 × 对该制度的态度” − 精英否决惩罚。政体决定人口/财富/组织在权力中的基础权重，也决定改革成本倍率、时长修正与共识门槛；选举制度（无选举、地产、资产、普选、民主集中制）用人群选举倍率与权重覆盖重新分配权力份额——例如地产选举制先利地主、次利自耕农，资产选举制先利资本家、次利小市民，普选制利大人口群体，民主集中制先利工人、次利雇农。打开选举法改革弹窗可逐项预览七类人群的份额变化。政体与选举制度因此通过权力份额与精英否决影响每一项改革的加权支持与通过概率：加权支持低于 ${REFORM_SUPPORT_FLOOR}% 的选项无法启动（政体变更可由强制力推动，不设门槛）；达到门槛后每次尝试先扣全额政治资本，通过概率 = 加权支持率（下限 10%、上限 90%），未通过不退资本并进入 2 季冷却、不损耗稳定；通过后进入推行，45% 以上按常规成本推动，45% 以下仍可推行但会额外损耗稳定。法律组改革完成后冷却 8 季（2 年），生产关系改革完成后冷却 16 季（4 年）。</div></details>`;
+    <details class="details-more"><summary>改革支持率如何计算</summary><div class="details-body">50% + 各阶层“权力份额 × 对该制度的态度” − 精英否决惩罚。政体决定人口/财富/组织在权力中的基础权重，也决定改革成本倍率、时长修正与共识门槛；选举制度（无选举、地产、资产、普选、民主集中制）用人群选举倍率与权重覆盖重新分配权力份额——例如地产选举制先利地主、次利自耕农，资产选举制先利资本家、次利小市民，普选制利大人口群体，民主集中制先利工人、次利雇农。现行农业生产关系（${esc(relationSummary)}）通过“上层建筑倍率”直接放大或压缩特定阶层权力——例如地主租佃庄园放大地主、工人合作社放大工人、国营工业放大工人与知识分子；打开生产关系弹窗可预览改换关系后七类人群的权力份额变化。政体、选举制度与生产关系因此通过权力份额与精英否决影响每一项改革的加权支持与通过概率：加权支持低于 ${REFORM_SUPPORT_FLOOR}% 的选项无法启动（政体变更可由强制力推动，不设门槛）；达到门槛后每次尝试先扣全额政治资本，通过概率 = 加权支持率（下限 10%、上限 90%），未通过不退资本并进入 2 季冷却、不损耗稳定；通过后进入推行，45% 以上按常规成本推动，45% 以下仍可推行但会额外损耗稳定。法律组改革完成后冷却 8 季（2 年），生产关系改革完成后冷却 16 季（4 年）。</div></details>`;
   }
 
   // src/app/views/history.ts
@@ -6977,8 +7043,9 @@
     const cd = state.relationCooldowns?.[sectorId] ?? 0;
     const regimeName = content.getLaw("polity", state.laws.polity)?.name ?? "—";
     const electionName = content.getLaw("election", state.laws.election)?.name ?? "无选举（世袭任命）";
+    const currentRelationsText = content.sectors.map((sector) => `${sector.name}「${getActiveRelation(state, sector.id, content).name}」`).join("、");
     const floor = reformSupportFloor("relation", sectorId);
-    return `<div class="modal-head"><div class="modal-title-row"><div class="sector-art sm">${art}</div><div><h2>调整${esc(sectorDef?.name ?? sectorId)}生产关系</h2><p class="help-text">承载条件须先满足行政/教育；改革后冷却 16 季（4 年）。当前政体：${esc(regimeName)}；当前选举制度：${esc(electionName)}。政体与选举制度决定权力份额与精英否决，从而影响各选项的加权支持与通过概率；每次尝试先扣全额政治资本，并按加权支持率判定通过概率（下限 10%、上限 90%），未通过不退资本并进入 2 季冷却；低于 ${REFORM_SUPPORT_FLOOR}% 支持门槛的选项无法启动（政体变更除外）。</p></div></div><button class="close" data-action="close-modal" aria-label="关闭">×</button></div>${pendingHTML(state)}${cd > 0 ? `<div class="notice warn">本领域改革冷却中，剩余 ${cd} 季。</div>` : ""}<div class="option-grid">${Object.keys(bucket).map((id) => {
+    return `<div class="modal-head"><div class="modal-title-row"><div class="sector-art sm">${art}</div><div><h2>调整${esc(sectorDef?.name ?? sectorId)}生产关系</h2><p class="help-text">承载条件须先满足行政/教育；改革后冷却 16 季（4 年）。当前政体：${esc(regimeName)}；当前选举制度：${esc(electionName)}；现行生产关系：${esc(currentRelationsText)}。政体、选举制度与现行生产关系共同塑造权力份额与精英否决：生产关系的上层建筑倍率直接放大或压缩特定阶层权力，进而影响各选项的加权支持、通过概率与成本；每次尝试先扣全额政治资本，并按加权支持率判定通过概率（下限 10%、上限 90%），未通过不退资本并进入 2 季冷却；低于 ${REFORM_SUPPORT_FLOOR}% 支持门槛的选项无法启动（政体变更除外）。非现行选项下方预览推行后七类人群权力份额变化。</p></div></div><button class="close" data-action="close-modal" aria-label="关闭">×</button></div>${pendingHTML(state)}${cd > 0 ? `<div class="notice warn">本领域改革冷却中，剩余 ${cd} 季。</div>` : ""}<div class="option-grid">${Object.keys(bucket).map((id) => {
       const r = getActiveRelation(state, sectorId, content, id);
       const fit = relationFit(state, sectorId, id, content);
       const support = supportFor(state, "relation", sectorId, id, content, snapshot.rules);
@@ -7000,31 +7067,13 @@
         const label2 = k === "state" ? "国家" : k === "retained" ? "留存" : content.groupMap[k]?.name ?? k;
         return badge(`${label2} ${Math.round(v * 100)}%`, "neutral");
       }).join("");
-      return `<div class="option-card ${isCurrent ? "current" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${esc(r.name)}</h3>${topBadge}</div><p>${esc(r.desc)}</p><div class="relation-summary"><div><span>当前适配 ${explainBtn(`prod:${isAg ? "fitA" : "fitI"}`)}</span><strong>${Math.round(fit.value * 100)}%</strong></div><div><span>适配区间</span><strong>${r.min}—${r.max}</strong></div><div><span>劳动份额 ${explainBtn(isAg ? "prod:agRel" : "prod:indRel")}</span><strong>${Math.round(effShare * 100)}%</strong></div><div><span>利润投资率</span><strong>${Math.round(r.investment * 100)}%</strong></div></div><div class="option-tags">${distTags}${badge(`创新 ×${r.innovation}`, "neutral")}${adminReq ? badge(`行政 ${adminReq}`, state.admin >= adminReq ? "good" : "warn") : ""}${eduReq ? badge(`教育 ${eduReq}`, state.education >= eduReq ? "good" : "warn") : ""}${badge(`剩余归属：${ownerName}`, "neutral")}</div><div class="support-box"><span>权力加权支持 ${Math.round(support)}% · 通过概率 ${Math.round(chance * 100)}% ${explainBtn(`relation:${sectorId}:support:${id}`)}</span>${bar(support, support < 40 ? "red" : support < 55 ? "amber" : "")}${lowSupportNote}</div><div class="option-foot"><span class="tiny muted">政治资本 ${cost} · ${duration} 季</span><button class="btn btn-small ${isCurrent || !met || blockedByCooldown || lowSupport ? "" : "btn-dark"}" data-action="choose-relation" data-sector="${esc(sectorId)}" data-relation="${esc(id)}" ${isCurrent || !met || state.pendingReform || blockedByCooldown || lowSupport || state.politicalCapital < cost ? "disabled" : ""}>${label}</button></div></div>`;
+      const powerTags = relationPowerTagsHTML(r, content);
+      const preview = !isCurrent ? previewRelationPowers(state, content, sectorId, id) : null;
+      return `<div class="option-card ${isCurrent ? "current" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${esc(r.name)}</h3>${topBadge}</div><p>${esc(r.desc)}</p>${powerTags}<div class="relation-summary"><div><span>当前适配 ${explainBtn(`prod:${isAg ? "fitA" : "fitI"}`)}</span><strong>${Math.round(fit.value * 100)}%</strong></div><div><span>适配区间</span><strong>${r.min}—${r.max}</strong></div><div><span>劳动份额 ${explainBtn(isAg ? "prod:agRel" : "prod:indRel")}</span><strong>${Math.round(effShare * 100)}%</strong></div><div><span>利润投资率</span><strong>${Math.round(r.investment * 100)}%</strong></div></div><div class="option-tags">${distTags}${badge(`创新 ×${r.innovation}`, "neutral")}${adminReq ? badge(`行政 ${adminReq}`, state.admin >= adminReq ? "good" : "warn") : ""}${eduReq ? badge(`教育 ${eduReq}`, state.education >= eduReq ? "good" : "warn") : ""}${badge(`剩余归属：${ownerName}`, "neutral")}</div>${preview ? powerPreviewHTML(content.groups, preview.before, preview.after, r.name) : ""}<div class="support-box"><span>权力加权支持 ${Math.round(support)}% · 通过概率 ${Math.round(chance * 100)}% ${explainBtn(`relation:${sectorId}:support:${id}`)}</span>${bar(support, support < 40 ? "red" : support < 55 ? "amber" : "")}${lowSupportNote}</div><div class="option-foot"><span class="tiny muted">政治资本 ${cost} · ${duration} 季</span><button class="btn btn-small ${isCurrent || !met || blockedByCooldown || lowSupport ? "" : "btn-dark"}" data-action="choose-relation" data-sector="${esc(sectorId)}" data-relation="${esc(id)}" ${isCurrent || !met || state.pendingReform || blockedByCooldown || lowSupport || state.politicalCapital < cost ? "disabled" : ""}>${label}</button></div></div>`;
     }).join("")}</div>`;
   }
 
   // src/app/modals/law.ts
-  function powerPreviewHTML(ctx, lawId, lawName) {
-    const { state, content } = ctx;
-    const { before, after } = previewPowers(state, content, "election", lawId);
-    const rows = content.groups.map((def) => {
-      const from = before[def.id] ?? 0;
-      const to = after[def.id] ?? 0;
-      const delta = to - from;
-      return { def, from, to, delta };
-    });
-    const topGainers = [...rows].filter((r) => r.delta > 0.05).sort((a, b) => b.delta - a.delta).slice(0, 2);
-    const topLine = topGainers.length ? `主要受益：${topGainers.map((r) => `${esc(r.def.name)} <b>+${fmt(r.delta, 1)}</b>`).join("、")}` : "相对现行制度无人获益";
-    return `<div class="power-preview" aria-label="权力份额推演">
-      <div class="power-preview-head"><span>权力份额推演</span><span class="tiny muted">现行 → ${esc(lawName)}</span></div>
-      <div class="power-preview-rows">${rows.map((r) => {
-      const cls = r.delta > 0.05 ? "up" : r.delta < -0.05 ? "down" : "flat";
-      return `<div class="power-preview-row" style="background:linear-gradient(90deg,${r.def.color}33 ${Math.max(0, Math.min(100, r.to))}%,#f1f3ee ${Math.max(0, Math.min(100, r.to))}%)"><span class="pp-name"><i class="dot" style="background:${r.def.color}"></i>${esc(r.def.name)}</span><span class="pp-flow"><span class="pp-from">${fmt(r.from, 1)}%</span><span class="pp-arrow">→</span><b class="pp-to">${fmt(r.to, 1)}%</b></span><em class="pp-delta ${cls}">${r.delta > 0.05 ? "+" : ""}${fmt(r.delta, 1)}</em></div>`;
-    }).join("")}</div>
-      <div class="power-preview-foot">${topLine} · 合计 100%</div>
-    </div>`;
-  }
   function lawModal(ctx, groupId) {
     const { state, snapshot, content } = ctx;
     const group = content.getLawGroup(groupId);
@@ -7039,7 +7088,7 @@
     const floor = reformSupportFloor("law", groupId);
     const floorNote = floor > 0 ? `加权支持低于 ${floor}% 的选项无法启动，低于 45% 强推会损耗稳定。` : `政体变更可由强制力推动，不设支持门槛；加权支持低于 ${REFORM_SUPPORT_FLOOR}% 时其它改革无法启动。`;
     const electionNote = groupId === "election" ? ` 各选项下方预览七类人群权力份额的即时再分配。` : "";
-    return `<div class="modal-head"><div><div class="title-row"><span class="title-ico">${iconSVG(group.icon)}</span><h2>${esc(group.name)}改革</h2></div><p class="help-text">${esc(group.desc)} 共 ${group.options.length} 项，按由落后到先进分阶排列 · 推行约 ${duration} 季，改革后冷却 8 季；当前政体：${esc(regime2?.name ?? "—")}；当前选举制度：${esc(electionName)}。政体与选举制度决定权力权重、人群选举倍率与精英否决，从而影响各选项的加权支持、通过概率、成本与时长；每次尝试先扣全额政治资本，并按加权支持率判定通过概率（下限 10%、上限 90%），未通过不退资本并进入 2 季冷却。${floorNote}${electionNote}</p></div><button class="close" data-action="close-modal" aria-label="关闭">×</button></div>
+    return `<div class="modal-head"><div><div class="title-row"><span class="title-ico">${iconSVG(group.icon)}</span><h2>${esc(group.name)}改革</h2></div><p class="help-text">${esc(group.desc)} 共 ${group.options.length} 项，按由落后到先进分阶排列 · 推行约 ${duration} 季，改革后冷却 8 季；当前政体：${esc(regime2?.name ?? "—")}；当前选举制度：${esc(electionName)}。政体、选举制度与现行农业/工业生产关系共同决定权力份额与精英否决，从而影响各选项的加权支持、通过概率、成本与时长；每次尝试先扣全额政治资本，并按加权支持率判定通过概率（下限 10%、上限 90%），未通过不退资本并进入 2 季冷却。${floorNote}${electionNote}</p></div><button class="close" data-action="close-modal" aria-label="关闭">×</button></div>
     <div class="law-stages" aria-label="制度演进阶段">${group.options.map((o, i) => `<span class="law-stage ${o.id === current ? "active" : ""}"><em>${o.stage ?? i + 1}</em>${esc(o.name)}</span>`).join('<i class="law-stage-arrow">→</i>')}</div>
     ${pendingHTML(state)}${cd > 0 ? `<div class="notice warn">本组法律改革冷却中，剩余 ${cd} 季。</div>` : ""}<div class="option-grid">${group.options.map((r) => {
       const support = supportFor(state, "law", groupId, r.id, content, snapshot.rules);
@@ -7063,7 +7112,8 @@
       const label = isCurrent ? "现行法律" : blockedByCooldown ? "冷却中" : !met ? "承载不足" : lowSupport ? "支持不足" : state.politicalCapital >= cost ? "推动改革" : "资本不足";
       const topBadge = isCurrent ? badge("现行", "good") : !met ? badge("承载不足", "warn") : lowSupport ? badge("支持不足", "warn") : "";
       const lowSupportNote = lowSupport ? `<div class="tiny" style="color:var(--red)">低于 ${floor}% 支持门槛，无法启动</div>` : "";
-      return `<div class="option-card ${isCurrent ? "current" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${esc(r.name)}</h3><div class="option-stage-tags">${badge(`第 ${r.stage ?? group.options.indexOf(r) + 1} 阶`, "neutral")}${topBadge}</div></div><p>${esc(r.desc)}</p><div class="law-effect">${esc(r.effect)}</div>${reqTags ? `<div class="option-tags">${reqTags}</div>` : ""}${groupId === "election" && !isCurrent ? powerPreviewHTML(ctx, r.id, r.name) : ""}<div class="support-box"><span>权力加权支持 ${Math.round(support)}% · 通过概率 ${Math.round(chance * 100)}% ${explainBtn(`law:${groupId}:support:${r.id}`)}</span>${bar(support, support < 40 ? "red" : support < 55 ? "amber" : "")}${lowSupportNote}</div><div><div class="tiny muted">主要态度</div><div class="option-tags">${content.groups.map((g) => {
+      const preview = groupId === "election" && !isCurrent ? previewPowers(state, content, "election", r.id) : null;
+      return `<div class="option-card ${isCurrent ? "current" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${esc(r.name)}</h3><div class="option-stage-tags">${badge(`第 ${r.stage ?? group.options.indexOf(r) + 1} 阶`, "neutral")}${topBadge}</div></div><p>${esc(r.desc)}</p><div class="law-effect">${esc(r.effect)}</div>${reqTags ? `<div class="option-tags">${reqTags}</div>` : ""}${preview ? powerPreviewHTML(content.groups, preview.before, preview.after, r.name) : ""}<div class="support-box"><span>权力加权支持 ${Math.round(support)}% · 通过概率 ${Math.round(chance * 100)}% ${explainBtn(`law:${groupId}:support:${r.id}`)}</span>${bar(support, support < 40 ? "red" : support < 55 ? "amber" : "")}${lowSupportNote}</div><div><div class="tiny muted">主要态度</div><div class="option-tags">${content.groups.map((g) => {
         const pref = r.prefs[g.id] ?? 0;
         return badge(`${g.name} ${pref > 0 ? "+" : ""}${pref}`, pref > 20 ? "good" : pref < -20 ? "bad" : "neutral");
       }).join("")}</div></div><div class="option-foot"><span class="tiny muted">政治资本 ${cost} · ${optionDuration} 季 ${explainBtn(`law:${groupId}:support:${r.id}`)}</span><button class="btn btn-small ${isCurrent || !met || blockedByCooldown || lowSupport ? "" : "btn-dark"}" data-action="choose-law" data-law="${esc(groupId)}" data-target="${esc(r.id)}" ${isCurrent || state.pendingReform || !met || lowSupport || blockedByCooldown || state.politicalCapital < cost ? "disabled" : ""}>${label}</button></div></div>`;
@@ -7222,6 +7272,8 @@
     if (!def || !g) return "";
     const gm = snapshot.metrics.groups[groupId];
     const power = snapshot.metrics.powers[groupId] ?? 0;
+    const powerFactor = relationPowerFactor(state, content, groupId);
+    const powerFactorTitle = `农业：${powerFactor.agriculture.relationName} ×${fmtCompactNumber(powerFactor.agriculture.multiplier)}；工业：${powerFactor.industry.relationName} ×${fmtCompactNumber(powerFactor.industry.multiplier)}`;
     const popShare = g.pop / Math.max(snapshot.metrics.population, 1) * 100;
     const stances = [];
     for (const group of content.lawGroups) {
@@ -7239,7 +7291,7 @@
       <div class="group-profile-art">${portraitHTML(def.id, { size: "lg", color: def.color, showName: true })}</div>
       <div class="group-profile-main">
         <div class="group-profile-stats">
-          <div><span class="tiny muted">政治权力 ${explainBtn(`group:${def.id}:power`)}</span><strong>${fmt(power)}%</strong></div>
+          <div><span class="tiny muted">政治权力 ${explainBtn(`group:${def.id}:power`)}</span><strong>${fmt(power)}%</strong><div class="tiny muted" title="${esc(powerFactorTitle)}">生产关系倍率 ×${fmtCompactNumber(powerFactor.total)}</div></div>
           <div><span class="tiny muted">支持率 ${explainBtn(`group:${def.id}:approval`)}</span><strong>${fmt(g.approval, 0)}</strong></div>
           <div><span class="tiny muted">激进程度 ${explainBtn(`group:${def.id}:radicalism`)}</span><strong>${fmt(g.radicalism, 0)}</strong></div>
           <div><span class="tiny muted">组织度 ${explainBtn(`group:${def.id}:organization`)}</span><strong>${fmt(g.organization, 0)}</strong></div>

@@ -1,29 +1,66 @@
-import type { ContentRegistry } from '../../content/schema';
+import type { ContentRegistry, RelationDef } from '../../content/schema';
 import type { GameState, RuleSnapshot } from '../types';
 import { clamp } from '../../shared/format';
-import { getSectorByRole } from '../sectorUtils';
+import { getCoreSectorIds } from '../sectorUtils';
 import { getActiveRelation } from './production';
 import { resolveRules } from '../rules/modifiers';
+
+export interface RelationPowerOverride {
+  agriculture?: string;
+  industry?: string;
+}
+
+export interface RelationPowerFactor {
+  agriculture: { relationId: string; relationName: string; multiplier: number };
+  industry: { relationId: string; relationName: string; multiplier: number };
+  total: number;
+}
+
+function relationPowerDetail(
+  agRel: RelationDef,
+  indRel: RelationDef,
+  groupId: string
+): RelationPowerFactor {
+  const agMult = agRel.power?.[groupId] ?? 1;
+  const indMult = indRel.power?.[groupId] ?? 1;
+  return {
+    agriculture: { relationId: agRel.id, relationName: agRel.name, multiplier: agMult },
+    industry: { relationId: indRel.id, relationName: indRel.name, multiplier: indMult },
+    total: agMult * indMult
+  };
+}
+
+/** 某群体当前农业/工业生产关系给出的上层建筑权力倍率明细（纯函数）。 */
+export function relationPowerFactor(
+  state: GameState,
+  content: ContentRegistry,
+  groupId: string,
+  override?: RelationPowerOverride
+): RelationPowerFactor {
+  const { agId, indId } = getCoreSectorIds(content);
+  return relationPowerDetail(
+    getActiveRelation(state, agId, content, override?.agriculture),
+    getActiveRelation(state, indId, content, override?.industry),
+    groupId
+  );
+}
 
 export function computePowers(
   state: GameState,
   content: ContentRegistry,
-  rules: RuleSnapshot
+  rules: RuleSnapshot,
+  override?: RelationPowerOverride
 ): { raw: Record<string, number>; shares: Record<string, number>; total: number } {
   const law = rules.elections;
   const totalWealth = Object.values(state.groups).reduce((a, g) => a + Math.max(g.wealth, 0), 0) || 1;
   const raw: Record<string, number> = {};
-  const agId = getSectorByRole(content, 'agriculture').id;
-  const indId = getSectorByRole(content, 'industry').id;
-  const agRel = getActiveRelation(state, agId, content);
-  const indRel = getActiveRelation(state, indId, content);
+  const { agId, indId } = getCoreSectorIds(content);
+  const agRel = getActiveRelation(state, agId, content, override?.agriculture);
+  const indRel = getActiveRelation(state, indId, content, override?.industry);
   Object.keys(state.groups).forEach((k) => {
     const g = state.groups[k];
     const wealth = Math.max(g.wealth, 0) / totalWealth;
-    let mult = 1;
-    for (const p of [agRel.power, indRel.power]) {
-      if (p && p[k]) mult *= p[k];
-    }
+    const mult = relationPowerDetail(agRel, indRel, k).total;
     const electionMult = law.groupMult?.[k] ?? 1;
     raw[k] = Math.max(
       0.1,
@@ -34,6 +71,25 @@ export function computePowers(
   const shares: Record<string, number> = {};
   Object.keys(raw).forEach((k) => { shares[k] = raw[k] / total * 100; });
   return { raw, shares, total };
+}
+
+/** 纯预览：不改动 state，返回目标生产关系推行前后各人群权力份额（%）。 */
+export function previewRelationPowers(
+  state: GameState,
+  content: ContentRegistry,
+  sectorId: string,
+  relationId: string
+): { before: Record<string, number>; after: Record<string, number> } {
+  const sector = content.sectorMap[sectorId];
+  if (!sector) throw new Error(`未知部门：${sectorId}`);
+  const override: RelationPowerOverride = sector.role === 'agriculture'
+    ? { agriculture: relationId }
+    : { industry: relationId };
+  const rules = resolveRules(state, content);
+  return {
+    before: computePowers(state, content, rules).shares,
+    after: computePowers(state, content, rules, override).shares
+  };
 }
 
 /** 纯预览：不改动 state，返回目标法律推行前后各人群权力份额（%）。 */
