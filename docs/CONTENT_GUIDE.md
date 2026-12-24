@@ -49,7 +49,7 @@ interface ContentPack {
 }
 ```
 
-当前基础包位于 `src/content/packs/base/`，各数组在 `packs/base/index.ts` 中汇总，`DEFAULT_PACKS = [BASE_PACK]`。当前规模：7 人群、2 部门、8 生产关系、8 组 35 法律（分阶）、3 分支 24 科技、27 事件、6 工具、6 政策、6 施政承诺。人物立绘 URL 单独维护在 `src/content/packs/base/portraits.ts`（8 个角色 id），不属于 `ContentPack`，由 `src/app/components/portrait.ts` 读取。
+当前基础包位于 `src/content/packs/base/`，各数组在 `packs/base/index.ts` 中汇总，`DEFAULT_PACKS = [BASE_PACK]`。当前规模（6.1.0）：7 人群、2 部门、8 生产关系、9 组 40 法律（分阶，含五档选举制度）、3 分支 24 科技、27 事件、6 工具、6 政策、6 施政承诺。人物立绘 URL 单独维护在 `src/content/packs/base/portraits.ts`（8 个角色 id），不属于 `ContentPack`，由 `src/app/components/portrait.ts` 读取。
 
 ## 3. 常见修改
 
@@ -76,11 +76,14 @@ interface ContentPack {
 }
 ```
 
-- 所有在 `modifiers` 中使用的键必须在 `src/shared/modifierKeys.ts` 注册，并在 `src/engine/rules/modifiers.ts` 有解析口径；否则校验会报错。
+- 所有在 `modifiers` 中使用的键必须在 `src/shared/modifierKeys.ts` 注册，并在 `src/engine/rules/modifiers.ts` 有解析口径；否则校验会报错。`elections.groupMult` 是 group 型修正键，必须带合法的 `group` 字段（缺 `group` 时校验报错），基础值由 `createBaseRules` 初始化为 1。
 - 每个选项应声明 `stage`（组内唯一正整数），注册表按 `stage` 升序排序，法律弹窗顶部据此绘制阶段演进条并在选项上标注“第 N 阶”；缺省时回退为声明序 index+1，但校验会要求显式分阶。分阶仅表达制度谱系，不代表先进评分。
 - 新增法律组时，组内每个选项都要为 `registry.groups` 中全部人群提供 `prefs`（当前为 7 类），并配置 `icon`（`src/shared/icons.ts` 的图标键）。
-- 法律效果应写进 `resolveRules()` 能读取的 `Modifier`，而不是只在 `effect` 文案里声明。
+- 法律效果应写进 `resolveRules()` 能读取的 `Modifier`，而不是只在 `effect` 文案里声明。唯一例外是“数值中性默认档”（如选举组的 `none`）：可声明 `modifiers: []` 且 `prefs` 全 0，但 `desc/effect` 必须说明它沿用现状；`validateLaw` 要求 `modifiers` 为数组，允许空数组。不要为了满足非空校验向默认档塞无效修正。
+- 新增法律组时把它加进 `src/content/packs/base/lawGroups.ts` 的 `LAW_GROUPS`；需要覆盖政体权重或重排法律组的组应放在 `POLITY` 之后。新增组不会升 `schemaVersion`，旧档通过 `normalizeState`（`content.defaultLaws()`）补默认、`reconcileState` 回退未知选项；请补对应持久化测试。
+- 新增组后同步更新 `tests/content/content.test.ts` 与 `tests/engine/mechanics.test.ts` 的 `lawGroups`/`laws` 数量断言（当前 9 组 / 40 项），并为新组的核心机制写专项测试；`every law option changes rules or baseline observables` 会跳过默认档，其余每个选项都必须能在规则或基线可观测量上产生变化。
 - 政体组的选项 ID 会进入政体画像（合法性与压制、改革成本/时长、工具成本倍率）；新增政体时同时检查 `src/engine/rules/modifiers.ts` 与 `src/engine/systems/politics.ts`。
+- 选举组（`laws/election.ts`）是权重覆盖型法律组的范例：选项用 `elections.popWeight/wealthWeight/orgWeight`（`op: 'set'`）覆盖三项权重，用 `elections.groupMult`（`op: 'mul'`, `group: <GroupId>`）给特定人群乘选举倍率；默认 `none` 不覆盖、不加倍率。权力份额公式会归一化，**不要加对所有人群同乘的全局参数**（如 turnout），它会在 `raw/Σraw` 中抵消。新增或调整这类选项后，用 `previewPowers(state, content, 'election', lawId)` 核对各人群 delta，并同步 `effect` 文案中的倍率/权重、`README.md`/`游戏设计说明.md` 的标定表与 `tests/engine/elections.test.ts` 的受益前二断言。
 - 言论组当前四档：`prohibit` 禁止出版（stage 1）、`censorship` 出版审查（stage 2）、`license` 出版许可（stage 3）、`free` 出版与结社自由（stage 4）。`prohibit` 仍是默认选项，旧 v3/v4 存档的 `expression='censorship'` 在迁移层落到 `prohibit`，不要改动这一历史映射。
 
 ### 新增施政承诺
