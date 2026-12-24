@@ -1,6 +1,6 @@
 {
   "name": "production-and-order",
-  "version": "6.1.0",
+  "version": "2.6.0",
   "private": true,
   "type": "module",
   "description": "《生产与秩序》——以生产力与生产关系互动为核心的内政模拟游戏",

@@ -6,7 +6,7 @@ import { CASES, runInitial, runScenario } from '../helpers/goldenScenarios';
 
 const registry = createBaseRegistry();
 
-test('v6.5 balance: political capital regeneration is a binding but playable pacing resource', () => {
+test('v2.5 balance: political capital regeneration is a binding but playable pacing resource', () => {
   const initial = createInitialState(registry);
   initial.politicalCapital = 0;
   const res = advanceQuarter(initial, registry);
@@ -26,7 +26,7 @@ test('v6.5 balance: political capital regeneration is a binding but playable pac
   assert.ok(mature.politicalCapital >= initial.politicalCapital + 0.8);
 });
 
-test('v6.5 balance: living index is log-scaled and initial budget keeps a modest surplus', () => {
+test('v2.5 balance: living index is log-scaled and initial budget keeps a modest surplus', () => {
   const initial = runInitial() as Record<string, any>;
   const m = initial.metrics;
   assert.ok(m.living >= 99.9 && m.living <= 100.1, `initial living ${m.living}`);
@@ -35,7 +35,7 @@ test('v6.5 balance: living index is log-scaled and initial budget keeps a modest
   assert.ok(m.stateProfit > 0 && m.taxRevenue > 0);
 });
 
-test('v6.6 balance: all five ordinary endings are reachable with moderate growth', () => {
+test('v2.6 balance: all five ordinary endings are reachable with moderate growth', () => {
   const cooperative = runScenario(CASES.A) as Record<string, any>;
   assert.equal(cooperative.ending?.title, '协同现代化');
   assert.ok(cooperative.ending.annualGrowth >= 2.0 && cooperative.ending.annualGrowth <= 2.8,

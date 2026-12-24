@@ -14,7 +14,7 @@ import { HELP } from './help';
 
 export const BASE_PACK: ContentPack = {
   id: 'base',
-  version: '6.1.0',
+  version: '2.6.0',
   initial: INITIAL,
   groups: GROUPS,
   sectors: SECTORS,

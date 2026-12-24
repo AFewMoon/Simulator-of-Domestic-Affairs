@@ -829,7 +829,7 @@ test('v6 policy promises: fulfilled rewards and broken penalties apply only at n
   }
 });
 
-test('v6.5 identity: three fixed country tiers with matching institutions', () => {
+test('v2.5 identity: three fixed country tiers with matching institutions', () => {
   const expected = {
     empire: {
       country: '澜川帝国',
