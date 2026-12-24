@@ -73,6 +73,7 @@ test('v3 save migrates to v6: 7 groups at 64.8M, polity/tax/expression mapping, 
   assert.equal('tab' in (s as unknown as Record<string, unknown>), false);
   assert.equal('version' in (s as unknown as Record<string, unknown>), false);
   assert.equal(s.laws.polity, 'constitutional', 'suffrage census maps to constitutional polity');
+  assert.equal(s.laws.election, 'none', '旧档无选举制度时补默认无选举');
   assert.equal('suffrage' in s.laws, false);
   assert.equal(s.laws.expression, 'prohibit', 'censorship maps to prohibit publication');
   assert.equal(s.laws.labor, 'ban');
@@ -290,6 +291,7 @@ test('reconcileState aligns v6 state after content removal, validates tools/lock
   assert.equal(state.laws.polity, 'monarchyAbs');
   assert.equal(state.laws.expression, 'prohibit');
   assert.equal('removedGroup' in state.laws, false);
+  assert.equal(state.laws.election, 'none', '缺失的选举制度由 reconcile 补默认');
   assert.equal(state.pendingReform, null);
   assert.equal(state.currentEvent, null);
   assert.equal('unknownGroup' in (state.groups as unknown as Record<string, unknown>), false);
@@ -304,4 +306,23 @@ test('reconcileState aligns v6 state after content removal, validates tools/lock
   assert.ok(Number.isFinite(selectSnapshot(state, content).metrics.gdp));
   if (state.currentEvent) assert.equal(commandResolveEvent(state, 0, content).ok, true);
   assert.equal(commandAdvanceTurn(state, content).ok, true);
+});
+
+test('v6 save from before election law loads with default none; unknown election option reconciles to none', () => {
+  const storage = createMemoryStorage();
+  const repo = createSaveRepository(storage, content);
+  const original = createInitialState(content);
+  repo.save(original);
+  const envelope = JSON.parse(storage.getItem(SAVE_KEY_V6) || 'null');
+  delete envelope.state.laws.election;
+  storage.setItem(SAVE_KEY_V6, JSON.stringify(envelope));
+  const loaded = repo.load();
+  assert.ok(loaded);
+  assert.equal(loaded!.state.laws.election, 'none');
+  assert.ok(Math.abs(loaded!.state.groups.farmLaborers.pop - 2850) < 1e-9);
+
+  loaded!.state.laws.election = 'removedElection';
+  const warnings = reconcileState(loaded!.state, content);
+  assert.equal(loaded!.state.laws.election, 'none');
+  assert.ok(warnings.some((w) => /选举|election|法律/.test(w)), 'warnings=' + warnings.join(' | '));
 });

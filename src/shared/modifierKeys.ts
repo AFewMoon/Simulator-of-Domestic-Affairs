@@ -2,7 +2,6 @@ export type ModifierKey =
   | 'elections.popWeight'
   | 'elections.wealthWeight'
   | 'elections.orgWeight'
-  | 'elections.turnout'
   | 'elections.groupMult'
   | 'regime.legitimacyMult'
   | 'regime.reformCostMult'
@@ -54,7 +53,6 @@ export const MODIFIER_KEYS: Record<ModifierKey, ModifierKeyMeta> = {
   'elections.popWeight': { label: '人口权重' },
   'elections.wealthWeight': { label: '财富权重' },
   'elections.orgWeight': { label: '组织权重' },
-  'elections.turnout': { label: '选举参与度' },
   'elections.groupMult': { label: '人群选举倍率', group: true },
   'regime.legitimacyMult': { label: '合法性反馈倍率' },
   'regime.reformCostMult': { label: '改革成本倍率' },

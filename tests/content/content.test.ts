@@ -10,8 +10,8 @@ test('base content pack counts and static validation', () => {
   const registry = createBaseRegistry();
   assert.equal(registry.counts.groups, 7);
   assert.equal(registry.counts.sectors, 2);
-  assert.equal(registry.counts.lawGroups, 8);
-  assert.equal(registry.counts.laws, 35);
+  assert.equal(registry.counts.lawGroups, 9);
+  assert.equal(registry.counts.laws, 40);
   assert.equal(registry.counts.techBranches, 3);
   assert.equal(registry.counts.techs, 24);
   assert.equal(registry.counts.events, 27);
@@ -25,6 +25,10 @@ test('base content pack counts and static validation', () => {
   assert.deepEqual(registry.groups.map((g) => g.id), ['farmLaborers', 'peasants', 'landlords', 'workers', 'pettyBourgeois', 'intellectuals', 'capitalists']);
   assert.equal(registry.groups.reduce((s, g) => s + g.pop, 0), 6480);
   assert.deepEqual(registry.lawGroups.find((g) => g.id === 'polity')?.options.map((o) => o.name), ['独裁专制', '君主专制', '君主立宪制', '总统制', '半总统制', '议会制', '委员会制']);
+  assert.deepEqual(registry.getLawGroup('election')?.options.map((o) => o.name), ['无选举（世袭任命）', '地产选举制', '资产选举制', '普选制', '民主集中制']);
+  assert.deepEqual(registry.getLawGroup('election')?.options.map((o) => o.stage), [1, 2, 3, 4, 5]);
+  assert.equal(registry.lawGroups.findIndex((g) => g.id === 'election'), registry.lawGroups.findIndex((g) => g.id === 'polity') + 1);
+  assert.deepEqual(registry.getLawGroup('election')?.options[0].modifiers, []);
   assert.deepEqual(registry.getLawGroup('tax')?.options.map((o) => o.id), ['poll', 'proportional', 'income', 'property']);
   assert.equal(registry.getLaw('expression', 'prohibit')?.name, '禁止出版');
   assert.deepEqual(registry.getLawGroup('expression')?.options.map((o) => o.id), ['prohibit', 'censorship', 'license', 'free']);
@@ -97,7 +101,7 @@ test('extension pack: new law option, tech, event and tool work without engine o
 
   const content = buildContentRegistry([pack]);
   const state = createInitialState(content);
-  assert.equal(content.counts.laws, 36);
+  assert.equal(content.counts.laws, 41);
   assert.equal(content.counts.techs, 25);
   assert.equal(content.counts.events, 28);
   assert.equal(content.counts.tools, 7);

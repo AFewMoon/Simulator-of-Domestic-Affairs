@@ -24,11 +24,10 @@ export function computePowers(
     for (const p of [agRel.power, indRel.power]) {
       if (p && p[k]) mult *= p[k];
     }
-    const turnout = law.turnout ?? 1;
     const electionMult = law.groupMult?.[k] ?? 1;
     raw[k] = Math.max(
       0.1,
-      (g.pop * law.popWeight * turnout + wealth * 60 * law.wealthWeight * turnout + g.organization * 0.35 * law.orgWeight * turnout) * electionMult * mult
+      (g.pop * law.popWeight + wealth * 60 * law.wealthWeight + g.organization * 0.35 * law.orgWeight) * electionMult * mult
     );
   });
   const total = Object.values(raw).reduce((a, b) => a + b, 0) || 1;

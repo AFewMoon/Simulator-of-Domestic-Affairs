@@ -237,8 +237,6 @@ export interface RuleSnapshot {
     popWeight: number;
     wealthWeight: number;
     orgWeight: number;
-    /** 选举参与/动员倍率，作用在人口、财富与组织三项权重上；基础 1。 */
-    turnout: number;
     /** 按人群的选举权重倍率，体现地产、资产、组织等不同选民基础；基础 1。 */
     groupMult: Record<string, number>;
   };

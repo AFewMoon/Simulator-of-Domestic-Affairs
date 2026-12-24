@@ -165,7 +165,7 @@ function validateLaw(law: LawDef, ctx: ValidationContext, where: string): void {
       }
     }
   }
-  if (!Array.isArray(law.modifiers) || !law.modifiers.length) err(ctx, `${where}：至少需要一条修正`);
+  if (!Array.isArray(law.modifiers)) err(ctx, `${where}：modifiers 必须为数组（数值中性档可为空）`);
   (law.modifiers ?? []).forEach((m, i) => validateModifier(m, ctx, `${where}.modifiers[${i}]`));
 }
 

@@ -127,18 +127,17 @@ function groupExplain(key: string, state: GameState, snapshot: WorldSnapshot, co
           { label: '压制修正', value: P(-rules.regime.repression * 0.025, 3) }
         ]);
     case 'power': {
-      const turnout = rules.elections.turnout ?? 1;
       const groupMult = rules.elections.groupMult?.[id] ?? 1;
       const electionName = content.getLaw('election', state.laws.election)?.name ?? '无选举（世袭任命）';
       const totalWealth = Object.values(state.groups).reduce((a, x) => a + Math.max(x.wealth, 0), 0) || 1;
       const wealthShare = Math.max(g.wealth, 0) / totalWealth * 100;
       return make(key, `${name} · 政治权力`, `${P(powers[id] ?? 0)}%`, '份额',
-        '（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 选举参与度 × 人群选举倍率 × 生产关系权力倍率',
+        '（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 人群选举倍率 × 生产关系权力倍率',
         '权力份额由政体内置权重与现行选举制度共同决定，决定改革支持率、政治代表程度与稳定。',
         [
-          { label: '人口', value: P(g.pop, 0), note: `权重 ${P(rules.elections.popWeight, 2)} × 参与度 ${P(turnout, 2)}` },
-          { label: '财富份额', value: `${P(wealthShare)}%`, note: `财富权重 ${P(rules.elections.wealthWeight, 2)} × 参与度 ${P(turnout, 2)}` },
-          { label: '组织度', value: P(g.organization, 0), note: `权重 ${P(rules.elections.orgWeight, 2)} × 参与度 ${P(turnout, 2)}` },
+          { label: '人口', value: P(g.pop, 0), note: `权重 ${P(rules.elections.popWeight, 2)}` },
+          { label: '财富份额', value: `${P(wealthShare)}%`, note: `财富权重 ${P(rules.elections.wealthWeight, 2)}` },
+          { label: '组织度', value: P(g.organization, 0), note: `权重 ${P(rules.elections.orgWeight, 2)}` },
           { label: '人群选举倍率', value: `×${P(groupMult, 2)}`, note: `根据「${electionName}」的选民基础` },
           { label: '当前权力份额', value: `${P(powers[id] ?? 0)}%` }
         ],

@@ -447,9 +447,9 @@
       if (lawGroupMap[g.id]) issues.push({ level: "error", message: `法律组重复：${g.id}` });
       lawGroupMap[g.id] = g;
       const options = {};
-      g.options.forEach((law2) => {
-        if (options[law2.id]) issues.push({ level: "error", message: `法律选项重复：${g.id}/${law2.id}` });
-        options[law2.id] = law2;
+      g.options.forEach((law3) => {
+        if (options[law3.id]) issues.push({ level: "error", message: `法律选项重复：${g.id}/${law3.id}` });
+        options[law3.id] = law3;
       });
       lawMap[g.id] = options;
     });
@@ -479,7 +479,7 @@
       promiseMap[p.id] = p;
     });
     lawGroups.forEach((group) => {
-      group.options = group.options.map((law2, index) => ({ law: law2, index, stage: law2.stage ?? index + 1 })).sort((a, b) => a.stage - b.stage || a.index - b.index).map((x) => x.law);
+      group.options = group.options.map((law3, index) => ({ law: law3, index, stage: law3.stage ?? index + 1 })).sort((a, b) => a.stage - b.stage || a.index - b.index).map((x) => x.law);
     });
     const lawCount = lawGroups.reduce((sum, g) => sum + g.options.length, 0);
     const registry = {
@@ -954,6 +954,87 @@
     ]
   };
 
+  // src/content/packs/base/laws/election.ts
+  var weights = (pop, wealth, org) => [
+    { key: "elections.popWeight", op: "set", value: pop },
+    { key: "elections.wealthWeight", op: "set", value: wealth },
+    { key: "elections.orgWeight", op: "set", value: org }
+  ];
+  var groupMult = (mult) => Object.entries(mult).map(([group, value]) => ({
+    key: "elections.groupMult",
+    op: "mul",
+    value,
+    group
+  }));
+  var law2 = (id, name, stage, desc, effect, prefs, modifiers, extra = {}) => ({ id, name, stage, desc, effect, prefs, modifiers, ...extra });
+  var ELECTION = {
+    id: "election",
+    name: "选举制度",
+    desc: "谁有资格进入代表与决策结构：以地产、资产、人口或组织分配政治权力，直接改变七类人群的权力份额与改革支持。",
+    icon: "ballot",
+    defaultOption: "none",
+    options: [
+      law2(
+        "none",
+        "无选举（世袭任命）",
+        1,
+        "不设选举，政治权力完全沿用当前政体内置的人口、财富与组织权重，由既有秩序中的实力集团分配话语权。",
+        "沿用政体内置权力权重 · 不设选举 · 默认制度",
+        P(0, 0, 0, 0, 0, 0, 0),
+        []
+      ),
+      law2(
+        "landed",
+        "地产选举制",
+        2,
+        "以田产多寡分配选举权：占有大片土地者拥有多数票权，自耕农凭小块田产获得次级代表名额，无地雇农与城市工人被排除。",
+        "地主选举倍率 ×4.5、自耕农 ×1.35 · 权重偏财富 ×1.3 · 地主获益居首、自耕农次之",
+        P(-20, 16, 30, -18, -5, -12, -4),
+        [
+          ...weights(0.15, 1.3, 0.4),
+          ...groupMult({ landlords: 4.5, peasants: 1.35, farmLaborers: 0.5, workers: 0.55, pettyBourgeois: 0.7, intellectuals: 0.7, capitalists: 0.75 })
+        ],
+        { requirements: { admin: 26 } }
+      ),
+      law2(
+        "wealth",
+        "资产选举制",
+        3,
+        "以资产与纳税额分配选举权：资本所有者与殷实商户拥有主要票权，小市民次之，无资产劳动者被排除在选举之外。",
+        "资本家选举倍率 ×4.5、小市民 ×1.8 · 权重偏财富 ×1.5 · 资本家获益居首、小市民次之",
+        P(-22, -8, -4, -16, 16, 4, 30),
+        [
+          ...weights(0.2, 1.5, 0.45),
+          ...groupMult({ capitalists: 4.5, pettyBourgeois: 1.8, intellectuals: 1.1, landlords: 0.65, peasants: 0.8, workers: 0.55, farmLaborers: 0.5 })
+        ],
+        { requirements: { admin: 32, education: 24 } }
+      ),
+      law2(
+        "universal",
+        "普选制",
+        4,
+        "成年公民不论田产与资产，一人一票选举代表；人口众多的雇农、自耕农与工人群体获得更大话语权，地主与资本家份额下降。",
+        "人口权重 1.0 · 财富权重 0.08、组织权重 0.25 · 雇农、自耕农与工人获益",
+        P(26, 20, -28, 24, 8, 12, -32),
+        weights(1, 0.08, 0.25),
+        { requirements: { admin: 36, education: 35 } }
+      ),
+      law2(
+        "democraticCentralism",
+        "民主集中制",
+        5,
+        "由组织推荐与层级协商产生代表，集体决策、下级服从上级；组织度较高的工人与雇农在代表结构中权重最高。",
+        "工人选举倍率 ×2.6、雇农 ×1.45 · 权重偏组织 ×1.6 · 工人获益居首、雇农次之",
+        P(30, 4, -36, 32, -8, -4, -40),
+        [
+          ...weights(0.55, 0.06, 1.6),
+          ...groupMult({ workers: 2.6, farmLaborers: 1.45, peasants: 1, pettyBourgeois: 0.85, intellectuals: 0.95, landlords: 0.55, capitalists: 0.5 })
+        ],
+        { requirements: { admin: 42, education: 38 } }
+      )
+    ]
+  };
+
   // src/content/packs/base/laws/labor.ts
   var LABOR = {
     id: "labor",
@@ -1208,7 +1289,9 @@
 
   // src/content/packs/base/lawGroups.ts
   var LAW_GROUPS = [
+    // ELECTION 必须在 POLITY 之后：选举法的权重修正要覆盖政体的默认权重；默认无选举不改动任何数值。
     POLITY,
+    ELECTION,
     LABOR,
     TAX,
     EDUCATION,
@@ -2264,7 +2347,7 @@
         "① 读结构：看闭环、主要矛盾与七类人群的权力分布。",
         "② 调预算：税率与支出下一季生效；可直接输入数字，也可锁定防止误触。",
         "③ 用工具箱：奢侈税、鼓动群体、促进出口、鼓励工厂就业、开垦荒地、发展铁路，各有成本与冷却。",
-        "④ 推改革：法律 {lawGroups} 组（含七种政体）、生产关系 {sectors} 类，同时只能推一项；支持率按政治权力加权。",
+        "④ 推改革：法律 {lawGroups} 组（含七种政体与五档选举制度）、生产关系 {sectors} 类，同时只能推一项；支持率按政治权力加权，选举制度直接改变各人群权力份额。",
         "⑤ 看反作用：产权与分配表改变收入、财富与组织；科技推高生产力，也让旧关系滞后；SVG 场景随年代与制度演化。"
       ]
     },
@@ -2274,7 +2357,7 @@
         "人口：以 6,480 万为基准（雇农、自耕农、地主、工人、小市民、知识分子、资本家）；人口随民生自然增长并因岗位迁移。",
         "生产力：技术、资本密集度、教育、基建与铁路；适配度按适配区间、最适点、承载条件直接作用于产出与创新。",
         "科技点：教育、支出、知识分子与科研制度；可研究 {techs} 个节点，提高投入产出率并降低维护。",
-        "政治权力：人口、财富、组织经政体权重与生产关系倍率修正；七种政体（独裁专制、君主专制、君主立宪、总统制、半总统制、议会制、委员会制）改变改革成本、合法性、共识与政变风险。",
+        "政治权力：人口、财富、组织经政体权重、选举制度（人群选举倍率与权重覆盖）与生产关系倍率修正；七种政体改变改革成本、合法性、共识与政变风险；五档选举制度（无选举、地产、资产、普选、民主集中制）决定不同人群谁更有话语权。",
         "财政：比例税制叠加所得税、财产与遗产税、奢侈税；征收效率受行政与税制影响；债务按名义产值计，超 60% 拖累稳定。"
       ]
     },
@@ -2285,7 +2368,7 @@
   // src/content/packs/base/index.ts
   var BASE_PACK = {
     id: "base",
-    version: "6.0.0",
+    version: "6.1.0",
     initial: INITIAL,
     groups: GROUPS,
     sectors: SECTORS,
@@ -2412,14 +2495,14 @@
 
   // src/engine/rules/modifiers.ts
   function createBaseRules(state, content) {
-    const groupMult = {};
-    for (const group of content.groups) groupMult[group.id] = 1;
-    for (const id of Object.keys(state.groups)) if (groupMult[id] === void 0) groupMult[id] = 1;
+    const groupMult2 = {};
+    for (const group of content.groups) groupMult2[group.id] = 1;
+    for (const id of Object.keys(state.groups)) if (groupMult2[id] === void 0) groupMult2[id] = 1;
     const electionGroupMult = {};
     for (const group of content.groups) electionGroupMult[group.id] = 1;
     for (const id of Object.keys(state.groups)) if (electionGroupMult[id] === void 0) electionGroupMult[id] = 1;
     return {
-      elections: { popWeight: 0, wealthWeight: 0, orgWeight: 0, turnout: 1, groupMult: electionGroupMult },
+      elections: { popWeight: 0, wealthWeight: 0, orgWeight: 0, groupMult: electionGroupMult },
       regime: {
         legitimacyMult: 1,
         reformCostMult: 1,
@@ -2432,7 +2515,7 @@
         coupRisk: 0
       },
       labor: { wageMod: 0, orgGrowth: 0, approvalPenalty: 0, migrationBoost: 0 },
-      tax: { groupMult, collectionMod: 0, collectionMul: 1, wealthTax: 0, luxuryRate: 0 },
+      tax: { groupMult: groupMult2, collectionMod: 0, collectionMul: 1, wealthTax: 0, luxuryRate: 0 },
       trade: { exportBoost: 0 },
       education: { growthMult: 1, tpMult: 1 },
       research: { techGainA: 1, techGainI: 1, tpMult: 1, tpFlat: 0 },
@@ -2510,9 +2593,9 @@
     }
     for (const groupDef of content.lawGroups) {
       const activeId = options.overrideLaw?.groupId === groupDef.id ? options.overrideLaw.lawId : state.laws[groupDef.id];
-      const law2 = content.getLaw(groupDef.id, activeId);
-      if (!law2) continue;
-      for (const modifier of law2.modifiers ?? []) {
+      const law3 = content.getLaw(groupDef.id, activeId);
+      if (!law3) continue;
+      for (const modifier of law3.modifiers ?? []) {
         if (modifier.when && !evaluateCondition(modifier.when, conditionCtx)) continue;
         applyModifier(rules, modifier);
       }
@@ -2657,7 +2740,7 @@
 
   // src/engine/systems/politics.ts
   function computePowers(state, content, rules) {
-    const law2 = rules.elections;
+    const law3 = rules.elections;
     const totalWealth = Object.values(state.groups).reduce((a, g) => a + Math.max(g.wealth, 0), 0) || 1;
     const raw = {};
     const agId = getSectorByRole(content, "agriculture").id;
@@ -2671,11 +2754,10 @@
       for (const p of [agRel.power, indRel.power]) {
         if (p && p[k]) mult *= p[k];
       }
-      const turnout = law2.turnout ?? 1;
-      const electionMult = law2.groupMult?.[k] ?? 1;
+      const electionMult = law3.groupMult?.[k] ?? 1;
       raw[k] = Math.max(
         0.1,
-        (g.pop * law2.popWeight * turnout + wealth * 60 * law2.wealthWeight * turnout + g.organization * 0.35 * law2.orgWeight * turnout) * electionMult * mult
+        (g.pop * law3.popWeight + wealth * 60 * law3.wealthWeight + g.organization * 0.35 * law3.orgWeight) * electionMult * mult
       );
     });
     const total = Object.values(raw).reduce((a, b) => a + b, 0) || 1;
@@ -3957,7 +4039,7 @@
     if (requirements?.education && state.education < requirements.education) missing.education = requirements.education;
     return { met: !missing.admin && !missing.education, missing };
   }
-  var lawReqMet = (state, law2) => checkRequirements(state, law2.requirements).met;
+  var lawReqMet = (state, law3) => checkRequirements(state, law3.requirements).met;
   var relationReqMet = (state, relation) => checkRequirements(state, relation.requirements).met;
   function techReqMet(state, tech) {
     return (tech.requires ?? []).every((id) => (state.techs ?? []).includes(id));
@@ -4027,9 +4109,9 @@
     }
     let unmetLaw;
     for (const group of content.lawGroups) {
-      const law2 = content.getLaw(group.id, state.laws[group.id]);
-      if (law2 && law2.requirements && !lawReqMet(state, law2)) {
-        unmetLaw = law2;
+      const law3 = content.getLaw(group.id, state.laws[group.id]);
+      if (law3 && law3.requirements && !lawReqMet(state, law3)) {
+        unmetLaw = law3;
         break;
       }
     }
@@ -4059,7 +4141,6 @@
     "elections.popWeight": { label: "人口权重" },
     "elections.wealthWeight": { label: "财富权重" },
     "elections.orgWeight": { label: "组织权重" },
-    "elections.turnout": { label: "选举参与度" },
     "elections.groupMult": { label: "人群选举倍率", group: true },
     "regime.legitimacyMult": { label: "合法性反馈倍率" },
     "regime.reformCostMult": { label: "改革成本倍率" },
@@ -5056,7 +5137,7 @@
       let preference = 0;
       preference += (agRel.prefs[k] || 0) * 0.1;
       preference += (indRel.prefs[k] || 0) * 0.1;
-      const activeLawDefs = Object.keys(state.laws).map((law2) => content.getLaw(law2, state.laws[law2])).filter((def) => !!def && Object.values(def.prefs ?? {}).some((v) => v !== 0));
+      const activeLawDefs = Object.keys(state.laws).map((law3) => content.getLaw(law3, state.laws[law3])).filter((def) => !!def && Object.values(def.prefs ?? {}).some((v) => v !== 0));
       const lawWeight = 0.36 / Math.max(1, activeLawDefs.length);
       activeLawDefs.forEach((def) => {
         preference += (def.prefs[k] || 0) * lawWeight;
@@ -5509,8 +5590,7 @@
           ]
         );
       case "power": {
-        const turnout = rules.elections.turnout ?? 1;
-        const groupMult = rules.elections.groupMult?.[id] ?? 1;
+        const groupMult2 = rules.elections.groupMult?.[id] ?? 1;
         const electionName = content.getLaw("election", state.laws.election)?.name ?? "无选举（世袭任命）";
         const totalWealth = Object.values(state.groups).reduce((a, x) => a + Math.max(x.wealth, 0), 0) || 1;
         const wealthShare = Math.max(g.wealth, 0) / totalWealth * 100;
@@ -5519,13 +5599,13 @@
           `${name} · 政治权力`,
           `${P2(powers[id] ?? 0)}%`,
           "份额",
-          "（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 选举参与度 × 人群选举倍率 × 生产关系权力倍率",
+          "（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 人群选举倍率 × 生产关系权力倍率",
           "权力份额由政体内置权重与现行选举制度共同决定，决定改革支持率、政治代表程度与稳定。",
           [
-            { label: "人口", value: P2(g.pop, 0), note: `权重 ${P2(rules.elections.popWeight, 2)} × 参与度 ${P2(turnout, 2)}` },
-            { label: "财富份额", value: `${P2(wealthShare)}%`, note: `财富权重 ${P2(rules.elections.wealthWeight, 2)} × 参与度 ${P2(turnout, 2)}` },
-            { label: "组织度", value: P2(g.organization, 0), note: `权重 ${P2(rules.elections.orgWeight, 2)} × 参与度 ${P2(turnout, 2)}` },
-            { label: "人群选举倍率", value: `×${P2(groupMult, 2)}`, note: `根据「${electionName}」的选民基础` },
+            { label: "人口", value: P2(g.pop, 0), note: `权重 ${P2(rules.elections.popWeight, 2)}` },
+            { label: "财富份额", value: `${P2(wealthShare)}%`, note: `财富权重 ${P2(rules.elections.wealthWeight, 2)}` },
+            { label: "组织度", value: P2(g.organization, 0), note: `权重 ${P2(rules.elections.orgWeight, 2)}` },
+            { label: "人群选举倍率", value: `×${P2(groupMult2, 2)}`, note: `根据「${electionName}」的选民基础` },
             { label: "当前权力份额", value: `${P2(powers[id] ?? 0)}%` }
           ],
           [`当前政体：${content.getLaw("polity", state.laws.polity)?.name ?? "—"}；选举制度：${electionName}；生产关系 power 倍率也会改变不同群体话语权。`]
@@ -7028,9 +7108,9 @@
     const popShare = g.pop / Math.max(snapshot.metrics.population, 1) * 100;
     const stances = [];
     for (const group of content.lawGroups) {
-      const law2 = content.getLaw(group.id, state.laws[group.id]);
-      if (!law2) continue;
-      stances.push({ name: law2.name, value: law2.prefs[def.id] ?? 0 });
+      const law3 = content.getLaw(group.id, state.laws[group.id]);
+      if (!law3) continue;
+      stances.push({ name: law3.name, value: law3.prefs[def.id] ?? 0 });
     }
     const likes = stances.filter((s) => s.value > 0).sort((a, b) => b.value - a.value).slice(0, 4);
     const dislikes = stances.filter((s) => s.value < 0).sort((a, b) => a.value - b.value).slice(0, 4);

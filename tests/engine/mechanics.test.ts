@@ -16,15 +16,15 @@ const recalc = (s: GameState) => recalculateSnapshot(s, registry);
 const tp = (s: GameState): number => techPointGain(s, resolveRules(s, registry));
 const pendingTarget = (s: GameState): string | undefined => s.pendingReform?.target;
 
-test('laws: 8 groups / 35 options, metadata and requirements', () => {
-  assert.equal(registry.lawGroups.length, 8);
+test('laws: 9 groups / 40 options, metadata and requirements', () => {
+  assert.equal(registry.lawGroups.length, 9);
   for (const group of registry.lawGroups) {
     for (const law of group.options) {
       assert.ok(law.name && law.desc && law.effect && law.prefs, `law metadata ${group.id}.${law.id}`);
       for (const g of registry.groups) assert.equal(typeof law.prefs[g.id], 'number', `law prefs ${group.id}.${law.id}/${g.id}`);
     }
   }
-  assert.equal(registry.counts.laws, 35);
+  assert.equal(registry.counts.laws, 40);
   for (const group of registry.lawGroups) {
     const stages = group.options.map((o) => o.stage ?? 0);
     assert.ok(stages.every((s) => Number.isInteger(s) && s > 0), `stages positive ${group.id}`);
