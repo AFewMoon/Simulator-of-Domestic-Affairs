@@ -146,3 +146,23 @@ test('extension pack: new law option, tech, event and tool work without engine o
   state.currentEvent = 'testEvent';
   assert.match(eventHTML(ctx), /测试事件/);
 });
+
+test('election law modal previews seven-group power redistribution and politics view names current election', async () => {
+  const { createInitialState, selectSnapshot } = await import('../../src/engine/index');
+  const { renderModal } = await import('../../src/app/modals/registry');
+  const { politicsView } = await import('../../src/app/views/politics');
+  const content = createBaseRegistry();
+  const state = createInitialState(content);
+  const ctx = { state, snapshot: selectSnapshot(state, content), content };
+  const html = renderModal({ type: 'law', groupId: 'election' }, ctx)?.html ?? '';
+  assert.match(html, /选举制度改革/);
+  assert.match(html, /当前选举制度：无选举（世袭任命）/);
+  assert.match(html, /权力份额推演/);
+  assert.match(html, /现行 → 普选制/);
+  assert.match(html, /主要受益：地主/);
+  assert.match(html, /自耕农/);
+  assert.match(html, /合计 100%/);
+  const page = politicsView({ ...ctx, ui: { logFilter: 'all', toolTargets: {} } } as any);
+  assert.match(page, /选举制度「无选举（世袭任命）」/);
+  assert.match(page, /地产选举制先利地主、次利自耕农/);
+});
