@@ -275,7 +275,7 @@ test('relation modal previews superstructure power shifts; cards, group modal an
   const lawHtml = renderModal({ type: 'law', groupId: 'labor' }, ctx)?.html ?? '';
   assert.match(lawHtml, /现行农业\/工业生产关系/);
 });
-test('v2.7 finance view exposes budget shares and policy review status; monarchy regime label distinguishes none and elections', async () => {
+test('v2.7 finance view exposes budget shares and applies policy changes immediately; monarchy regime label distinguishes none and elections', async () => {
   const { commandSetPolicy, createInitialState, selectSnapshot } = await import('../../src/engine/index');
   const { financeView } = await import('../../src/app/views/finance');
   const { politicsView } = await import('../../src/app/views/politics');
@@ -290,13 +290,20 @@ test('v2.7 finance view exposes budget shares and policy review status; monarchy
   assert.match(page, /data-policy="industrialInvestment"/);
   assert.doesNotMatch(page, /publicInvestment|investmentAg/);
   assert.match(page, /提交调整/);
+  assert.match(page, /提交即扣政治资本并立即生效/);
+  assert.match(page, /草稿仅预览；提交后立即生效/);
+  assert.doesNotMatch(page, /审议|过渡生效/);
 
   assert.equal(commandSetPolicy(state, 'education', 12, content).ok, true);
+  assert.equal(state.policies.education, 12, 'policy takes effect immediately');
+  assert.ok(state.politicalCapital < 80, 'political capital deducted');
+  assert.equal('policyPlans' in state, false, 'no pending plan created');
   const after = financeView({ ...ctx, snapshot: selectSnapshot(state, content) });
-  assert.match(after, /审议中/);
-  assert.match(after, /已付政治资本 \d+/);
-  assert.match(after, /data-policy="education"[^>]*disabled/);
-  assert.match(after, /未通过则维持原值且不退政治资本/);
+  assert.match(after, /id="policy-value-education"[^>]*>12\.0%/);
+  assert.doesNotMatch(after, /data-policy="education"[^>]*disabled/);
+  assert.doesNotMatch(after, /data-policy-num="education"[^>]*disabled/);
+  assert.doesNotMatch(after, /审议中|过渡生效中|已付政治资本|未通过则维持原值/);
+  assert.equal(commandSetPolicy(state, 'education', 12, content).reason, 'same_as_target');
 
   const politics = politicsView(ctx);
   assert.match(politics, /纯粹君主专制/);

@@ -9,7 +9,7 @@ import { toolCost } from '../../engine/systems/politics';
 import { describeEffects } from '../../shared/effectTargets';
 import { namingFromRegistry } from '../../content/format';
 import { iconSVG } from '../svg/icons';
-import { badge, bar, budgetPreviewHTML, esc, explainBtn, trend } from '../components/primitives';
+import { badge, budgetPreviewHTML, esc, explainBtn, trend } from '../components/primitives';
 
 const LOCK_REASONS: Record<string, string> = {
   cooldown: '冷却中', requirement_unmet: '承载不足', insufficient_capital: '政治资本不足',
@@ -19,23 +19,11 @@ const LOCK_REASONS: Record<string, string> = {
 export function policyControlHTML(def: PolicyDef, state: ViewContext['state']): string {
   const key = def.key;
   const current = state.policies[key] ?? def.defaultValue;
-  const target = state.policyTargets?.[key] ?? current;
-  const plan = state.policyPlans?.[key];
   const locked = !!state.policyLocks?.[key];
-  const disabled = locked || !!plan;
+  const disabled = locked;
   const step = def.step < 1 ? 1 : 0;
-  const value = plan ? target : current;
   const isBudget = (def.category ?? (key === 'tax' ? 'tax' : 'budget')) === 'budget';
-  const progress = plan
-    ? plan.phase === 'review'
-      ? Math.max(0, (plan.reviewTotal - plan.remaining) / Math.max(plan.reviewTotal, 1) * 100)
-      : Math.max(0, (plan.phaseTotal - plan.remaining) / Math.max(plan.phaseTotal, 1) * 100)
-    : 0;
-  const status = plan
-    ? `<div class="pending policy-status"><div style="display:flex;justify-content:space-between;gap:8px"><strong>${plan.phase === 'review' ? '审议中' : '过渡生效中'} · ${esc(plan.name)}</strong><span class="small">${plan.phase === 'review' ? `剩 ${plan.remaining} 季` : `剩 ${plan.remaining} 季 · ${Math.round(progress)}%`}</span></div>${bar(progress, plan.phase === 'review' ? 'amber' : '')}<div class="tiny muted" style="margin-top:4px">现行 ${fmt(current, step)}${esc(def.unit)} → 目标 ${fmt(plan.to, step)}${esc(def.unit)} · 通过率 ${Math.round(plan.passChance * 100)}% · 已付政治资本 ${plan.cost}</div></div>`
-    : '';
-  const hint = plan ? (plan.phase === 'review' ? '审议期间现行值不变；未通过则维持原值且不退政治资本。' : '过渡期每季向目标值移动一部分。') : '';
-  return `<div class="policy ${locked ? 'locked' : ''}" data-policy-card="${esc(key)}"><div class="policy-head"><div><strong>${esc(def.title)} ${explainBtn(`policy:${def.key}`)}${isBudget ? ' <span class="tiny muted">占总预算</span>' : ' <span class="tiny muted">税率</span>'}</strong><div class="tiny muted">${esc(def.help)}</div></div><div class="policy-controls"><input class="policy-num" type="number" min="${def.min}" max="${def.max}" step="${def.step}" value="${value}" data-policy-num="${esc(def.key)}" aria-label="${esc(def.title)}数值" ${disabled ? 'disabled' : ''}><span class="small muted">${esc(def.unit)}</span><button type="button" class="lock-btn ${locked ? 'locked' : ''}" data-action="toggle-policy-lock" data-policy="${esc(def.key)}" aria-pressed="${locked}" title="${locked ? '点击解锁' : '锁定防止误触'}">${locked ? '已锁定' : '锁定'}</button></div></div><input type="range" min="${def.min}" max="${def.max}" step="${def.step}" value="${value}" data-policy="${esc(def.key)}" aria-label="${esc(def.title)}" ${disabled ? 'disabled' : ''}><div class="range-labels"><span>${fmt(def.min, step)}${esc(def.unit)}</span><span id="policy-value-${esc(def.key)}" class="policy-value-inline">${fmt(current, step)}${esc(def.unit)}${plan ? `（目标 ${fmt(plan.to, step)}${esc(def.unit)}）` : ''}</span><span>${fmt(def.max, step)}${esc(def.unit)}</span></div><div class="tiny muted" id="policy-hint-${esc(def.key)}">${hint}</div><div class="policy-submit-row"><button type="button" class="btn btn-small ${disabled ? '' : 'btn-dark'}" data-action="submit-policy" data-policy="${esc(def.key)}" ${disabled ? 'disabled' : ''}>${plan ? (plan.phase === 'review' ? '审议中' : '过渡中') : '提交调整'}</button></div>${status}</div>`;
+  return `<div class="policy ${locked ? 'locked' : ''}" data-policy-card="${esc(key)}"><div class="policy-head"><div><strong>${esc(def.title)} ${explainBtn(`policy:${def.key}`)}${isBudget ? ' <span class="tiny muted">占总预算</span>' : ' <span class="tiny muted">税率</span>'}</strong><div class="tiny muted">${esc(def.help)}</div></div><div class="policy-controls"><input class="policy-num" type="number" min="${def.min}" max="${def.max}" step="${def.step}" value="${current}" data-policy-num="${esc(def.key)}" aria-label="${esc(def.title)}数值" ${disabled ? 'disabled' : ''}><span class="small muted">${esc(def.unit)}</span><button type="button" class="lock-btn ${locked ? 'locked' : ''}" data-action="toggle-policy-lock" data-policy="${esc(def.key)}" aria-pressed="${locked}" title="${locked ? '点击解锁' : '锁定防止误触'}">${locked ? '已锁定' : '锁定'}</button></div></div><input type="range" min="${def.min}" max="${def.max}" step="${def.step}" value="${current}" data-policy="${esc(def.key)}" aria-label="${esc(def.title)}" ${disabled ? 'disabled' : ''}><div class="range-labels"><span>${fmt(def.min, step)}${esc(def.unit)}</span><span id="policy-value-${esc(def.key)}" class="policy-value-inline">${fmt(current, step)}${esc(def.unit)}</span><span>${fmt(def.max, step)}${esc(def.unit)}</span></div><div class="tiny muted" id="policy-hint-${esc(def.key)}"></div><div class="policy-submit-row"><button type="button" class="btn btn-small ${disabled ? '' : 'btn-dark'}" data-action="submit-policy" data-policy="${esc(def.key)}" ${disabled ? 'disabled' : ''}>提交调整</button></div></div>`;
 }
 
 function toolCardHTML(tool: ToolDef, ctx: ViewContext): string {
@@ -68,9 +56,9 @@ export function financeView(ctx: ViewContext): string {
   const regimeLaw = content.getLaw('polity', state.laws.polity);
   const identity = resolveIdentity(state, content);
   return `<div class="section-intro"><div><h2>财政、分配与人口</h2><p>${esc(identity.ministries.finance)}掌预算，${esc(identity.ministries.labor)}与${esc(identity.ministries.welfare)}分理劳工福利；税率决定总预算规模，九项支出按总预算占比分配。</p></div>${badge(`按当前生效设置预计净额 ${e.treasuryNet >= 0 ? '+' : ''}${fmt(e.treasuryNet)}`, e.treasuryNet >= 0 ? 'good' : 'bad')}</div>
-    <div class="grid-2"><div class="card"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG('coin')}</span><h3>预算杠杆</h3></div><span class="small muted">税率定规模 · 九项按占比</span></div><div class="tiny muted" style="margin-bottom:8px">提交即扣政治资本，审议通过后分季过渡；未通过不退资本。</div><div class="policy-grid">
+    <div class="grid-2"><div class="card"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG('coin')}</span><h3>预算杠杆</h3></div><span class="small muted">税率定规模 · 九项按占比</span></div><div class="tiny muted" style="margin-bottom:8px">提交即扣政治资本并立即生效；可锁定防误触。</div><div class="policy-grid">
       ${content.policies.map((p) => policyControlHTML(p, state)).join('')}
-    </div><div class="budget" id="budget-preview">${budgetPreviewHTML(e)}</div><div class="tiny muted" id="budget-draft-note" style="margin-top:6px">按当前生效值试算；拖动草稿仅预览，提交后生效。</div></div>
+    </div><div class="budget" id="budget-preview">${budgetPreviewHTML(e)}</div><div class="tiny muted" id="budget-draft-note" style="margin-top:6px">草稿仅预览；提交后立即生效。</div></div>
     <div class="card card-flat"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG('chart')}</span><h3>财政与分配</h3></div>${badge(`基尼 ${fmt(m.gini, 2)}`, m.gini > 0.42 ? 'bad' : 'neutral')}</div>
       <div class="metric-row"><span class="muted">人口 / 人均生产总值</span><strong>${fmt(m.population, 0)} 万 / ${fmt(m.gdp * 100 / Math.max(m.population, 1), 0)} 元 ${explainBtn('kpi:living')}</strong></div>
       <div class="metric-row"><span class="muted">国库 / 债务 ${explainBtn('fin:debt')}</span><strong>${fmt(state.treasury)} / ${fmt(state.debt)}</strong></div>

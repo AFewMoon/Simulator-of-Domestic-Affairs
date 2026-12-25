@@ -2182,9 +2182,7 @@
       unit: "%",
       defaultValue: 18,
       help: "决定总预算规模，实际收入受税制、征收效率与经济水平影响",
-      linkage: "总预算 = 税收（含财产税、奢侈税）+ 国营上缴",
-      reviewQuarters: 2,
-      phaseQuarters: 3
+      linkage: "总预算 = 税收（含财产税、奢侈税）+ 国营上缴"
     },
     {
       key: "admin",
@@ -2196,9 +2194,7 @@
       unit: "%",
       defaultValue: 24,
       help: "维持行政体系、征收能力与治理",
-      linkage: "征收效率、行政能力目标；行政成本倍率降低资金效率",
-      reviewQuarters: 2,
-      phaseQuarters: 3
+      linkage: "征收效率、行政能力目标；行政成本倍率降低资金效率"
     },
     {
       key: "education",
@@ -2210,9 +2206,7 @@
       unit: "%",
       defaultValue: 8,
       help: "普及教育、培养知识分子与基础科研能力",
-      linkage: "教育存量、知识分子、科技点、行政目标",
-      reviewQuarters: 2,
-      phaseQuarters: 3
+      linkage: "教育存量、知识分子、科技点、行政目标"
     },
     {
       key: "research",
@@ -2224,9 +2218,7 @@
       unit: "%",
       defaultValue: 2,
       help: "资助实验室、技术推广与产业研发",
-      linkage: "科技点、农业与工业技术扩散",
-      reviewQuarters: 2,
-      phaseQuarters: 3
+      linkage: "科技点、农业与工业技术扩散"
     },
     {
       key: "health",
@@ -2238,9 +2230,7 @@
       unit: "%",
       defaultValue: 2,
       help: "防疫、妇幼保健与基础医疗",
-      linkage: "人口自然增长、健康与稳定",
-      reviewQuarters: 2,
-      phaseQuarters: 3
+      linkage: "人口自然增长、健康与稳定"
     },
     {
       key: "welfare",
@@ -2252,9 +2242,7 @@
       unit: "%",
       defaultValue: 8,
       help: "按人口转移，缓冲贫困与不满",
-      linkage: "支持率、激进主义、稳定",
-      reviewQuarters: 2,
-      phaseQuarters: 3
+      linkage: "支持率、激进主义、稳定"
     },
     {
       key: "infrastructure",
@@ -2266,9 +2254,7 @@
       unit: "%",
       defaultValue: 8,
       help: "交通、水利、市政与铁路配套",
-      linkage: "基础设施存量、市场整合、投资品需求",
-      reviewQuarters: 2,
-      phaseQuarters: 3
+      linkage: "基础设施存量、市场整合、投资品需求"
     },
     {
       key: "agriInvestment",
@@ -2280,9 +2266,7 @@
       unit: "%",
       defaultValue: 4,
       help: "农田水利、农技推广与农业公共资本",
-      linkage: "农业公共资本、农地改良、粮食供给",
-      reviewQuarters: 2,
-      phaseQuarters: 3
+      linkage: "农业公共资本、农地改良、粮食供给"
     },
     {
       key: "industrialInvestment",
@@ -2294,9 +2278,7 @@
       unit: "%",
       defaultValue: 5,
       help: "工厂、矿业、能源与工业公共资本",
-      linkage: "工业公共资本、工业技术、就业与出口",
-      reviewQuarters: 2,
-      phaseQuarters: 3
+      linkage: "工业公共资本、工业技术、就业与出口"
     },
     {
       key: "order",
@@ -2308,9 +2290,7 @@
       unit: "%",
       defaultValue: 2,
       help: "治安、司法与秩序维护",
-      linkage: "压低激进主义、提高稳定；占比过高损伤合法性与支持率",
-      reviewQuarters: 2,
-      phaseQuarters: 3
+      linkage: "压低激进主义、提高稳定；占比过高损伤合法性与支持率"
     }
   ];
 
@@ -2516,7 +2496,7 @@
       title: "五步上手",
       lines: [
         "① 读结构：看闭环、主要矛盾与权力分布。",
-        "② 调预算：税率决定总预算规模，其余九项按总预算占比分配；提交先扣政治资本，经审议通过后分季过渡到目标。",
+        "② 调预算：税率决定总预算规模，其余九项按总预算占比分配；提交扣除政治资本后立即生效。",
         "③ 用工具：{tools} 项政策工具各有政治资本、国库成本与冷却。",
         "④ 推改革：法律 {lawGroups} 组、生产关系 {sectors} 类，同时只能推一项；支持率按政治权力加权，低于 25% 无法启动（政体变更除外）；通过率 10%—90%，失败不退资本并冷却 2 季。",
         "⑤ 看反作用：分配改变收入、财富与组织；科技推高生产力，也让旧关系滞后；场景随年代与制度演化。"
@@ -3501,6 +3481,23 @@
     return { rules, economy, metrics };
   }
 
+  // src/engine/systems/policies.ts
+  function policyKind(def) {
+    return def.category ?? (def.key === "tax" ? "tax" : "budget");
+  }
+  function policyChangeCost(def, from, to, rules) {
+    const span = Math.max(def.max - def.min, 1);
+    const ratio = Math.min(1, Math.abs(to - from) / span);
+    return Math.max(1, Math.round((2 + 9 * ratio) * rules.regime.reformCostMult));
+  }
+  function budgetTargetSum(state, content, overrides = {}) {
+    return content.policies.reduce((sum, def) => {
+      if (policyKind(def) !== "budget") return sum;
+      const value = overrides[def.key] ?? state.policies[def.key] ?? def.defaultValue;
+      return sum + Math.max(0, Number(value) || 0);
+    }, 0);
+  }
+
   // src/engine/identity.ts
   var ERA_LABELS = ["农耕王朝", "早期工业化", "铁路与工厂", "电气与大众社会", "现代转型"];
   var TIERS = {
@@ -3666,8 +3663,6 @@
       gameOver: false,
       ending: null,
       policies: { ...content.defaultPolicies() },
-      policyTargets: { ...content.defaultPolicies() },
-      policyPlans: {},
       policyLocks: {},
       laws: { ...content.defaultLaws() },
       lawCooldowns: {},
@@ -3830,39 +3825,24 @@
     for (const key of Object.keys(state.policies)) {
       if (!content.policyMap[key]) delete state.policies[key];
     }
-    if (!state.policyTargets || typeof state.policyTargets !== "object") state.policyTargets = {};
-    for (const policy of content.policies) {
-      const target = state.policyTargets[policy.key];
-      state.policyTargets[policy.key] = isFiniteNumber(target) ? clamp(target, policy.min, policy.max) : state.policies[policy.key];
-    }
-    for (const key of Object.keys(state.policyTargets)) {
-      if (!content.policyMap[key]) delete state.policyTargets[key];
-    }
-    if (!state.policyPlans || typeof state.policyPlans !== "object") state.policyPlans = {};
-    for (const [key, raw] of Object.entries(state.policyPlans)) {
-      const p = raw;
-      const def = content.policyMap[key];
-      const from = Number(p?.from);
-      const to = Number(p?.to);
-      const remaining = Number(p?.remaining);
-      const valid = !!def && p && (p.phase === "review" || p.phase === "phasein") && Number.isFinite(from) && Number.isFinite(to) && Number.isFinite(remaining) && remaining > 0;
-      if (!valid) {
-        delete state.policyPlans[key];
-        state.policyTargets[key] = state.policies[key];
-        continue;
+    const legacy = state;
+    const legacyPlans = legacy.policyPlans;
+    if (legacyPlans && typeof legacyPlans === "object") {
+      const proposed = { ...state.policies };
+      for (const [key, raw] of Object.entries(legacyPlans)) {
+        const def = content.policyMap[key];
+        const to = Number(raw?.to);
+        if (!def || !Number.isFinite(to)) continue;
+        proposed[key] = clamp(to, def.min, def.max);
       }
-      const plan = state.policyPlans[key];
-      plan.key = key;
-      plan.name = typeof plan.name === "string" && plan.name ? plan.name : def.title;
-      plan.from = clamp(from, def.min, def.max);
-      plan.to = clamp(to, def.min, def.max);
-      plan.remaining = Math.floor(remaining);
-      plan.reviewTotal = Math.max(1, Math.floor(Number(plan.reviewTotal) || 1));
-      plan.phaseTotal = Math.max(1, Math.floor(Number(plan.phaseTotal) || 1));
-      plan.cost = Math.max(0, Number(plan.cost) || 0);
-      plan.passChance = clamp(Number(plan.passChance) || 0.5, 0, 1);
-      plan.submittedTurn = Number.isFinite(plan.submittedTurn) ? plan.submittedTurn : state.turn;
+      let budgetSum = 0;
+      for (const def of content.policies) {
+        if (policyKind(def) === "budget") budgetSum += Math.max(0, proposed[def.key] ?? 0);
+      }
+      if (budgetSum <= 100 + 1e-6) Object.assign(state.policies, proposed);
     }
+    delete legacy.policyPlans;
+    delete legacy.policyTargets;
     if (!state.policyLocks || typeof state.policyLocks !== "object") state.policyLocks = {};
     for (const key of Object.keys(state.policyLocks)) {
       if (!content.policyMap[key]) delete state.policyLocks[key];
@@ -4202,8 +4182,6 @@
       policies[def.key] = Number(value.toFixed(4));
     }
     legacy.policies = policies;
-    legacy.policyTargets = { ...policies };
-    legacy.policyPlans = {};
   }
   function migrateV6ToV7(rawV6State, content) {
     const legacy = cloneRecord(rawV6State);
@@ -4309,16 +4287,6 @@
         warnings.push("未完成的改革引用了已不存在的内容，已取消。");
         state.pendingReform = null;
       }
-    }
-    if (state.policyPlans && typeof state.policyPlans === "object") {
-      for (const key of Object.keys(state.policyPlans)) {
-        if (!content.getPolicy(key)) {
-          delete state.policyPlans[key];
-          warnings.push(`已取消引用未知预算项的待决政策：${key}`);
-        }
-      }
-    } else {
-      state.policyPlans = {};
     }
     if (state.policyLocks && typeof state.policyLocks === "object") {
       for (const key of Object.keys(state.policyLocks)) {
@@ -4479,7 +4447,6 @@
     return hash >>> 0;
   };
   var reformRoll = (seed, turn, kind, key, target) => nextSeed(fnv1a(`${seed}|${turn}|${kind}|${key}|${target}`)) / 4294967296;
-  var policyRoll = (seed, turn, key, target) => nextSeed(fnv1a(`${seed}|${turn}|policy|${key}|${target.toFixed(4)}`)) / 4294967296;
 
   // src/engine/rules/requirements.ts
   function checkRequirements(state, requirements) {
@@ -5501,90 +5468,6 @@
     return { ok: true };
   }
 
-  // src/engine/systems/policies.ts
-  function policyKind(def) {
-    return def.category ?? (def.key === "tax" ? "tax" : "budget");
-  }
-  function policyChangeCost(def, from, to, rules) {
-    const span = Math.max(def.max - def.min, 1);
-    const ratio = Math.min(1, Math.abs(to - from) / span);
-    return Math.max(1, Math.round((2 + 9 * ratio) * rules.regime.reformCostMult));
-  }
-  function policyPassChance(state, def, from, to) {
-    const span = Math.max(def.max - def.min, 1);
-    const ratio = Math.min(1, Math.abs(to - from) / span);
-    return clamp(0.25 + state.admin / 250 + state.legitimacy / 300 + state.stability / 600 - 0.35 * ratio, 0.1, 0.9);
-  }
-  function policyReviewQuarters(def, rules) {
-    return clamp(Math.round((def.reviewQuarters ?? 2) + rules.regime.reformDurationMod), 1, 4);
-  }
-  function policyPhaseQuarters(def, from, to) {
-    const span = Math.max(def.max - def.min, 1);
-    const ratio = Math.min(1, Math.abs(to - from) / span);
-    return clamp(Math.round((def.phaseQuarters ?? 3) + 4 * ratio), 2, 6);
-  }
-  function budgetTargetSum(state, content, overrides = {}) {
-    return content.policies.reduce((sum, def) => {
-      if (policyKind(def) !== "budget") return sum;
-      const value = overrides[def.key] ?? state.policyTargets?.[def.key] ?? state.policies[def.key] ?? def.defaultValue;
-      return sum + Math.max(0, Number(value) || 0);
-    }, 0);
-  }
-  function processPolicyPlans(state, content) {
-    if (!state.policyPlans) return;
-    for (const key of Object.keys(state.policyPlans)) {
-      const plan = state.policyPlans[key];
-      const def = content.getPolicy(key);
-      if (!def) {
-        delete state.policyPlans[key];
-        continue;
-      }
-      plan.remaining -= 1;
-      if (plan.phase === "review") {
-        if (plan.remaining > 0) continue;
-        const roll = policyRoll(state.seed, state.turn, key, plan.to);
-        if (roll < plan.passChance) {
-          plan.phase = "phasein";
-          plan.remaining = plan.phaseTotal;
-          addLog(state, `《${plan.name}》调整通过审议，将用 ${plan.phaseTotal} 季逐步生效。`, "good", {
-            title: `政策审议通过 · ${plan.name}`,
-            category: "fiscal",
-            details: [
-              `现行 ${fmt(plan.from, 1)} → 目标 ${fmt(plan.to, 1)}${def.unit}`,
-              `通过概率 ${Math.round(plan.passChance * 100)}%，判定值 ${fmt(roll, 2)}`,
-              `已耗政治资本 ${plan.cost}；过渡期间政策从原值向目标值平滑移动`
-            ]
-          });
-        } else {
-          addLog(state, `《${plan.name}》调整未获通过，政策维持 ${fmt(plan.from, 1)}${def.unit}。`, "important", {
-            title: `政策调整未通过 · ${plan.name}`,
-            category: "fiscal",
-            details: [
-              `拟调至 ${fmt(plan.to, 1)}${def.unit}；通过概率 ${Math.round(plan.passChance * 100)}%，判定值 ${fmt(roll, 2)}`,
-              `已扣政治资本 ${plan.cost} 不退还；本季起可重新提交`
-            ]
-          });
-          delete state.policyPlans[key];
-          state.policyTargets[key] = state.policies[key];
-        }
-      } else {
-        const total = Math.max(1, plan.phaseTotal);
-        const progress = clamp((total - plan.remaining) / total, 0, 1);
-        state.policies[key] = plan.remaining <= 0 ? plan.to : plan.from + (plan.to - plan.from) * progress;
-        if (plan.remaining <= 0) {
-          state.policies[key] = plan.to;
-          state.policyTargets[key] = plan.to;
-          delete state.policyPlans[key];
-          addLog(state, `《${plan.name}》调整已完全生效：${fmt(plan.to, 1)}${def.unit}。`, "good", {
-            title: `政策生效 · ${plan.name}`,
-            category: "fiscal",
-            details: [`过渡 ${plan.phaseTotal} 季完成；现行值 ${fmt(plan.to, 1)}${def.unit}`]
-          });
-        }
-      }
-    }
-  }
-
   // src/engine/systems/advance.ts
   var WELFARE_BIAS = {
     farmLaborers: 1,
@@ -5870,7 +5753,6 @@
       state.pendingReform.remaining--;
       if (state.pendingReform.remaining <= 0) completeReform(state, content);
     }
-    processPolicyPlans(state, content);
     const settled = settleSnapshot(state, content, prev, prev.gdp);
     const endE = settled.economy;
     const endMetrics = settled.metrics;
@@ -6016,12 +5898,11 @@
     const def = content.getPolicy(key);
     if (!def) return { ok: false, reason: "not_found" };
     if (state.policyLocks?.[key]) return { ok: false, reason: "policy_locked" };
-    if (state.policyPlans?.[key]) return { ok: false, reason: "pending_policy" };
     const raw = Number(value);
     if (!Number.isFinite(raw)) return { ok: false, reason: "not_found" };
     const clamped = Math.max(def.min, Math.min(def.max, raw));
     const snapped = Number((def.min + Math.round((clamped - def.min) / def.step) * def.step).toFixed(4));
-    const current = state.policyTargets?.[key] ?? state.policies[key] ?? def.defaultValue;
+    const current = state.policies[key] ?? def.defaultValue;
     if (Math.abs(snapped - current) < 1e-9) return { ok: false, reason: "same_as_target" };
     if (policyKind(def) === "budget" && budgetTargetSum(state, content, { [key]: snapped }) > 100 + 1e-6) {
       return { ok: false, reason: "budget_exceeded" };
@@ -6030,25 +5911,14 @@
     const cost = policyChangeCost(def, current, snapped, rules);
     if (state.politicalCapital < cost) return { ok: false, reason: "insufficient_capital" };
     state.politicalCapital = Math.max(0, state.politicalCapital - cost);
-    if (!state.policyTargets) state.policyTargets = {};
-    if (!state.policyPlans) state.policyPlans = {};
-    state.policyTargets[key] = snapped;
-    const reviewTotal = policyReviewQuarters(def, rules);
-    const phaseTotal = policyPhaseQuarters(def, current, snapped);
-    state.policyPlans[key] = {
-      key,
-      name: def.title,
-      from: state.policies[key] ?? def.defaultValue,
-      to: snapped,
-      phase: "review",
-      remaining: reviewTotal,
-      reviewTotal,
-      phaseTotal,
-      cost,
-      passChance: policyPassChance(state, def, current, snapped),
-      submittedTurn: state.turn
-    };
-    return { ok: true, notifications: [`已提交《${def.title}》调整，扣除政治资本 ${cost}`] };
+    state.policies[key] = snapped;
+    const digits = def.step < 1 ? 1 : 0;
+    addLog(state, `《${def.title}》由 ${fmt(current, digits)}${def.unit} 调整为 ${fmt(snapped, digits)}${def.unit}，立即生效。`, "good", {
+      title: `预算调整 · ${def.title}`,
+      category: "fiscal",
+      details: [`扣除政治资本 ${cost}；调整后数值立即参与下一季经济演算`]
+    });
+    return { ok: true, notifications: [`《${def.title}》已调整为 ${fmt(snapped, digits)}${def.unit}，扣除政治资本 ${cost}`] };
   }
   function commandSetPolicyLock(state, key, locked, content) {
     const def = content.getPolicy(key);
@@ -6607,7 +6477,7 @@
           { label: "合计", value: P2(e.stateProfit) }
         ]);
       case "fin:expenses":
-        return make(key, "财政支出", P2(e.expenses), "百万元", "法定债务付息 + 各预算项支出；总预算 = 名义生产总值 × 税率 + 国营上缴，各项占总预算比例之和不足 100% 时留存国库", "总预算先付息，再按九类支出占总预算比例分配；过渡期超额时按比例压缩。", [
+        return make(key, "财政支出", P2(e.expenses), "百万元", "法定债务付息 + 各预算项支出；总预算 = 名义生产总值 × 税率 + 国营上缴，各项占总预算比例之和不足 100% 时留存国库", "总预算先付息，再按九类支出占总预算比例分配；各项占比合计超过 100% 时按比例压缩。", [
           { label: "法定总预算", value: P2(e.totalBudget), note: `名义生产总值 × ${state.policies.tax}% + 国营上缴 ${P2(e.stateProfit)}` },
           { label: "债务利息", value: P2(e.spending.interest), note: "法定优先项：债务 × 1.5%/季" },
           { label: "行政与治理", value: P2(e.spending.admin), note: `占总预算 ${state.policies.admin}%` },
@@ -6717,7 +6587,7 @@
           `${val}${def.unit}`,
           `范围 ${def.min}—${def.max}${def.unit}`,
           policyKind(def) === "tax" ? "税率决定法定总预算规模，实际征收受税制与效率影响。" : `占总预算 ${val}%，${def.help}`,
-          `${def.linkage ?? def.help}。提交调整立即扣政治资本，先经审议判定，通过后再分季过渡；可锁定防误触。`,
+          `${def.linkage ?? def.help}。提交调整立即扣政治资本并立即生效；可锁定防误触。`,
           eMap[policyKey] ?? []
         );
       }
@@ -7382,17 +7252,11 @@
   function policyControlHTML(def, state) {
     const key = def.key;
     const current = state.policies[key] ?? def.defaultValue;
-    const target = state.policyTargets?.[key] ?? current;
-    const plan = state.policyPlans?.[key];
     const locked = !!state.policyLocks?.[key];
-    const disabled = locked || !!plan;
+    const disabled = locked;
     const step = def.step < 1 ? 1 : 0;
-    const value = plan ? target : current;
     const isBudget = (def.category ?? (key === "tax" ? "tax" : "budget")) === "budget";
-    const progress = plan ? plan.phase === "review" ? Math.max(0, (plan.reviewTotal - plan.remaining) / Math.max(plan.reviewTotal, 1) * 100) : Math.max(0, (plan.phaseTotal - plan.remaining) / Math.max(plan.phaseTotal, 1) * 100) : 0;
-    const status = plan ? `<div class="pending policy-status"><div style="display:flex;justify-content:space-between;gap:8px"><strong>${plan.phase === "review" ? "审议中" : "过渡生效中"} · ${esc(plan.name)}</strong><span class="small">${plan.phase === "review" ? `剩 ${plan.remaining} 季` : `剩 ${plan.remaining} 季 · ${Math.round(progress)}%`}</span></div>${bar(progress, plan.phase === "review" ? "amber" : "")}<div class="tiny muted" style="margin-top:4px">现行 ${fmt(current, step)}${esc(def.unit)} → 目标 ${fmt(plan.to, step)}${esc(def.unit)} · 通过率 ${Math.round(plan.passChance * 100)}% · 已付政治资本 ${plan.cost}</div></div>` : "";
-    const hint = plan ? plan.phase === "review" ? "审议期间现行值不变；未通过则维持原值且不退政治资本。" : "过渡期每季向目标值移动一部分。" : "";
-    return `<div class="policy ${locked ? "locked" : ""}" data-policy-card="${esc(key)}"><div class="policy-head"><div><strong>${esc(def.title)} ${explainBtn(`policy:${def.key}`)}${isBudget ? ' <span class="tiny muted">占总预算</span>' : ' <span class="tiny muted">税率</span>'}</strong><div class="tiny muted">${esc(def.help)}</div></div><div class="policy-controls"><input class="policy-num" type="number" min="${def.min}" max="${def.max}" step="${def.step}" value="${value}" data-policy-num="${esc(def.key)}" aria-label="${esc(def.title)}数值" ${disabled ? "disabled" : ""}><span class="small muted">${esc(def.unit)}</span><button type="button" class="lock-btn ${locked ? "locked" : ""}" data-action="toggle-policy-lock" data-policy="${esc(def.key)}" aria-pressed="${locked}" title="${locked ? "点击解锁" : "锁定防止误触"}">${locked ? "已锁定" : "锁定"}</button></div></div><input type="range" min="${def.min}" max="${def.max}" step="${def.step}" value="${value}" data-policy="${esc(def.key)}" aria-label="${esc(def.title)}" ${disabled ? "disabled" : ""}><div class="range-labels"><span>${fmt(def.min, step)}${esc(def.unit)}</span><span id="policy-value-${esc(def.key)}" class="policy-value-inline">${fmt(current, step)}${esc(def.unit)}${plan ? `（目标 ${fmt(plan.to, step)}${esc(def.unit)}）` : ""}</span><span>${fmt(def.max, step)}${esc(def.unit)}</span></div><div class="tiny muted" id="policy-hint-${esc(def.key)}">${hint}</div><div class="policy-submit-row"><button type="button" class="btn btn-small ${disabled ? "" : "btn-dark"}" data-action="submit-policy" data-policy="${esc(def.key)}" ${disabled ? "disabled" : ""}>${plan ? plan.phase === "review" ? "审议中" : "过渡中" : "提交调整"}</button></div>${status}</div>`;
+    return `<div class="policy ${locked ? "locked" : ""}" data-policy-card="${esc(key)}"><div class="policy-head"><div><strong>${esc(def.title)} ${explainBtn(`policy:${def.key}`)}${isBudget ? ' <span class="tiny muted">占总预算</span>' : ' <span class="tiny muted">税率</span>'}</strong><div class="tiny muted">${esc(def.help)}</div></div><div class="policy-controls"><input class="policy-num" type="number" min="${def.min}" max="${def.max}" step="${def.step}" value="${current}" data-policy-num="${esc(def.key)}" aria-label="${esc(def.title)}数值" ${disabled ? "disabled" : ""}><span class="small muted">${esc(def.unit)}</span><button type="button" class="lock-btn ${locked ? "locked" : ""}" data-action="toggle-policy-lock" data-policy="${esc(def.key)}" aria-pressed="${locked}" title="${locked ? "点击解锁" : "锁定防止误触"}">${locked ? "已锁定" : "锁定"}</button></div></div><input type="range" min="${def.min}" max="${def.max}" step="${def.step}" value="${current}" data-policy="${esc(def.key)}" aria-label="${esc(def.title)}" ${disabled ? "disabled" : ""}><div class="range-labels"><span>${fmt(def.min, step)}${esc(def.unit)}</span><span id="policy-value-${esc(def.key)}" class="policy-value-inline">${fmt(current, step)}${esc(def.unit)}</span><span>${fmt(def.max, step)}${esc(def.unit)}</span></div><div class="tiny muted" id="policy-hint-${esc(def.key)}"></div><div class="policy-submit-row"><button type="button" class="btn btn-small ${disabled ? "" : "btn-dark"}" data-action="submit-policy" data-policy="${esc(def.key)}" ${disabled ? "disabled" : ""}>提交调整</button></div></div>`;
   }
   function toolCardHTML(tool, ctx) {
     const { state, snapshot, content, ui } = ctx;
@@ -7420,9 +7284,9 @@
     const regimeLaw = content.getLaw("polity", state.laws.polity);
     const identity = resolveIdentity(state, content);
     return `<div class="section-intro"><div><h2>财政、分配与人口</h2><p>${esc(identity.ministries.finance)}掌预算，${esc(identity.ministries.labor)}与${esc(identity.ministries.welfare)}分理劳工福利；税率决定总预算规模，九项支出按总预算占比分配。</p></div>${badge(`按当前生效设置预计净额 ${e.treasuryNet >= 0 ? "+" : ""}${fmt(e.treasuryNet)}`, e.treasuryNet >= 0 ? "good" : "bad")}</div>
-    <div class="grid-2"><div class="card"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG("coin")}</span><h3>预算杠杆</h3></div><span class="small muted">税率定规模 · 九项按占比</span></div><div class="tiny muted" style="margin-bottom:8px">提交即扣政治资本，审议通过后分季过渡；未通过不退资本。</div><div class="policy-grid">
+    <div class="grid-2"><div class="card"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG("coin")}</span><h3>预算杠杆</h3></div><span class="small muted">税率定规模 · 九项按占比</span></div><div class="tiny muted" style="margin-bottom:8px">提交即扣政治资本并立即生效；可锁定防误触。</div><div class="policy-grid">
       ${content.policies.map((p) => policyControlHTML(p, state)).join("")}
-    </div><div class="budget" id="budget-preview">${budgetPreviewHTML(e)}</div><div class="tiny muted" id="budget-draft-note" style="margin-top:6px">按当前生效值试算；拖动草稿仅预览，提交后生效。</div></div>
+    </div><div class="budget" id="budget-preview">${budgetPreviewHTML(e)}</div><div class="tiny muted" id="budget-draft-note" style="margin-top:6px">草稿仅预览；提交后立即生效。</div></div>
     <div class="card card-flat"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG("chart")}</span><h3>财政与分配</h3></div>${badge(`基尼 ${fmt(m.gini, 2)}`, m.gini > 0.42 ? "bad" : "neutral")}</div>
       <div class="metric-row"><span class="muted">人口 / 人均生产总值</span><strong>${fmt(m.population, 0)} 万 / ${fmt(m.gdp * 100 / Math.max(m.population, 1), 0)} 元 ${explainBtn("kpi:living")}</strong></div>
       <div class="metric-row"><span class="muted">国库 / 债务 ${explainBtn("fin:debt")}</span><strong>${fmt(state.treasury)} / ${fmt(state.debt)}</strong></div>
@@ -8015,10 +7879,8 @@
         return "请先查阅本季施政报告";
       case "pending_reform":
         return "已有改革正在推行";
-      case "pending_policy":
-        return "该政策已有待决调整，请等待审议或过渡完成";
       case "same_as_target":
-        return "目标值与当前目标相同";
+        return "数值与当前生效值相同";
       case "budget_exceeded":
         return "预算占比合计超过 100%";
       case "policy_locked":
@@ -8301,7 +8163,7 @@
         const res = commandSetPolicy(state, key, Number(raw), content);
         if (res.ok) {
           store.refresh({ persist: true });
-          toast(res.notifications?.[0] ?? "政策调整已提交审议");
+          toast(res.notifications?.[0] ?? "预算已调整并立即生效");
         } else {
           toast(failText(res.reason));
           store.refresh();
@@ -8345,27 +8207,23 @@
       if (range) range.value = String(value);
       if (num && document.activeElement !== num) num.value = String(value);
       const current = state.policies[key] ?? def.defaultValue;
-      const target = state.policyTargets?.[key] ?? current;
       const rules = resolveRules(state, content);
       const drafts = collectEnabledDrafts();
       let budgetSum = 0;
       for (const p of content.policies) {
         if (policyKind(p) !== "budget") continue;
         const el = document.querySelector(`input[type="range"][data-policy="${p.key}"]`);
-        budgetSum += el ? Number(el.value) : state.policyTargets?.[p.key] ?? state.policies[p.key] ?? p.defaultValue;
+        budgetSum += el ? Number(el.value) : state.policies[p.key] ?? p.defaultValue;
       }
       const overBudget = policyKind(def) === "budget" && budgetSum > 100 + 1e-6;
-      const changed = Math.abs(value - target) > 1e-9;
-      const cost = policyChangeCost(def, target, value, rules);
-      const chance = policyPassChance(state, def, target, value);
-      const review = policyReviewQuarters(def, rules);
-      const phase = policyPhaseQuarters(def, target, value);
+      const changed = Math.abs(value - current) > 1e-9;
+      const cost = policyChangeCost(def, current, value, rules);
       const hint = document.getElementById(`policy-hint-${key}`);
       if (hint) {
-        hint.textContent = overBudget ? `预算占比合计 ${fmt(budgetSum, 1)}%，超过 100%，请先下调其他支出项。` : !changed ? `现行 ${fmt(current, 1)}${def.unit}，目标 ${fmt(target, 1)}${def.unit}；拖动后提交。` : `草稿：${fmt(target, 1)}${def.unit} → ${fmt(value, 1)}${def.unit}；预计扣政治资本 ${cost}，通过率 ${Math.round(chance * 100)}%，审议 ${review} 季${chance > 0 ? `，通过后过渡 ${phase} 季` : ""}。`;
+        hint.textContent = overBudget ? `预算占比合计 ${fmt(budgetSum, 1)}%，超过 100%，请先下调其他支出项。` : !changed ? `现行 ${fmt(current, 1)}${def.unit}；拖动后提交。` : `草稿：现行 ${fmt(current, 1)}${def.unit} → ${fmt(value, 1)}${def.unit}；预计扣政治资本 ${cost}，提交后立即生效。`;
       }
       const submit = document.querySelector(`button[data-action="submit-policy"][data-policy="${key}"]`);
-      if (submit) submit.disabled = !changed || overBudget || !!state.policyLocks?.[key] || !!state.policyPlans?.[key];
+      if (submit) submit.disabled = !changed || overBudget || !!state.policyLocks?.[key];
       refreshBudgetPreview(drafts);
       const note = document.getElementById("budget-draft-note");
       if (note) note.textContent = `草稿试算：预算占比合计 ${fmt(budgetSum, 1)}%${overBudget ? "（超额，无法提交）" : ""}。`;

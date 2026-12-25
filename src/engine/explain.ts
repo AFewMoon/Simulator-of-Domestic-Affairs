@@ -537,7 +537,7 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
         { label: '合计', value: P(e.stateProfit) }
       ]);
     case 'fin:expenses':
-      return make(key, '财政支出', P(e.expenses), '百万元', '法定债务付息 + 各预算项支出；总预算 = 名义生产总值 × 税率 + 国营上缴，各项占总预算比例之和不足 100% 时留存国库', '总预算先付息，再按九类支出占总预算比例分配；过渡期超额时按比例压缩。', [
+      return make(key, '财政支出', P(e.expenses), '百万元', '法定债务付息 + 各预算项支出；总预算 = 名义生产总值 × 税率 + 国营上缴，各项占总预算比例之和不足 100% 时留存国库', '总预算先付息，再按九类支出占总预算比例分配；各项占比合计超过 100% 时按比例压缩。', [
         { label: '法定总预算', value: P(e.totalBudget), note: `名义生产总值 × ${state.policies.tax}% + 国营上缴 ${P(e.stateProfit)}` },
         { label: '债务利息', value: P(e.spending.interest), note: '法定优先项：债务 × 1.5%/季' },
         { label: '行政与治理', value: P(e.spending.admin), note: `占总预算 ${state.policies.admin}%` },
@@ -645,7 +645,7 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
       };
       return make(key, `政策 · ${def.title}`, `${val}${def.unit}`, `范围 ${def.min}—${def.max}${def.unit}`,
         policyKind(def) === 'tax' ? '税率决定法定总预算规模，实际征收受税制与效率影响。' : `占总预算 ${val}%，${def.help}`,
-        `${def.linkage ?? def.help}。提交调整立即扣政治资本，先经审议判定，通过后再分季过渡；可锁定防误触。`, eMap[policyKey] ?? []);
+        `${def.linkage ?? def.help}。提交调整立即扣政治资本并立即生效；可锁定防误触。`, eMap[policyKey] ?? []);
     }
   }
 

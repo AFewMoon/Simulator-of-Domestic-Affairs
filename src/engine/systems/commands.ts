@@ -8,9 +8,9 @@ import { startReform } from './reforms';
 import { commandChoosePromise as choosePromise, commandDismissReport as dismissReport } from './report';
 import { useTool } from './tools';
 import { resolveRules } from '../rules/modifiers';
-import {
-  budgetTargetSum, policyChangeCost, policyKind, policyPassChance, policyPhaseQuarters, policyReviewQuarters
-} from './policies';
+import { addLog } from '../state';
+import { fmt } from '../../shared/format';
+import { budgetTargetSum, policyChangeCost, policyKind } from './policies';
 
 export const commandAdvanceTurn = (state: GameState, content: ContentRegistry): CommandResult =>
   advanceQuarter(state, content);
@@ -57,12 +57,11 @@ export function commandSetPolicy(
   const def = content.getPolicy(key);
   if (!def) return { ok: false, reason: 'not_found' };
   if (state.policyLocks?.[key]) return { ok: false, reason: 'policy_locked' };
-  if (state.policyPlans?.[key]) return { ok: false, reason: 'pending_policy' };
   const raw = Number(value);
   if (!Number.isFinite(raw)) return { ok: false, reason: 'not_found' };
   const clamped = Math.max(def.min, Math.min(def.max, raw));
   const snapped = Number((def.min + Math.round((clamped - def.min) / def.step) * def.step).toFixed(4));
-  const current = state.policyTargets?.[key] ?? state.policies[key] ?? def.defaultValue;
+  const current = state.policies[key] ?? def.defaultValue;
   if (Math.abs(snapped - current) < 1e-9) return { ok: false, reason: 'same_as_target' };
   if (policyKind(def) === 'budget' && budgetTargetSum(state, content, { [key]: snapped }) > 100 + 1e-6) {
     return { ok: false, reason: 'budget_exceeded' };
@@ -71,25 +70,14 @@ export function commandSetPolicy(
   const cost = policyChangeCost(def, current, snapped, rules);
   if (state.politicalCapital < cost) return { ok: false, reason: 'insufficient_capital' };
   state.politicalCapital = Math.max(0, state.politicalCapital - cost);
-  if (!state.policyTargets) state.policyTargets = {};
-  if (!state.policyPlans) state.policyPlans = {};
-  state.policyTargets[key] = snapped;
-  const reviewTotal = policyReviewQuarters(def, rules);
-  const phaseTotal = policyPhaseQuarters(def, current, snapped);
-  state.policyPlans[key] = {
-    key,
-    name: def.title,
-    from: state.policies[key] ?? def.defaultValue,
-    to: snapped,
-    phase: 'review',
-    remaining: reviewTotal,
-    reviewTotal,
-    phaseTotal,
-    cost,
-    passChance: policyPassChance(state, def, current, snapped),
-    submittedTurn: state.turn
-  };
-  return { ok: true, notifications: [`已提交《${def.title}》调整，扣除政治资本 ${cost}`] };
+  state.policies[key] = snapped;
+  const digits = def.step < 1 ? 1 : 0;
+  addLog(state, `《${def.title}》由 ${fmt(current, digits)}${def.unit} 调整为 ${fmt(snapped, digits)}${def.unit}，立即生效。`, 'good', {
+    title: `预算调整 · ${def.title}`,
+    category: 'fiscal',
+    details: [`扣除政治资本 ${cost}；调整后数值立即参与下一季经济演算`]
+  });
+  return { ok: true, notifications: [`《${def.title}》已调整为 ${fmt(snapped, digits)}${def.unit}，扣除政治资本 ${cost}`] };
 }
 
 export function commandSetPolicyLock(

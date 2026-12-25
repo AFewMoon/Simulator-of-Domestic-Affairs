@@ -5,7 +5,7 @@ import {
   canUseTool, commandAdvanceTurn, commandChoosePromise, commandDismissReport, commandResearchTech, commandResolveEvent,
   commandSetPolicy, commandSetPolicyLock, commandSettle, commandStartReform, commandUseTool, completeReform, computeEconomy,
   createInitialState, effectiveWageShare, evaluateCondition, explainMetric, finishGame, maybeGenerateReport, recalculateSnapshot, reformCost,
-  reformPassChance, reformRoll, processPolicyPlans, policyRoll, REFORM_PASS_CHANCE_MAX, REFORM_PASS_CHANCE_MIN,
+  reformPassChance, reformRoll, REFORM_PASS_CHANCE_MAX, REFORM_PASS_CHANCE_MIN,
   REFORM_SUPPORT_FLOOR, reformSupportFloor, resolveIdentity, diffIdentity, resolveRules, selectSnapshot, supportFor, techPointGain, toolCost, type GameState
 } from '../../src/engine/index';
 import { describeEventChoice } from '../../src/content/format';
@@ -400,76 +400,53 @@ test('policy toolbox: six tools, costs, cooldown, target group and special limit
   }
 });
 
-test('fiscal policy proposals: deduct capital, wait for review, then phase in', () => {
+test('fiscal policy changes: deduct capital and take effect immediately', () => {
   const s = fresh({ politicalCapital: 80 });
   const pc0 = s.politicalCapital;
+  const budgetBefore = computeEconomy(s, registry, resolveRules(s, registry)).totalBudget;
   assert.equal(commandSetPolicy(s, 'tax', 25, registry).ok, true);
-  assert.equal(s.policies.tax, 18, 'effective rate does not change immediately');
-  assert.equal(s.policyTargets.tax, 25, 'target is recorded');
+  assert.equal(s.policies.tax, 25, 'effective rate changes immediately');
   assert.ok(s.politicalCapital < pc0, 'political capital deducted on submission');
-  assert.equal(s.policyPlans.tax.phase, 'review');
-  assert.equal(s.policyPlans.tax.remaining, 2);
-  assert.equal(commandSetPolicy(s, 'tax', 28, registry).reason, 'pending_policy');
-  assert.equal(commandSetPolicy(s, 'tax', 25, registry).reason, 'pending_policy');
+  assert.equal('policyTargets' in s, false, 'no target field');
+  assert.equal('policyPlans' in s, false, 'no pending plan field');
+  assert.ok(s.logs.some((l) => l.title.includes('预算调整') && l.text.includes('立即生效')), 'adjustment logged');
+  const budgetAfter = computeEconomy(s, registry, resolveRules(s, registry)).totalBudget;
+  assert.ok(budgetAfter > budgetBefore, 'new tax rate feeds economy immediately');
+
+  const pc1 = s.politicalCapital;
+  assert.equal(commandSetPolicy(s, 'tax', 25, registry).reason, 'same_as_target');
+  assert.equal(s.politicalCapital, pc1, 'same-value submission costs nothing');
   assert.equal(commandSetPolicy(s, 'education', Number.NaN, registry).ok, false);
   assert.equal(commandSetPolicy(s, 'unknown', 1, registry).ok, false);
+
   assert.equal(commandSetPolicyLock(s, 'tax', true, registry).ok, true);
   assert.equal(s.policyLocks.tax, true);
-
-  // 强制通过并走完审议与过渡。
-  s.policyPlans.tax.passChance = 1;
-  processPolicyPlans(s, registry);
-  assert.equal(s.policies.tax, 18, 'review still pending after one quarter');
-  processPolicyPlans(s, registry);
-  assert.equal(s.policyPlans.tax.phase, 'phasein', 'review passed');
-  assert.equal(s.policies.tax, 18, 'phase-in starts next quarter');
-  const totalSteps = s.policyPlans.tax.phaseTotal;
-  for (let i = 0; i < totalSteps; i++) processPolicyPlans(s, registry);
-  assert.equal(s.policies.tax, 25);
-  assert.equal(s.policyTargets.tax, 25);
-  assert.equal(s.policyPlans.tax, undefined);
-  const locked = commandSetPolicy(s, 'tax', 20, registry);
-  assert.equal(locked.ok, false);
-  assert.equal(locked.reason, 'policy_locked');
+  assert.equal(commandSetPolicy(s, 'tax', 20, registry).reason, 'policy_locked');
   assert.equal(s.policies.tax, 25, 'locked policy unchanged');
   assert.equal(commandSetPolicyLock(s, 'tax', false, registry).ok, true);
-  const pc1 = s.politicalCapital;
+  const pc2 = s.politicalCapital;
   assert.equal(commandSetPolicy(s, 'tax', 20, registry).ok, true);
-  assert.ok(s.politicalCapital < pc1);
+  assert.equal(s.policies.tax, 20);
+  assert.ok(s.politicalCapital < pc2);
 });
 
-test('fiscal policy proposals: failure keeps the old level and consumes the capital', () => {
+test('fiscal policy changes: budget cap, tax exclusion and insufficient capital', () => {
   const s = fresh({ politicalCapital: 80 });
-  const eduBefore = s.policies.education;
-  assert.equal(commandSetPolicy(s, 'education', 12, registry).ok, true);
-  const cost = s.policyPlans.education.cost;
-  const pcAfterSubmit = s.politicalCapital;
-  s.policyPlans.education.passChance = 0;
-  processPolicyPlans(s, registry);
-  processPolicyPlans(s, registry);
-  assert.equal(s.policyPlans.education, undefined);
-  assert.equal(s.policies.education, eduBefore, 'rejected change leaves effective policy unchanged');
-  assert.equal(s.policyTargets.education, eduBefore, 'target rolls back');
-  assert.equal(s.politicalCapital, pcAfterSubmit, 'capital is not refunded on failure');
-  assert.ok(cost > 0);
-  assert.ok(s.logs.some((l) => l.title.includes('政策调整未通过')), 'rejection logged');
-});
-
-test('fiscal policy proposals: budget cap, lock and deterministic roll', () => {
-  const s = fresh();
-  s.policyTargets = {
-    ...s.policyTargets,
+  s.policies = {
+    ...s.policies,
     admin: 41, education: 25, research: 5, health: 5, welfare: 5, infrastructure: 5,
     agriInvestment: 4, industrialInvestment: 4, order: 2
   };
-  s.policies = { ...s.policyTargets };
   assert.equal(commandSetPolicy(s, 'education', 30, registry).reason, 'budget_exceeded');
-  assert.equal(s.policyTargets.education, 25, 'over-budget target is not stored');
-  const a = policyRoll(123, 40, 'tax', 25);
-  const b = policyRoll(123, 40, 'tax', 25);
-  assert.equal(a, b);
-  assert.ok(a >= 0 && a < 1);
-  assert.notEqual(policyRoll(123, 41, 'tax', 25), a);
+  assert.equal(s.policies.education, 25, 'over-budget adjustment is not applied');
+  assert.equal(s.politicalCapital, 80, 'rejected adjustment costs no capital');
+  assert.equal(commandSetPolicy(s, 'tax', 30, registry).ok, true, 'tax rate does not consume the 100% budget cap');
+  assert.equal(s.policies.tax, 30);
+
+  const poor = fresh({ politicalCapital: 0 });
+  const eduBefore = poor.policies.education;
+  assert.equal(commandSetPolicy(poor, 'education', 12, registry).reason, 'insufficient_capital');
+  assert.equal(poor.policies.education, eduBefore);
 });
 
 test('reforms, cooldowns, wage share and quarter-end snapshot consistency', () => {

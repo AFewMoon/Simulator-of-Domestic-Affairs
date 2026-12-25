@@ -25,7 +25,6 @@ test('v2.7 tech pacing: slower accumulation, mid-game spread and no early tier-8
 
   const funded = createInitialState(content);
   Object.assign(funded.policies, { education: 30, research: 20 });
-  funded.policyTargets = { ...funded.policies };
   const fundedGain = techPointGain(funded, resolveRules(funded, content));
   assert.ok(fundedGain > initialGain * 1.6, '高教育/科研预算应明显提高科技点产出');
 

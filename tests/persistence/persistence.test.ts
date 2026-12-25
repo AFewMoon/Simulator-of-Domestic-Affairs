@@ -10,7 +10,7 @@ import {
   isLegacyV3Save, isLegacyV4Envelope, isLegacyV5Envelope, isLegacyV6Envelope, isSaveEnvelope, reconcileState,
   migrateV3ToV5, migrateV4ToV5, migrateV5ToV6, migrateV6ToV7
 } from '../../src/persistence/index';
-import { commandAdvanceTurn, commandResolveEvent, commandSetPolicy, commandUseTool, createInitialState, processPolicyPlans, selectSnapshot } from '../../src/engine/index';
+import { commandAdvanceTurn, commandResolveEvent, commandSetPolicy, commandUseTool, createInitialState, selectSnapshot } from '../../src/engine/index';
 import type { GameState } from '../../src/engine/index';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -83,8 +83,8 @@ test('v3 save migrates to v7: 7 groups at 64.8M, polity/tax/expression mapping, 
   assert.equal(s.railLevel, 0);
   assert.deepEqual(s.policyLocks, {});
   assert.deepEqual(s.toolHistory, []);
-  assert.deepEqual(s.policyTargets, s.policies);
-  assert.deepEqual(s.policyPlans, {});
+  assert.equal('policyTargets' in (s as unknown as Record<string, unknown>), false);
+  assert.equal('policyPlans' in (s as unknown as Record<string, unknown>), false);
   assert.ok(s.policies.agriInvestment >= 0 && s.policies.industrialInvestment >= 0);
   assert.equal('publicInvestment' in s.policies, false);
   assert.equal('investmentAg' in s.policies, false);
@@ -257,7 +257,12 @@ test('reconcileState aligns v7 state after content removal, validates tools/lock
   (state.sectors as unknown as Record<string, unknown>).unknownSector = { relation: 'x', tech: 1, capital: 1, price: 1, stock: 1 };
   state.sectors.industry.relation = 'removedRelation';
   state.policyLocks = { tax: true, removedPolicy: true };
-  state.policyPlans = { tax: { key: 'tax', name: '综合税率', from: 18, to: 25, phase: 'review', remaining: 2, reviewTotal: 2, phaseTotal: 3, cost: 3, passChance: 0.5, submittedTurn: 0 }, removedPolicy: { key: 'removedPolicy', name: 'x', from: 1, to: 2, phase: 'review', remaining: 1, reviewTotal: 1, phaseTotal: 2, cost: 1, passChance: 0.5, submittedTurn: 0 } };
+  const legacyState = state as unknown as Record<string, any>;
+  legacyState.policyTargets = { ...state.policies, tax: 25, removedPolicy: 1 };
+  legacyState.policyPlans = {
+    tax: { key: 'tax', name: '综合税率', from: 18, to: 25, phase: 'review', remaining: 2, reviewTotal: 2, phaseTotal: 3, cost: 3, passChance: 0.5, submittedTurn: 0 },
+    removedPolicy: { key: 'removedPolicy', name: 'x', from: 1, to: 2, phase: 'review', remaining: 1, reviewTotal: 1, phaseTotal: 2, cost: 1, passChance: 0.5, submittedTurn: 0 }
+  };
   state.lawCooldowns = { education: 3, removedLawGroup: 3 };
   state.relationCooldowns = { agriculture: 2, removedSector: 2 };
   state.toolCooldowns = { exportPromo: 2, removedTool: 2 };
@@ -306,9 +311,9 @@ test('reconcileState aligns v7 state after content removal, validates tools/lock
   assert.equal('unknownSector' in (state.sectors as unknown as Record<string, unknown>), false);
   assert.equal(state.sectors.industry.relation, 'workshop');
   assert.deepEqual(state.policyLocks, { tax: true });
-  assert.equal(state.policyPlans.tax?.key, 'tax');
-  assert.equal('removedPolicy' in state.policyPlans, false);
-  assert.ok(Array.isArray(state.policyTargets ? Object.keys(state.policyTargets) : null));
+  assert.equal(state.policies.tax, 25, 'legacy pending plan target applied immediately on load');
+  assert.equal('policyPlans' in (state as unknown as Record<string, unknown>), false);
+  assert.equal('policyTargets' in (state as unknown as Record<string, unknown>), false);
   assert.deepEqual(state.lawCooldowns, { education: 3 });
   assert.deepEqual(state.relationCooldowns, { agriculture: 2 });
   assert.deepEqual(state.toolCooldowns, { exportPromo: 2 });
@@ -319,7 +324,7 @@ test('reconcileState aligns v7 state after content removal, validates tools/lock
   assert.equal(commandAdvanceTurn(state, content).ok, true);
 });
 
-test('v6 envelope migrates to v7: GDP-ratio policies convert to budget shares, targets and plans initialized', () => {
+test('v6 envelope migrates to v7: GDP-ratio policies convert to budget shares', () => {
   const base = createInitialState(content);
   const v6State: Record<string, any> = JSON.parse(JSON.stringify(base));
   v6State.schemaVersion = 6;
@@ -347,8 +352,8 @@ test('v6 envelope migrates to v7: GDP-ratio policies convert to budget shares, t
   assert.equal('investmentAg' in s.policies, false);
   const budgetSum = Object.entries(s.policies).reduce((sum, [k, v]) => sum + (k === 'tax' ? 0 : v), 0);
   assert.ok(budgetSum <= 100 + 1e-6, 'budget shares ≤ 100, got ' + budgetSum);
-  assert.deepEqual(s.policyTargets, s.policies);
-  assert.deepEqual(s.policyPlans, {});
+  assert.equal('policyTargets' in (s as unknown as Record<string, unknown>), false);
+  assert.equal('policyPlans' in (s as unknown as Record<string, unknown>), false);
   const stored = JSON.parse(storage.getItem(SAVE_KEY_V7) || 'null');
   assert.equal(isSaveEnvelope(stored), true);
   assert.equal(stored.schemaVersion, 7);
@@ -375,35 +380,37 @@ test('old v6 save without election law loads with default none; unknown election
   assert.equal(loaded!.migratedFrom, 'v6');
   assert.equal(loaded!.state.laws.election, 'none');
   assert.ok(Math.abs(loaded!.state.groups.farmLaborers.pop - 2850) < 1e-9);
-  assert.ok(loaded!.state.policyPlans && Object.keys(loaded!.state.policyPlans).length === 0);
+  assert.equal('policyPlans' in (loaded!.state as unknown as Record<string, unknown>), false);
+  assert.equal('policyTargets' in (loaded!.state as unknown as Record<string, unknown>), false);
 
   loaded!.state.laws.election = 'removedElection';
   const warnings = reconcileState(loaded!.state, content);
   assert.equal(loaded!.state.laws.election, 'none');
   assert.ok(warnings.some((w) => /选举|election|法律/.test(w)), 'warnings=' + warnings.join(' | '));
 });
-test('v7 save round-trip preserves pending policy plans and review can resume after reload', () => {
+test('v7 save round-trip keeps immediate policy change and normalizes legacy pending plans to target', () => {
   const storage = createMemoryStorage();
   const repo = createSaveRepository(storage, content);
   const s = createInitialState(content);
   s.politicalCapital = 80;
   assert.equal(commandSetPolicy(s, 'tax', 25, content).ok, true);
-  assert.equal(s.policyPlans.tax.phase, 'review');
+  assert.equal(s.policies.tax, 25, 'changed immediately before save');
   repo.save(s);
   const loaded = repo.load();
   assert.ok(loaded);
   assert.equal(loaded!.migratedFrom, undefined);
-  const r = loaded!.state;
-  assert.equal(r.policyPlans.tax.key, 'tax');
-  assert.equal(r.policyPlans.tax.to, 25);
-  assert.equal(r.policyTargets.tax, 25);
-  assert.equal(r.policies.tax, 18);
-  r.policyPlans.tax.passChance = 1;
-  processPolicyPlans(r, content);
-  processPolicyPlans(r, content);
-  assert.equal(r.policyPlans.tax.phase, 'phasein');
-  const steps = r.policyPlans.tax.phaseTotal;
-  for (let i = 0; i < steps; i++) processPolicyPlans(r, content);
-  assert.equal(r.policies.tax, 25);
-  assert.equal(r.policyPlans.tax, undefined);
+  assert.equal(loaded!.state.policies.tax, 25);
+  assert.equal('policyPlans' in (loaded!.state as unknown as Record<string, unknown>), false);
+
+  // 旧版 v7 存档若仍带审议/过渡方案，读取后应直接落地为目标值并清除旧字段。
+  const legacy = JSON.parse(JSON.stringify(s)) as Record<string, any>;
+  legacy.policies.tax = 18;
+  legacy.policyTargets = { ...legacy.policies, tax: 25 };
+  legacy.policyPlans = { tax: { key: 'tax', name: '综合税率', from: 18, to: 25, phase: 'phasein', remaining: 2, reviewTotal: 2, phaseTotal: 3, cost: 3, passChance: 1, submittedTurn: 0 } };
+  storage.setItem(SAVE_KEY_V7, JSON.stringify({ format: SAVE_FORMAT, schemaVersion: 7, savedAt: new Date().toISOString(), content: { id: 'base', version: '2.7.0' }, state: legacy }));
+  const old = repo.load();
+  assert.ok(old);
+  assert.equal(old!.state.policies.tax, 25, 'legacy in-flight plan lands on target immediately');
+  assert.equal('policyPlans' in (old!.state as unknown as Record<string, unknown>), false);
+  assert.equal('policyTargets' in (old!.state as unknown as Record<string, unknown>), false);
 });

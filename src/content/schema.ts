@@ -187,10 +187,6 @@ export interface PolicyDef {
   unit: string;
   defaultValue: number;
   help: string;
-  /** 调整提交后走程序的季数（默认 2）。 */
-  reviewQuarters?: number;
-  /** 通过后从原值平滑过渡到目标值的基础季数（默认 3）。 */
-  phaseQuarters?: number;
   /** 与其他系统的联动说明。 */
   linkage?: string;
 }

@@ -24,21 +24,6 @@ export interface PolicyState {
   [key: string]: number;
 }
 
-export interface PolicyPlan {
-  key: string;
-  name: string;
-  from: number;
-  to: number;
-  phase: 'review' | 'phasein';
-  /** 当前阶段剩余季数；审议阶段降到 0 时判定，过渡阶段逐季推进。 */
-  remaining: number;
-  reviewTotal: number;
-  phaseTotal: number;
-  cost: number;
-  passChance: number;
-  submittedTurn: number;
-}
-
 export interface PendingReform {
   kind: 'law' | 'relation';
   key: string;
@@ -227,10 +212,6 @@ export interface GameState {
   gameOver: boolean;
   ending: EndingState | null;
   policies: Record<string, number>;
-  /** 玩家已提交的目标值；无待决时等于现行有效值。 */
-  policyTargets: Record<string, number>;
-  /** 每项政策各自的审议/过渡方案。 */
-  policyPlans: Record<string, PolicyPlan>;
   policyLocks: Record<string, boolean>;
   laws: Record<string, string>;
   lawCooldowns: Record<string, number>;
@@ -479,7 +460,6 @@ export type CommandFailReason =
   | 'pending_event'
   | 'pending_report'
   | 'pending_reform'
-  | 'pending_policy'
   | 'same_as_target'
   | 'budget_exceeded'
   | 'not_found'

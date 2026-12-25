@@ -240,7 +240,6 @@ export function runScenario(cfg: ScenarioConfig): Record<string, unknown> {
   const state = createInitialState(registry);
   const normalizedPolicies = normalizeScenarioPolicies(cfg.policies || {});
   Object.assign(state.policies, normalizedPolicies);
-  state.policyTargets = { ...state.policies };
   const log: string[] = [];
   const techOrder = cfg.techs || [];
   function pickTech(): void {

@@ -14,7 +14,6 @@ import { triggerEvent } from './events';
 import { finishGame } from './ending';
 import { maybeGenerateReport } from './report';
 import { diffIdentity, resolveIdentity } from '../identity';
-import { processPolicyPlans } from './policies';
 
 const WELFARE_BIAS: Record<string, number> = {
   farmLaborers: 1.0, peasants: 0.85, workers: 1.0, pettyBourgeois: 0.35,
@@ -338,8 +337,6 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
     state.pendingReform.remaining--;
     if (state.pendingReform.remaining <= 0) completeReform(state, content);
   }
-  // 政策审议与过渡也在季度末推进；过渡中的有效值从下一季经济演算开始生效。
-  processPolicyPlans(state, content);
 
   const settled = settleSnapshot(state, content, prev, prev.gdp);
   const endE = settled.economy;

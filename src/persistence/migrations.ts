@@ -283,11 +283,9 @@ function convertPoliciesToV7(legacy: Record<string, any>, content: ContentRegist
     policies[def.key] = Number(value.toFixed(4));
   }
   legacy.policies = policies;
-  legacy.policyTargets = { ...policies };
-  legacy.policyPlans = {};
 }
 
-/** v6 → v7：保留 v6 内容，把旧预算比例换算为总预算占比并加入目标/方案字段。 */
+/** v6 → v7：保留 v6 内容，把旧预算比例换算为总预算占比。 */
 export function migrateV6ToV7(rawV6State: Record<string, unknown>, content: ContentRegistry): GameState {
   const legacy = cloneRecord(rawV6State);
   legacy.schemaVersion = 7;

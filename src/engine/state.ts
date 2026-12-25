@@ -3,6 +3,7 @@ import type { GameState, LogCategory, LogEntry, MacroReference } from './types';
 import { clamp } from '../shared/format';
 import { selectSnapshot, buildReference } from './selectors';
 import { makeMetrics, historyPoint } from './systems/economy';
+import { policyKind } from './systems/policies';
 import { resolveIdentity } from './identity';
 
 export const MAX_LOGS = 4000;
@@ -69,8 +70,6 @@ export function createInitialState(content: ContentRegistry): GameState {
     gameOver: false,
     ending: null,
     policies: { ...content.defaultPolicies() },
-    policyTargets: { ...content.defaultPolicies() },
-    policyPlans: {},
     policyLocks: {},
     laws: { ...content.defaultLaws() },
     lawCooldowns: {},
@@ -245,42 +244,25 @@ export function normalizeState(state: GameState, content: ContentRegistry): void
   for (const key of Object.keys(state.policies)) {
     if (!content.policyMap[key]) delete state.policies[key];
   }
-  if (!state.policyTargets || typeof state.policyTargets !== 'object') state.policyTargets = {};
-  for (const policy of content.policies) {
-    const target = state.policyTargets[policy.key];
-    state.policyTargets[policy.key] = isFiniteNumber(target)
-      ? clamp(target, policy.min, policy.max)
-      : state.policies[policy.key];
-  }
-  for (const key of Object.keys(state.policyTargets)) {
-    if (!content.policyMap[key]) delete state.policyTargets[key];
-  }
-  if (!state.policyPlans || typeof state.policyPlans !== 'object') state.policyPlans = {};
-  for (const [key, raw] of Object.entries(state.policyPlans)) {
-    const p = raw as unknown as Record<string, unknown> | null;
-    const def = content.policyMap[key];
-    const from = Number(p?.from);
-    const to = Number(p?.to);
-    const remaining = Number(p?.remaining);
-    const valid = !!def && p && (p.phase === 'review' || p.phase === 'phasein')
-      && Number.isFinite(from) && Number.isFinite(to) && Number.isFinite(remaining) && remaining > 0;
-    if (!valid) {
-      delete state.policyPlans[key];
-      state.policyTargets[key] = state.policies[key];
-      continue;
+  // 旧版存档残留的审议/过渡方案：按目标值直接落地（预算合计不超 100% 时），并清除旧字段。
+  const legacy = state as unknown as Record<string, unknown>;
+  const legacyPlans = legacy.policyPlans;
+  if (legacyPlans && typeof legacyPlans === 'object') {
+    const proposed: Record<string, number> = { ...state.policies };
+    for (const [key, raw] of Object.entries(legacyPlans as Record<string, unknown>)) {
+      const def = content.policyMap[key];
+      const to = Number((raw as Record<string, unknown> | null)?.to);
+      if (!def || !Number.isFinite(to)) continue;
+      proposed[key] = clamp(to, def.min, def.max);
     }
-    const plan = state.policyPlans[key];
-    plan.key = key;
-    plan.name = typeof plan.name === 'string' && plan.name ? plan.name : def.title;
-    plan.from = clamp(from, def.min, def.max);
-    plan.to = clamp(to, def.min, def.max);
-    plan.remaining = Math.floor(remaining);
-    plan.reviewTotal = Math.max(1, Math.floor(Number(plan.reviewTotal) || 1));
-    plan.phaseTotal = Math.max(1, Math.floor(Number(plan.phaseTotal) || 1));
-    plan.cost = Math.max(0, Number(plan.cost) || 0);
-    plan.passChance = clamp(Number(plan.passChance) || 0.5, 0, 1);
-    plan.submittedTurn = Number.isFinite(plan.submittedTurn) ? plan.submittedTurn : state.turn;
+    let budgetSum = 0;
+    for (const def of content.policies) {
+      if (policyKind(def) === 'budget') budgetSum += Math.max(0, proposed[def.key] ?? 0);
+    }
+    if (budgetSum <= 100 + 1e-6) Object.assign(state.policies, proposed);
   }
+  delete legacy.policyPlans;
+  delete legacy.policyTargets;
   if (!state.policyLocks || typeof state.policyLocks !== 'object') state.policyLocks = {};
   for (const key of Object.keys(state.policyLocks)) {
     if (!content.policyMap[key]) delete state.policyLocks[key];
