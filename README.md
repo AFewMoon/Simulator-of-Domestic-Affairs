@@ -10,6 +10,8 @@
 
 直接用浏览器打开根目录的 `生产与秩序.html` 即可游玩，也可以访问 GitHub Pages 在线游玩：<https://afewmoon.github.io/Simulator-of-Domestic-Affairs/>（每次推送到 `main` 由 GitHub Actions 自动构建并部署）。`生产与秩序.html` 是构建产物，页面、样式、脚本与内联 SVG 全部包含在单个 HTML 文件中，不需要联网，也不需要运行环境。
 
+本项目以 **AGPL-3.0-only** 许可发布，详见[许可协议](#许可协议)；参与项目前请阅读[参与说明](#参与说明)。
+
 - 进度自动保存在浏览器 `localStorage`：当前使用 `production-order-save-v7`（带格式与内容包版本的外层信封）；首次加载会自动迁移旧版 v6（`production-order-save-v6`）、v5（`production-order-save-v5`）、v4（`production-order-save-v4`）与 v3（`production-order-save-v3`）存档，并保留旧键不删除。
 - 顶栏“重新开局”开始新一局；“玩法与法则”查看核心口径。
 - 建议在桌面浏览器体验，页面同时适配窄屏与手机。
@@ -194,6 +196,18 @@ npm run check             # 一键执行 typecheck + validate + test + build
 ## 已知范围
 
 当前原型聚焦单一国家、单一市场与 80 年任期，尚未包含多地区、运输容量、上下游产业链、政党联合政府与 AI 执政者等扩展。架构已按“内容包—规则 DSL—引擎—数值解释—持久化—界面”分层，新增法律、科技、事件、生产关系、政策工具或新内容包无需改动引擎与视图；选举制度已作为纯内容声明的法律组接入，扩展流程见 `docs/CONTENT_GUIDE.md`。
+
+## 参与说明
+
+本项目不欢迎 Anthropic Claude 的用户、员工、受益者参与项目（包括但不限于提交 issue、pull request、代码、文档、创意或其他形式的协作）。
+
+本声明仅表达维护者对项目参与协作的态度，不是 [AGPL-3.0 许可](./LICENSE) 的附加条款，不限制、不减损任何人依据该许可证对软件进行使用、修改、复制、分发或通过网络提供服务的权利；如本声明与许可证或 GitHub 平台规则存在冲突，以许可证与平台规则为准。
+
+## 许可协议
+
+本项目以 **GNU Affero General Public License v3.0（AGPL-3.0-only）** 发布，完整许可证文本见 [LICENSE](./LICENSE)。
+
+GitHub Pages 在线版本与仓库中的 `生产与秩序.html` 均由本仓库源码构建（TypeScript 源码位于 `src/`，由 `npm run build` 生成）。获取、修改、分发或通过网络提供本项目及其修改版本时，请遵守 AGPL-3.0 的条款，包括第 13 条关于网络交互提供对应源码的要求。源码仓库：<https://github.com/AFewMoon/Simulator-of-Domestic-Affairs>。
 
 ## 文档
 
