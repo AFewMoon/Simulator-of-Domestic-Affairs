@@ -293,12 +293,12 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
   state.politicalCapital = clamp(state.politicalCapital + pcGain, 0, 100);
 
   // 结构化日志：季度经济快照、阶层动向与重大变化。
-  addLog(state, `第 ${state.turn + 1} 季经济：GDP ${fmt(e.gdp)}，财政净额 ${e.treasuryNet >= 0 ? '+' : ''}${fmt(e.treasuryNet)}。`, '', {
+  addLog(state, `第 ${state.turn + 1} 季经济：生产总值 ${fmt(e.gdp)}，财政净额 ${e.treasuryNet >= 0 ? '+' : ''}${fmt(e.treasuryNet)}。`, '', {
     title: '季度经济快照',
     category: 'economy',
     details: [
-      `实际产出 ${fmt(e.gdp)}（农业 ${fmt(e.agOutput)} + 工业 ${fmt(e.indOutput)} + 服务 ${fmt(e.serviceOutput)}），名义 GDP ${fmt(e.gdpNom)}`,
-      `人均 GDP ${fmt(e.gdp * 100 / Math.max(totalPopForRep, 1), 1)} 元/年；CPI ${fmt(e.cpi, 2)}；民生指数 ${fmt(e.living)}`,
+      `实际产出 ${fmt(e.gdp)}（农业 ${fmt(e.agOutput)} + 工业 ${fmt(e.indOutput)} + 服务 ${fmt(e.serviceOutput)}），名义生产总值 ${fmt(e.gdpNom)}`,
+      `人均生产总值 ${fmt(e.gdp * 100 / Math.max(totalPopForRep, 1), 1)} 元/年；物价指数 ${fmt(e.cpi, 2)}；民生指数 ${fmt(e.living)}`,
       `粮价 ${fmt(ag.price, 2)}、库存 ${fmt(ag.stock)}；工业品价格 ${fmt(ind.price, 2)}、库存 ${fmt(ind.stock)}`,
       `粮食满足率 ${Math.round(e.foodAccess * 100)}%；工业品满足率 ${Math.round(e.goodsAccess * 100)}%；投资落地 ${Math.round(e.investmentRealization * 100)}%`,
       `税收 ${fmt(e.taxRevenue)}（含财产税 ${fmt(e.wealthTaxRevenue)}、奢侈税 ${fmt(e.luxuryTaxRevenue)}）+ 国营上缴 ${fmt(e.stateProfit)}；总预算 ${fmt(e.totalBudget)}，支出 ${fmt(e.expenses)}（付息 ${fmt(e.spending.interest)}、行政 ${fmt(e.spending.admin)}、教育 ${fmt(e.spending.education)}、科研 ${fmt(e.spending.research)}、卫生 ${fmt(e.spending.health)}、福利 ${fmt(e.spending.welfare)}、基建 ${fmt(e.spending.infrastructure)}、农业投资 ${fmt(e.spending.agriInvestment)}、工业投资 ${fmt(e.spending.industrialInvestment)}、公共秩序 ${fmt(e.spending.order)}），结余 ${fmt(e.unallocatedBudget)}`,
@@ -350,13 +350,13 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
   state.history.push(historyPoint(state, endMetrics));
 
   if (state.turn % 4 === 0) {
-    addLog(state, `年度盘点（${startYear}）：GDP ${fmt(endE.gdp)}，民生 ${fmt(endE.living)}，平均生产力 ${fmt(endMetrics.pfAvg)}。`, 'good', {
+    addLog(state, `年度盘点（${startYear}）：生产总值 ${fmt(endE.gdp)}，民生 ${fmt(endE.living)}，平均生产力 ${fmt(endMetrics.pfAvg)}。`, 'good', {
       title: `${startYear} 年度盘点`,
       category: 'milestone',
       details: [
-        `人口 ${fmt(endMetrics.population, 0)} 万；人均 GDP ${fmt(endE.gdp * 100 / Math.max(endMetrics.population, 1), 1)} 元/年；出口 ${fmt(endE.exports)}`,
+        `人口 ${fmt(endMetrics.population, 0)} 万；人均生产总值 ${fmt(endE.gdp * 100 / Math.max(endMetrics.population, 1), 1)} 元/年；出口 ${fmt(endE.exports)}`,
         `阶层力量：${GROUP_ORDER.filter((k) => state.groups[k]).map((k) => `${content.groupMap[k]?.short ?? k} ${fmt(endMetrics.powers[k] ?? 0, 1)}%`).join('、')}`,
-        `基尼 ${fmt(endMetrics.gini, 3)}；国库 ${fmt(state.treasury)}；债务/名义GDP ${fmt(state.debt / Math.max(endE.gdpNom, 1) * 100, 1)}%`,
+        `基尼 ${fmt(endMetrics.gini, 3)}；国库 ${fmt(state.treasury)}；债务/名义生产总值 ${fmt(state.debt / Math.max(endE.gdpNom, 1) * 100, 1)}%`,
         `农业 ${fmt(endE.agOutput)}（${agRel.name}，适配 ${Math.round(endE.fitA.value * 100)}%）；工业 ${fmt(endE.indOutput)}（${indRel.name}，适配 ${Math.round(endE.fitI.value * 100)}%）`,
         `科技点 ${fmt(state.techPoints, 0)} / 已研究 ${state.techs.length}/${content.techs.length}；教育 ${fmt(state.education)}，行政 ${fmt(state.admin)}，稳定 ${fmt(state.stability, 0)}`
       ]

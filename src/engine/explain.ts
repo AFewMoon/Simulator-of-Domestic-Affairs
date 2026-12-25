@@ -75,19 +75,19 @@ function groupExplain(key: string, state: GameState, snapshot: WorldSnapshot, co
         ]);
     case 'real':
       return make(key, `${name} · 人均实际收入`, P(gm.real, 2), '元/年',
-        '（税后可支配收入 × 100 ÷ 人口）÷ CPI ×（0.65 + 0.35 × 供给获得率）',
-        `${name}人均税后名义收入 ${P(gm.nominal, 2)} 元/年，按 CPI 与供给满足率折算为实际收入。`,
+        '（税后可支配收入 × 100 ÷ 人口）÷ 物价指数 ×（0.65 + 0.35 × 供给获得率）',
+        `${name}人均税后名义收入 ${P(gm.nominal, 2)} 元/年，按物价指数与供给满足率折算为实际收入。`,
         [
           { label: '税前收入', value: P(gm.income), note: '百万元' },
           { label: '税额', value: P(gm.tax), note: '百万元' },
           { label: '税后可支配', value: P(e.disposable[id] ?? 0), note: '百万元' },
           { label: '人口', value: P(g.pop, 0), note: '万人（×100 换算为元/人）' },
-          { label: 'CPI', value: P(e.cpi, 2), note: '粮价 52% + 工业品价格 33% + 15% 服务' },
-          { label: '供给获得率', value: pct(Math.min(e.foodAccess, e.goodsAccess)), note: 'min(粮食满足率, 工业品满足率)' }
+          { label: '物价指数', value: P(e.cpi, 2), note: '粮价 52% + 工业品价格 33% + 15% 服务' },
+          { label: '供给获得率', value: pct(Math.min(e.foodAccess, e.goodsAccess)), note: '取粮食满足率与工业品满足率的较小值' }
         ]);
     case 'index':
       return make(key, `${name} · 民生指数（个体）`, P(gm.index, 1), '开局=100',
-        '100 + 55 × ln(max(人均实际收入 ÷ 开局实际收入, 0.2))',
+        '100 + 55 × 自然对数（取 人均实际收入 ÷ 开局实际收入 与 0.2 的较大值）',
         `以开局 ${P(g.baselineReal, 2)} 元/年为基准，当前 ${P(gm.real, 2)} 元/年；与总体民生指数同一对数尺度。`,
         [
           { label: '当前实际收入', value: P(gm.real, 2) },
@@ -108,7 +108,7 @@ function groupExplain(key: string, state: GameState, snapshot: WorldSnapshot, co
         [`每季按 16% 的调整速度向目标支持率收敛；低支持会推高激进度并降低稳定。`]);
     case 'radicalism':
       return make(key, `${name} · 激进度`, P(g.radicalism, 0), '0—100',
-        '向目标收敛：max(0, 50 − 支持) × 1.7 + 负向制度态度 + 失业 + 粮食短缺 − 福利缓冲 + 言论/压制修正',
+        '向目标收敛：取 50 与支持率之差的较大值（下限 0）× 1.7 + 负向制度态度 + 失业 + 粮食短缺 − 福利缓冲 + 言论/压制修正',
         '激进情绪随不满、失业、短缺与压体积聚。',
         [
           { label: '当前激进度', value: P(g.radicalism, 0) },
@@ -143,7 +143,7 @@ function groupExplain(key: string, state: GameState, snapshot: WorldSnapshot, co
       const cap = rules.elections.incomeTopTwoCap;
       const isTopTwo = powerInfo.topTwo.includes(id);
       const ruleNote = powerInfo.incomeTopTwoRule
-        ? `无选举时权重只在经济收入贡献前二（${topTwoNames}）中分配：前二按 raw 比例分享剩余份额，非前二群体各自最终份额至多 ${P(cap, 0)}%。`
+        ? `无选举时权重只在经济收入贡献前二（${topTwoNames}）中分配：前二按原始权重比例分享剩余份额，非前二群体各自最终份额至多 ${P(cap, 0)}%。`
         : '';
       const formula = powerInfo.incomeTopTwoRule
         ? `（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 人群选举倍率 × 生产关系权力倍率；无选举时仅经济收入贡献前二分配权重，其余群体各自份额 ≤${P(cap, 0)}%`
@@ -158,18 +158,18 @@ function groupExplain(key: string, state: GameState, snapshot: WorldSnapshot, co
           { label: '人群选举倍率', value: `×${P(groupMult, 2)}`, note: `根据「${electionName}」的选民基础` },
           { label: '农业关系倍率', value: `×${P(factor.agriculture.multiplier, 2)}`, note: `当前农业关系：${factor.agriculture.relationName}` },
           { label: '工业关系倍率', value: `×${P(factor.industry.multiplier, 2)}`, note: `当前工业关系：${factor.industry.relationName}` },
-          { label: '合计生产关系倍率', value: `×${P(factor.total, 2)}`, note: '农业关系倍率 × 工业关系倍率，直接乘入政治权力 raw' },
+          { label: '合计生产关系倍率', value: `×${P(factor.total, 2)}`, note: '农业关系倍率 × 工业关系倍率，直接乘入政治权力原始权重' },
           { label: '经济收入贡献', value: `${P(powerInfo.incomeShares[id] ?? 0)}%`, note: `税前总收入 ${P(powerInfo.incomes[id] ?? 0)} 百万元 · 排名第 ${incomeRank} / ${rankedIds.length}` },
           ...(powerInfo.incomeTopTwoRule ? [{
             label: '无选举分配规则',
             value: isTopTwo ? '经济收入前二' : `份额上限 ${P(cap, 0)}%`,
             note: isTopTwo
-              ? `当前前二：${topTwoNames}；前二按各自 raw 比例分享剩余份额`
+              ? `当前前二：${topTwoNames}；前二按各自原始权重比例分享剩余份额`
               : `当前前二：${topTwoNames}；非前二群体各自最终份额至多 ${P(cap, 0)}%（原始份额低于上限则保留）`
           }] : []),
           { label: '当前权力份额', value: `${P(powers[id] ?? 0)}%` }
         ],
-        [`当前政体：${content.getLaw('polity', state.laws.polity)?.name ?? '—'}；选举制度：${electionName}；生产关系 power 倍率直接进入上层建筑：地主租佃庄园放大地主、工人合作社放大工人，并经由权力份额影响改革支持与通过概率。`, ...(ruleNote ? [ruleNote] : [])]);
+        [`当前政体：${content.getLaw('polity', state.laws.polity)?.name ?? '—'}；选举制度：${electionName}；生产关系倍率直接进入上层建筑：地主租佃庄园放大地主、工人合作社放大工人，并经由权力份额影响改革支持与通过概率。`, ...(ruleNote ? [ruleNote] : [])]);
     }
     case 'wealth':
       return make(key, `${name} · 财富存量`, P(g.wealth), '百万元',
@@ -263,8 +263,8 @@ function reformExplain(key: string, state: GameState, snapshot: WorldSnapshot, c
     ? `当前为无选举：权重只在经济收入贡献前二（${topTwoNames}）中分配，非前二群体各自最终份额至多 ${P(rules.elections.incomeTopTwoCap, 0)}%；`
     : '以权重覆盖与人群选举倍率重排七类人群权力份额；';
   const formula = powerInfo.incomeTopTwoRule
-    ? `50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率（无选举时仅经济收入贡献前二分配权重，其余各自份额≤${P(rules.elections.incomeTopTwoCap, 0)}%）；成本 = (12 + max(0, 55 − 支持) × 0.65) × 政体倍率 × 共识系数；通过概率 = clamp(支持率, 10%, 90%)，先扣全额政治资本再掷值判定`
-    : '50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率；成本 = (12 + max(0, 55 − 支持) × 0.65) × 政体倍率 × 共识系数；通过概率 = clamp(支持率, 10%, 90%)，先扣全额政治资本再掷值判定';
+    ? `50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率（无选举时仅经济收入贡献前二分配权重，其余各自份额≤${P(rules.elections.incomeTopTwoCap, 0)}%）；成本 =（12 + 取 55 与支持率之差的较大值（下限 0）× 0.65）× 政体倍率 × 共识系数；通过概率 = 将支持率限制在 10%—90%，先扣全额政治资本再掷值判定`
+    : '50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率；成本 =（12 + 取 55 与支持率之差的较大值（下限 0）× 0.65）× 政体倍率 × 共识系数；通过概率 = 将支持率限制在 10%—90%，先扣全额政治资本再掷值判定';
   return make(key, `${def.name} · 改革支持与成本`, `${P(support, 0)}%`, '支持率',
     formula,
     `当前政体「${polityName}」、选举制度「${electionName}」与现行生产关系（农业「${agRelationName}」、工业「${indRelationName}」）共同决定七类人群的权力份额与精英否决强度，从而影响支持率、通过概率与所需成本；加权支持低于 ${REFORM_SUPPORT_FLOOR}% 的改革无法启动（政体变更除外）。${powerInfo.incomeTopTwoRule ? `无选举下经济收入前二（${topTwoNames}）占主导权重，非前二各自份额至多 ${P(rules.elections.incomeTopTwoCap, 0)}%。` : ''}本次需要 ${cost} 政治资本、${duration} 季完成；按当前支持率，通过概率约 ${Math.round(chance * 100)}%，未通过仍消耗全额政治资本并进入 2 季冷却。`,
@@ -337,17 +337,17 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
         { label: '工业产出', value: P(e.indOutput) },
         { label: '服务产出', value: P(e.serviceOutput) },
         { label: '合计', value: P(m.gdp) }
-      ], [`GDP 同比 ${P(m.gdpGrowth, 2)}%；人均 ${P(m.gdp * 100 / Math.max(m.population, 1), 1)} 元/年。`]);
+      ], [`生产总值同比 ${P(m.gdpGrowth, 2)}%；人均 ${P(m.gdp * 100 / Math.max(m.population, 1), 1)} 元/年。`]);
     case 'kpi:living':
-      return make(key, '民生指数', P(m.living, 1), '开局=100', 'Σ[人口占比 ×（100 + 55 × ln(实际收入 ÷ 开局实际收入)）]', '按人口加权的对数实际收入指数，已扣除物价与供给短缺影响；收入翻倍约 +38 点。', [
+      return make(key, '民生指数', P(m.living, 1), '开局=100', 'Σ[人口占比 ×（100 + 55 × 自然对数（实际收入 ÷ 开局实际收入））]', '按人口加权的对数实际收入指数，已扣除物价与供给短缺影响；收入翻倍约 +38 点。', [
         ...Object.keys(state.groups).map((k) => ({ label: `${content.groupMap[k]?.name ?? k}（${P(state.groups[k].pop, 0)} 万）`, value: P(m.groups[k]?.index ?? 0, 1), note: `实际 ${P(m.groups[k]?.real ?? 0, 1)} 元/年` })),
-      ], [`供给获得率 min(粮 ${pct(e.foodAccess)}, 工业品 ${pct(e.goodsAccess)})；CPI ${P(e.cpi, 2)}。`]);
+      ], [`供给获得率取粮 ${pct(e.foodAccess)} 与工业品 ${pct(e.goodsAccess)} 的较小值；物价指数 ${P(e.cpi, 2)}。`]);
     case 'kpi:treasury':
       return make(key, '国库', P(m.treasury), '百万元', '上季国库 + 税收与国营上缴 − 财政支出；不足自动转债务，盈余超 180 优先偿债', '国库余额来自季度财政净额。', [
         { label: '税收与国营上缴', value: P(e.taxRevenue + e.stateProfit) },
         { label: '财政支出', value: P(e.expenses) },
         { label: '本季净额', value: P(e.treasuryNet) },
-        { label: '债务余额', value: P(state.debt), note: `占名义 GDP ${P(state.debt / Math.max(m.gdpNom, 1) * 100)}%` }
+        { label: '债务余额', value: P(state.debt), note: `占名义生产总值 ${P(state.debt / Math.max(m.gdpNom, 1) * 100)}%` }
       ]);
     case 'kpi:stability':
       return make(key, '全国稳定', P(m.stability, 0), '0—100', '向目标收敛：47 + 权力加权支持 ×0.35 − 权力加权激进 ×0.25 − 大众激进 ×0.36 − 短缺 − 财政压力 − 结构失配 − 政变风险 + 福利/行政/言论/政体/压制加成', '稳定是支持、激进、供给、财政与制度承载的合成结果。', [
@@ -423,14 +423,14 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
         { label: '小市民服务收入', value: P(e.servicePetty) }
       ]);
     case 'prod:laborA':
-      return make(key, '农业有效劳动', P(e.laborA, 0), '万人', 'min(雇农 + 自耕农 × 75%，农业岗位承载)', '农业有效劳动受农村人口与岗位承载约束，剩余劳动表现为隐性失业。', [
+      return make(key, '农业有效劳动', P(e.laborA, 0), '万人', '取较小值（雇农 + 自耕农 × 75%，农业岗位承载）', '农业有效劳动受农村人口与岗位承载约束，剩余劳动表现为隐性失业。', [
         { label: '雇农', value: P(state.groups.farmLaborers?.pop ?? 0, 0) },
         { label: '自耕农（75% 折算）', value: P((state.groups.peasants?.pop ?? 0) * 0.75, 0) },
         { label: '农业岗位承载', value: P(e.caps[agId] ?? 0, 0), note: `3300 ×（农地/100）^0.35 ×（资本/120）^0.28 ×（农技/18）^0.04` },
         { label: '有效劳动', value: P(e.laborA, 0) }
       ]);
     case 'prod:laborI':
-      return make(key, '工业有效劳动', P(e.laborI, 0), '万人', 'min(工人人口，工业岗位承载)', '工业就业由工厂资本、技术与铁路承载能力决定。', [
+      return make(key, '工业有效劳动', P(e.laborI, 0), '万人', '取较小值（工人人口，工业岗位承载）', '工业就业由工厂资本、技术与铁路承载能力决定。', [
         { label: '工人人口', value: P(state.groups.workers?.pop ?? 0, 0) },
         { label: '工业岗位承载', value: P(e.caps[indId] ?? 0, 0), note: '880 ×（资本/80）^0.32 ×（工技/16）^0.04 ×（1 + 铁路×2.5%）' },
         { label: '有效劳动', value: P(e.laborI, 0) },
@@ -455,7 +455,7 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
       const sid = isAg ? agId : indId;
       const fit = isAg ? e.fitA : e.fitI;
       const rel = isAg ? agRel : indRel;
-      return make(key, isAg ? '农业关系适配度' : '工业关系适配度', pct(fit.value), '%', '1 − |生产力 − 最适点| × 0.15% − 超出区间惩罚 − 行政/教育承载缺口惩罚', '适配度不是制度评分，而是当前生产力与承载条件的结果，直接乘在潜在产出与创新上。', [
+      return make(key, isAg ? '农业关系适配度' : '工业关系适配度', pct(fit.value), '%', '1 − |生产力 − 最适点| × 0.15% − 超出区间惩罚 − 行政/教育承载缺口惩罚', '当前生产力与承载条件共同决定适配度，直接乘在潜在产出与创新上。', [
         { label: '当前生产力', value: P(fit.pf, 1) },
         { label: '最适点 / 区间', value: `${rel.ideal} / ${rel.min}—${rel.max}`, note: rel.name },
         { label: '技术', value: P(state.sectors[sid].tech, 1) },
@@ -470,7 +470,7 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
       const sid = isAg ? agId : indId;
       const rel = isAg ? agRel : indRel;
       const dist = distributionFor(rel, sid, content, rules);
-      return make(key, isAg ? '农业净收入分配' : '工业净收入分配', rel.name, '生产关系', '扣除维护成本后的净收入按 distribution 分配；劳动法再在劳动者与资本/地主/国家间划转', rel.desc, [
+      return make(key, isAg ? '农业净收入分配' : '工业净收入分配', rel.name, '生产关系', '扣除维护成本后的净收入按生产关系分配表分配；劳动法再在劳动者与资本/地主/国家间划转', rel.desc, [
         ...Object.entries(dist).map(([k, v]) => ({
           label: k === 'state' ? '国家（国库）' : k === 'retained' ? '留存再投资' : (content.groupMap[k]?.name ?? k),
           value: pct(v)
@@ -514,17 +514,17 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
         { label: '投资落地率', value: pct(e.investmentRealization) }
       ]);
     case 'market:cpi':
-      return make(key, '消费价格指数', P(e.cpi, 2), '基期=1', '0.52 × 粮价 + 0.33 × 工业品价格 + 0.15 × 服务价格（固定为 1）', 'CPI 用于把名义人均收入折算为实际收入。', [
+      return make(key, '消费价格指数', P(e.cpi, 2), '基期=1', '0.52 × 粮价 + 0.33 × 工业品价格 + 0.15 × 服务价格（固定为 1）', '物价指数用于把名义人均收入折算为实际收入。', [
         { label: '粮价', value: P(ag.price, 2), note: '×52%' },
         { label: '工业品价格', value: P(ind.price, 2), note: '×33%' },
         { label: '服务价格', value: '1.00', note: '×15%' },
-        { label: 'CPI', value: P(e.cpi, 2) }
+        { label: '物价指数', value: P(e.cpi, 2) }
       ]);
     // 财政
     case 'fin:taxRevenue':
       return make(key, '税收收入', P(e.taxRevenue), '百万元', 'Σ（所得税 + 财产与遗产税 + 奢侈税）', '税制、税率、人群税负倍率、行政征收能力与财产/奢侈税共同决定税收。', [
         { label: '综合税率', value: `${state.policies.tax}%`, note: content.getLaw('tax', state.laws.tax)?.name ?? '—' },
-        { label: '征收效率', value: P(collectionRate(state, snapshot), 2), note: 'clamp(0.75 + 行政÷200 + 税制/科技修正, 0.45, 1.25) × 征收乘数' },
+        { label: '征收效率', value: P(collectionRate(state, snapshot), 2), note: '将（0.70 + 行政÷220 + 行政拨款占比×0.025 + 税制/科技修正）限制在 0.45—1.25 倍，再乘征收乘数' },
         { label: '所得税', value: P(Object.values(e.taxPaid).reduce((a, b) => a + b, 0)) },
         { label: '财产与遗产税', value: P(e.wealthTaxRevenue), note: `年率 ${pct(rules.tax.wealthTax)}，按季预缴 1/4` },
         { label: '奢侈税', value: P(e.luxuryTaxRevenue), note: `税率 ${pct(rules.tax.luxuryRate)}，仅对奢侈品消费部分` },
@@ -537,8 +537,8 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
         { label: '合计', value: P(e.stateProfit) }
       ]);
     case 'fin:expenses':
-      return make(key, '财政支出', P(e.expenses), '百万元', '法定债务付息 + 各预算项支出；总预算 = 名义 GDP × 税率 + 国营上缴，各项占总预算比例之和不足 100% 时留存国库', '总预算先付息，再按九类支出占总预算比例分配；过渡期超额时按比例压缩。', [
-        { label: '法定总预算', value: P(e.totalBudget), note: `名义 GDP × ${state.policies.tax}% + 国营上缴 ${P(e.stateProfit)}` },
+      return make(key, '财政支出', P(e.expenses), '百万元', '法定债务付息 + 各预算项支出；总预算 = 名义生产总值 × 税率 + 国营上缴，各项占总预算比例之和不足 100% 时留存国库', '总预算先付息，再按九类支出占总预算比例分配；过渡期超额时按比例压缩。', [
+        { label: '法定总预算', value: P(e.totalBudget), note: `名义生产总值 × ${state.policies.tax}% + 国营上缴 ${P(e.stateProfit)}` },
         { label: '债务利息', value: P(e.spending.interest), note: '法定优先项：债务 × 1.5%/季' },
         { label: '行政与治理', value: P(e.spending.admin), note: `占总预算 ${state.policies.admin}%` },
         { label: '教育', value: P(e.spending.education), note: `占总预算 ${state.policies.education}%` },
@@ -557,20 +557,20 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
         { label: '税收收入', value: P(e.taxRevenue) },
         { label: '国营上缴', value: P(e.stateProfit) },
         { label: '财政支出', value: P(e.expenses) },
-        { label: '财政净额', value: P(e.treasuryNet), note: `占名义 GDP ${P(e.treasuryNet / Math.max(e.gdpNom, 1) * 100, 2)}%` }
+        { label: '财政净额', value: P(e.treasuryNet), note: `占名义生产总值 ${P(e.treasuryNet / Math.max(e.gdpNom, 1) * 100, 2)}%` }
       ]);
     case 'fin:debt':
-      return make(key, '债务', P(state.debt), '百万元', '财政赤字自动转债务；国库超过 180 时以超额 25% 优先偿债；利息 = 债务 × 1.5%/季', '债务存量随赤字累积，超过名义 GDP 60% 开始拖累稳定，超过 250% 触发财政崩溃。', [
+      return make(key, '债务', P(state.debt), '百万元', '财政赤字自动转债务；国库超过 180 时以超额 25% 优先偿债；利息 = 债务 × 1.5%/季', '债务存量随赤字累积，超过名义生产总值 60% 开始拖累稳定，超过 250% 触发财政崩溃。', [
         { label: '债务余额', value: P(state.debt) },
-        { label: '名义 GDP', value: P(e.gdpNom), note: `债务率 ${P(state.debt / Math.max(e.gdpNom, 1) * 100)}%` },
+        { label: '名义生产总值', value: P(e.gdpNom), note: `债务率 ${P(state.debt / Math.max(e.gdpNom, 1) * 100)}%` },
         { label: '季度利息', value: P(e.spending.interest) },
         { label: '本季净额', value: P(e.treasuryNet), note: state.treasury > 180 ? '国库超 180，优先偿债' : '暂不偿债' }
       ]);
     case 'fin:collection':
-      return make(key, '税收征收效率', P(collectionRate(state, snapshot), 2), '倍率', 'clamp(0.70 + 行政 ÷ 220 + 行政资金占 GDP × 0.025 + 税制/科技修正, 0.45, 1.25) × 税制征收乘数', '征收效率直接乘在所得税与财产税上；行政能力、行政预算资金与制度决定漏损。', [
+      return make(key, '税收征收效率', P(collectionRate(state, snapshot), 2), '倍率', '将（0.70 + 行政 ÷ 220 + 行政资金占名义生产总值 × 0.025 + 税制/科技修正）限制在 0.45—1.25 倍，再乘税制征收乘数', '征收效率直接乘在所得税与财产税上；行政能力、行政预算资金与制度决定漏损。', [
         { label: '基础征收率', value: '0.70' },
         { label: '行政加成', value: P(state.admin / 220, 3), note: `行政 ${P(state.admin, 1)}` },
-        { label: '行政资金加成', value: P(e.adminFundingPct * 0.025, 3), note: `有效行政资金占名义 GDP ${P(e.adminFundingPct, 2)}%` },
+        { label: '行政资金加成', value: P(e.adminFundingPct * 0.025, 3), note: `有效行政资金占名义生产总值 ${P(e.adminFundingPct, 2)}%` },
         { label: '税制修正', value: P(rules.tax.collectionMod, 3), note: content.getLaw('tax', state.laws.tax)?.name ?? '—' },
         { label: '科技征收修正', value: P(rules.tech.collection, 3) },
         { label: '最终效率', value: P(collectionRate(state, snapshot), 2) }
@@ -598,12 +598,12 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
       const eMap: Record<string, ExplanationTerm[]> = {
         tax: [
           { label: '所得税税率', value: `${val}%`, note: '按人群倍率与征收效率乘算；同时决定总预算规模' },
-          { label: '法定总预算', value: P(e.totalBudget), note: '名义 GDP × 税率 + 国营上缴' },
+          { label: '法定总预算', value: P(e.totalBudget), note: '名义生产总值 × 税率 + 国营上缴' },
           { label: '预计税收', value: P(e.taxRevenue), note: `当前征收效率 ${P(collectionRate(state, snapshot), 2)}` }
         ],
         admin: [
           { label: '预算占比', value: `${val}%`, note: `支出 ${P(e.spending.admin)} 百万元` },
-          { label: '有效行政资金', value: `占名义 GDP ${P(e.adminFundingPct, 2)}%`, note: `行政成本倍率 ×${P(rules.admin.costMult, 2)}` },
+          { label: '有效行政资金', value: `占名义生产总值 ${P(e.adminFundingPct, 2)}%`, note: `行政成本倍率 ×${P(rules.admin.costMult, 2)}` },
           { label: '联动', value: '征收效率、行政目标与稳定' }
         ],
         education: [

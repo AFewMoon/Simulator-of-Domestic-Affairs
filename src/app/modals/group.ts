@@ -52,5 +52,5 @@ export function groupModal(ctx: ViewContext, groupId: string): string {
     </div>
     <div class="group-stances"><div><div class="tiny muted" style="margin-bottom:4px">现行制度中支持</div><div class="option-tags">${likes.length ? likes.map((s) => badge(`${s.name} +${s.value}`, 'good')).join('') : '<span class="tiny muted">暂无特别满意的现行制度</span>'}</div></div><div><div class="tiny muted" style="margin-bottom:4px">现行制度中不满</div><div class="option-tags">${dislikes.length ? dislikes.map((s) => badge(`${s.name} ${s.value}`, 'bad')).join('') : '<span class="tiny muted">暂无特别反对的现行制度</span>'}</div></div></div>
     ${latest ? `<div class="group-voice"><div class="report-subhead"><strong>最近一次施政报告中的声音</strong><span class="tiny muted">${historyReports[0].report.year} 年 · ${historyReports[0].report.country}</span></div><blockquote class="report-voice">“${esc(latest.sentiment)}”</blockquote><div class="report-expect"><span class="tiny muted">期许</span>${esc(latest.expectation)}</div></div><div class="group-history">${trendRows}</div>` : '<div class="empty">尚未发布施政报告；每 4 年报告中将记录该群体的感悟与期许。</div>'}
-    <div class="modal-foot"><span class="tiny muted">群体态度会随制度、收入、税负与组织度变化，并通过支持率与激进程度反馈到稳定与改革。</span><button class="btn btn-small" data-action="close-modal">关闭</button></div>`;
+    <div class="modal-foot"><button class="btn btn-small" data-action="close-modal">关闭</button></div>`;
 }

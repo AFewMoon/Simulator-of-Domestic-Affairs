@@ -69,7 +69,7 @@ export function finishGame(state: GameState, content: ContentRegistry, forcedKey
       details: [
         `施政 ${fmt(years, 1)} 年（${state.turn}/${state.maxTurns} 季），年均实际增长 ${fmt(annualGrowth, 2)}%，累计增长 ${fmt(totalGrowth, 1)}%`,
         `平均生产力 ${fmt(pf)}，民生指数 ${fmt(living)}，稳定 ${fmt(stab, 0)}，基尼 ${fmt(gini, 2)}`,
-        `债务/名义 GDP ${fmt(state.debt / Math.max(m.gdpNom || m.gdp, 1) * 100, 0)}%；科技 ${state.techs.length}/${content.techs.length}；铁路 ${state.railLevel}/5`,
+        `债务/名义生产总值 ${fmt(state.debt / Math.max(m.gdpNom || m.gdp, 1) * 100, 0)}%；科技 ${state.techs.length}/${content.techs.length}；铁路 ${state.railLevel}/5`,
         `终局生产关系：农业 ${content.getRelation('agriculture', state.sectors.agriculture.relation)?.name ?? '—'}，工业 ${content.getRelation('industry', state.sectors.industry.relation)?.name ?? '—'}`
       ]
     }

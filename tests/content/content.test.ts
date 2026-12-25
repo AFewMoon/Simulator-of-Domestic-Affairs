@@ -168,8 +168,9 @@ test('election law modal previews seven-group power redistribution and politics 
   assert.match(html, /合计 100%/);
   const page = politicsView({ ...ctx, ui: { logFilter: 'all', toolTargets: {} } } as any);
   assert.match(page, /选举制度「无选举（世袭任命）」/);
-  assert.match(page, /无选举（世袭任命）按各群体税前总收入贡献排名/);
-  assert.match(page, /地产选举制让地主与自耕农拥有最高选举倍率/);
+  assert.match(page, /按政治权力从高到低/);
+  assert.doesNotMatch(page, /无选举（世袭任命）按各群体税前总收入贡献排名/);
+  assert.doesNotMatch(page, /地产选举制让地主与自耕农拥有最高选举倍率/);
 });
 
 test('law and relation modals show current election and 25% support floor; low-support options are disabled', async () => {
@@ -302,4 +303,68 @@ test('v2.7 finance view exposes budget shares and policy review status; monarchy
   state.laws.election = 'landed';
   const dual = politicsView({ ...ctx, snapshot: selectSnapshot(state, content) });
   assert.match(dual, /皇帝至上的二元制/);
+});
+
+test('v2.7 copy cleanup: political power sorted high to low, no visible English jargon or duplicated explainer blocks', async () => {
+  const { createInitialState, selectSnapshot, explainMetric } = await import('../../src/engine/index');
+  const { renderModal } = await import('../../src/app/modals/registry');
+  const { overviewView } = await import('../../src/app/views/overview');
+  const { productionView } = await import('../../src/app/views/production');
+  const { techView } = await import('../../src/app/views/tech');
+  const { financeView } = await import('../../src/app/views/finance');
+  const { historyView } = await import('../../src/app/views/history');
+  const { politicsView } = await import('../../src/app/views/politics');
+  const { powerHTML } = await import('../../src/app/components/primitives');
+  const content = createBaseRegistry();
+  const state = createInitialState(content);
+  const snapshot = selectSnapshot(state, content);
+  const ctx = { state, snapshot, content, ui: { logFilter: 'all', toolTargets: {} } } as any;
+
+  const expectedGroups = [...content.groups]
+    .map((def, index) => ({ def, index, power: snapshot.metrics.powers[def.id] ?? 0 }))
+    .sort((a, b) => b.power - a.power || a.index - b.index)
+    .map((x) => x.def.name);
+  const politics = politicsView(ctx);
+  const cardGroups = [...politics.matchAll(/<div class="group-card">[\s\S]*?<div class="group-head"><h3>([^<]+)<\/h3>/g)].map((m) => m[1]);
+  assert.deepEqual(cardGroups, expectedGroups, '政治页人群卡应按当前政治权力降序');
+  const cardPowers = [...politics.matchAll(/class="group-power">[\s\S]*?<\/span>([\d.]+)%/g)].map((m) => Number(m[1]));
+  assert.equal(cardPowers.length, content.groups.length);
+  assert.deepEqual(cardPowers, [...cardPowers].sort((a, b) => b - a), '政治页权力数值应从高到低');
+
+  const overview = powerHTML(ctx);
+  const legendPowers = [...overview.matchAll(/class="power-legend-row">[\s\S]*?<strong>([\d.]+)%/g)].map((m) => Number(m[1]));
+  assert.equal(legendPowers.length, content.groups.length);
+  assert.deepEqual(legendPowers, [...legendPowers].sort((a, b) => b - a), '总览政治力量图例应从高到低');
+
+  const electionModal = renderModal({ type: 'law', groupId: 'election' }, ctx)?.html ?? '';
+  const electionRows = [...electionModal.matchAll(/class="power-preview-row"[^>]*>[\s\S]*?<b class="pp-to">([\d.]+)%<\/b>/g)].map((m) => Number(m[1]));
+  assert.equal(electionRows.length, 28);
+  for (let i = 0; i < electionRows.length; i += 7) {
+    const block = electionRows.slice(i, i + 7);
+    assert.deepEqual(block, [...block].sort((a, b) => b - a), '选举推演每份份额应从高到低');
+  }
+  const relationModal = renderModal({ type: 'relation', sector: 'agriculture' } as any, ctx)?.html ?? '';
+  const relationRows = [...relationModal.matchAll(/class="power-preview-row"[^>]*>[\s\S]*?<b class="pp-to">([\d.]+)%<\/b>/g)].map((m) => Number(m[1]));
+  assert.equal(relationRows.length, 21);
+  for (let i = 0; i < relationRows.length; i += 7) {
+    const block = relationRows.slice(i, i + 7);
+    assert.deepEqual(block, [...block].sort((a, b) => b - a), '生产关系推演每份份额应从高到低');
+  }
+
+  const helpModal = renderModal({ type: 'help' }, ctx)?.html ?? '';
+  const texts = [
+    overviewView(ctx), productionView(ctx), techView(ctx), financeView(ctx), historyView(ctx), politics,
+    helpModal, electionModal, relationModal, renderModal({ type: 'law', groupId: 'labor' }, ctx)?.html ?? ''
+  ];
+  const banned = /\b(GDP|CPI|JSON|SVG|KPI)\b|raw|clamp\(|min\(|max\(|ln\(|\bT\d+\b/;
+  for (const html of texts) {
+    assert.doesNotMatch(html, banned, '玩家可见界面不应出现英文缩写或函数名');
+    assert.doesNotMatch(html, /计算口径|分配与风险口径|改革支持率如何计算/);
+  }
+  const explainKeys = ['kpi:gdp', 'kpi:living', 'kpi:treasury', 'market:cpi', 'prod:laborA', 'prod:fitA', 'fin:taxRevenue', 'fin:collection', 'fin:debt', 'group:landlords:power', 'relation:industry:support:coopInd', 'policy:education', 'law:labor:support:ban'];
+  for (const key of explainKeys) {
+    const ex = explainMetric(key, state, snapshot, content);
+    const blob = JSON.stringify(ex);
+    assert.doesNotMatch(blob, banned, `解释器 ${key} 不应含英文缩写或函数名`);
+  }
 });

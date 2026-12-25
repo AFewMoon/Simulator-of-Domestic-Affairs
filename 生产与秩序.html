@@ -2352,7 +2352,7 @@
     {
       id: "fiscalAnchor",
       title: "财政整固",
-      desc: "四年内不让债务占名义 GDP 的比重恶化超过 2 个百分点。",
+      desc: "四年内不让债务占名义生产总值的比重恶化超过 2 个百分点。",
       metric: "debtRatio",
       op: "lteDelta",
       target: 0.02,
@@ -2511,29 +2511,29 @@
 
   // src/content/packs/base/help.ts
   var HELP = {
-    intro: "目标：八十年（320 季）内让生产力、民生与政治承载形成可持续循环；任期可随时结算，每个数值都可点击 ? 查看计算逻辑。",
+    intro: "目标：八十年（320 季）内让生产力、民生与政治承载形成可持续循环；可随时结算，点击数值旁的 ? 查看计算逻辑。",
     steps: {
       title: "五步上手",
       lines: [
-        "① 读结构：看闭环、主要矛盾与七类人群的权力分布。",
-        "② 调预算：综合税率决定总预算规模，其余九项支出均为“占总预算的百分比”；提交调整先扣政治资本并进入审议，通过后再分季从现行水平过渡到目标，未通过则维持原水平。支持滑杆与数字输入，也可锁定防止误触。",
-        "③ 用工具箱：奢侈税、鼓动群体、促进出口、鼓励工厂就业、开垦荒地、发展铁路，各有成本与冷却。",
-        "④ 推改革：法律 {lawGroups} 组（含七种政体与五档选举制度）、生产关系 {sectors} 类，同时只能推一项；支持率按政治权力加权，政体、选举制度与现行农业/工业生产关系通过权力份额与精英否决影响支持力度与通过概率；加权支持低于 25% 的选项无法启动（政体变更除外）。每次尝试先扣全额政治资本，按通过概率（= 加权支持率，下限 10%、上限 90%）判定；未通过不退资本并进入 2 季冷却。",
-        "⑤ 看反作用：产权与分配表改变收入、财富与组织；科技推高生产力，也让旧关系滞后；SVG 场景随年代与制度演化。"
+        "① 读结构：看闭环、主要矛盾与权力分布。",
+        "② 调预算：税率决定总预算规模，其余九项按总预算占比分配；提交先扣政治资本，经审议通过后分季过渡到目标。",
+        "③ 用工具：{tools} 项政策工具各有政治资本、国库成本与冷却。",
+        "④ 推改革：法律 {lawGroups} 组、生产关系 {sectors} 类，同时只能推一项；支持率按政治权力加权，低于 25% 无法启动（政体变更除外）；通过率 10%—90%，失败不退资本并冷却 2 季。",
+        "⑤ 看反作用：分配改变收入、财富与组织；科技推高生产力，也让旧关系滞后；场景随年代与制度演化。"
       ]
     },
     rules: {
       title: "核心计算",
       lines: [
-        "人口：以 6,480 万为基准（雇农、自耕农、地主、工人、小市民、知识分子、资本家）；人口随民生自然增长并因岗位迁移。",
-        "生产力：技术、资本密集度、教育、基建与铁路；适配度按适配区间、最适点、承载条件直接作用于产出与创新。",
-        "科技点：教育、科研预算、知识分子与科研制度；增长节奏平缓，可研究 {techs} 个节点，提高投入产出率并降低维护。",
-        "政治权力：人口、财富、组织经政体权重、选举制度（人群选举倍率与权重覆盖）与生产关系倍率修正；无选举（世袭任命）按各群体税前总收入贡献排名，权重只在经济收入前二群体中分配，其余群体各自最终份额至多 5%；君主专制下无论实行何种选举制度，地主与资本家合计份额保障在 50.1% 以上（无选举称“纯粹君主专制”，有选举称“皇帝至上的二元制”）；农业/工业生产关系通过“上层建筑倍率”放大或压缩特定阶层（如地主租佃庄园放大地主、工人合作社放大工人），并进一步改变改革支持与通过概率；农业合作社在阶段上晚于且高于农产公司，门槛更高、长期创新更强；七种政体改变改革成本、合法性、共识与政变风险；五档选举制度（无选举、地产、资产、普选、民主集中制）决定不同人群谁更有话语权。",
-        "财政：总预算 = 名义 GDP × 综合税率 + 国营上缴；付息优先，其余按行政、教育、科研、卫生、福利、基建、农业投资、工业投资、公共秩序九项占比分配，结余留国库。实际入库受行政、税制与征收效率影响；财产与遗产税、奢侈税叠加征收。债务按名义产值计，超 60% 拖累稳定。"
+        "人口：以 6,480 万为基准，随民生增长并因岗位迁移。",
+        "生产力与适配：技术、资本密集度、教育、基建与铁路共同决定生产力；适配度影响产出与创新。",
+        "科技点：教育、科研预算、知识分子与科研制度；共 {techs} 个节点，提高投入产出率并降低维护。",
+        "政治权力：人口、财富、组织经政体权重、选举制度与生产关系倍率修正；无选举只在经济收入前二间分配权重，其余至多 5%；君主专制下地主与资本家合计至少 50.1%（无选举为纯粹君主专制，有选举为皇帝至上的二元制）。",
+        "财政：总预算 = 名义生产总值 × 综合税率 + 国营上缴；先付息，其余按九项占比分配，结余留国库；债务超过 60% 拖累稳定。"
       ]
     },
     warning: "国库盈余买不到不存在的工业品；压制能短期稳住秩序，却会压低独立组织的缓冲并积累长期不满。",
-    tenure: "一局 80 年（320 季），可随时“结算任期”。结局按年均实际增长、民生、稳定、分配、生产力与债务评价；提前结算只评价已完成任期，并按年限折算评分（协同现代化至少需要 24 年）。稳定崩溃或债务失控会提前终止。"
+    tenure: "一局 80 年（320 季），可随时结算。结局按年均实际增长、民生、稳定、分配、生产力与债务评价；提前结算按已施政年限折算，协同现代化至少需要 24 年。稳定崩溃或债务失控会提前终止。"
   };
 
   // src/content/packs/base/index.ts
@@ -5149,7 +5149,7 @@
         details: [
           `施政 ${fmt(years, 1)} 年（${state.turn}/${state.maxTurns} 季），年均实际增长 ${fmt(annualGrowth, 2)}%，累计增长 ${fmt(totalGrowth, 1)}%`,
           `平均生产力 ${fmt(pf)}，民生指数 ${fmt(living)}，稳定 ${fmt(stab, 0)}，基尼 ${fmt(gini, 2)}`,
-          `债务/名义 GDP ${fmt(state.debt / Math.max(m.gdpNom || m.gdp, 1) * 100, 0)}%；科技 ${state.techs.length}/${content.techs.length}；铁路 ${state.railLevel}/5`,
+          `债务/名义生产总值 ${fmt(state.debt / Math.max(m.gdpNom || m.gdp, 1) * 100, 0)}%；科技 ${state.techs.length}/${content.techs.length}；铁路 ${state.railLevel}/5`,
           `终局生产关系：农业 ${content.getRelation("agriculture", state.sectors.agriculture.relation)?.name ?? "—"}，工业 ${content.getRelation("industry", state.sectors.industry.relation)?.name ?? "—"}`
         ]
       }
@@ -5375,7 +5375,7 @@
     out.push(`民生指数 ${fmt(prev.living)} → ${fmt(current.living)}；全国稳定 ${fmt(prev.stability)} → ${fmt(current.stability)}`);
     out.push(`人口 ${fmt(prev.population, 0)} → ${fmt(current.population, 0)} 万；城市化率 ${fmt(prev.urbanization * 100, 1)}% → ${fmt(current.urbanization * 100, 1)}%`);
     out.push(`工业产出 ${fmt(prev.industrialOutput)} → ${fmt(current.industrialOutput)}；出口 ${fmt(prev.exports)} → ${fmt(current.exports)}`);
-    out.push(`债务/名义GDP ${fmt(prev.debtRatio * 100, 1)}% → ${fmt(current.debtRatio * 100, 1)}%；吉尼系数 ${fmt(prev.gini, 3)} → ${fmt(current.gini, 3)}`);
+    out.push(`债务/名义生产总值 ${fmt(prev.debtRatio * 100, 1)}% → ${fmt(current.debtRatio * 100, 1)}%；基尼系数 ${fmt(prev.gini, 3)} → ${fmt(current.gini, 3)}`);
     const polity = content.getLaw("polity", state.laws.polity)?.name ?? "—";
     out.push(`现行政体：${polity}；教育 ${fmt(current.education)}、行政 ${fmt(current.admin)}、已研究科技 ${current.techs} 项`);
     return out;
@@ -5450,7 +5450,7 @@
     if (state.reports.length > 24) state.reports.splice(0, state.reports.length - 24);
     state.reportBaseline = current;
     state.pendingReport = report;
-    addLog(state, `${year} 年施政报告：GDP ${fmt(current.gdp)}，民生 ${fmt(current.living)}，稳定 ${fmt(current.stability, 0)}。`, "important", {
+    addLog(state, `${year} 年施政报告：生产总值 ${fmt(current.gdp)}，民生 ${fmt(current.living)}，稳定 ${fmt(current.stability, 0)}。`, "important", {
       title: `${year} 年施政报告`,
       category: "report",
       details: [
@@ -5485,7 +5485,7 @@
       category: "politics",
       details: [
         `期限：${promise.chosenYear}—${promise.dueYear} 年（第 ${promise.dueTurn} 季验收）`,
-        `验收基线：GDP ${fmt(report.metrics.gdp)}、民生 ${fmt(report.metrics.living)}、工业产出 ${fmt(report.metrics.industrialOutput)}、教育 ${fmt(report.metrics.education)}`,
+        `验收基线：生产总值 ${fmt(report.metrics.gdp)}、民生 ${fmt(report.metrics.living)}、工业产出 ${fmt(report.metrics.industrialOutput)}、教育 ${fmt(report.metrics.education)}`,
         `兑现奖励：${[
           def.reward.politicalCapital ? `政治资本 +${def.reward.politicalCapital}` : "",
           def.reward.stability ? `稳定 +${def.reward.stability}` : "",
@@ -5829,12 +5829,12 @@
     state.legitimacy = clamp((weightedApproval * 0.65 + state.stability * 0.35) * rules.regime.legitimacyMult, 0, 100);
     const pcGain = 1.4 + state.admin / 50 + state.legitimacy / 80;
     state.politicalCapital = clamp(state.politicalCapital + pcGain, 0, 100);
-    addLog(state, `第 ${state.turn + 1} 季经济：GDP ${fmt(e.gdp)}，财政净额 ${e.treasuryNet >= 0 ? "+" : ""}${fmt(e.treasuryNet)}。`, "", {
+    addLog(state, `第 ${state.turn + 1} 季经济：生产总值 ${fmt(e.gdp)}，财政净额 ${e.treasuryNet >= 0 ? "+" : ""}${fmt(e.treasuryNet)}。`, "", {
       title: "季度经济快照",
       category: "economy",
       details: [
-        `实际产出 ${fmt(e.gdp)}（农业 ${fmt(e.agOutput)} + 工业 ${fmt(e.indOutput)} + 服务 ${fmt(e.serviceOutput)}），名义 GDP ${fmt(e.gdpNom)}`,
-        `人均 GDP ${fmt(e.gdp * 100 / Math.max(totalPopForRep, 1), 1)} 元/年；CPI ${fmt(e.cpi, 2)}；民生指数 ${fmt(e.living)}`,
+        `实际产出 ${fmt(e.gdp)}（农业 ${fmt(e.agOutput)} + 工业 ${fmt(e.indOutput)} + 服务 ${fmt(e.serviceOutput)}），名义生产总值 ${fmt(e.gdpNom)}`,
+        `人均生产总值 ${fmt(e.gdp * 100 / Math.max(totalPopForRep, 1), 1)} 元/年；物价指数 ${fmt(e.cpi, 2)}；民生指数 ${fmt(e.living)}`,
         `粮价 ${fmt(ag.price, 2)}、库存 ${fmt(ag.stock)}；工业品价格 ${fmt(ind.price, 2)}、库存 ${fmt(ind.stock)}`,
         `粮食满足率 ${Math.round(e.foodAccess * 100)}%；工业品满足率 ${Math.round(e.goodsAccess * 100)}%；投资落地 ${Math.round(e.investmentRealization * 100)}%`,
         `税收 ${fmt(e.taxRevenue)}（含财产税 ${fmt(e.wealthTaxRevenue)}、奢侈税 ${fmt(e.luxuryTaxRevenue)}）+ 国营上缴 ${fmt(e.stateProfit)}；总预算 ${fmt(e.totalBudget)}，支出 ${fmt(e.expenses)}（付息 ${fmt(e.spending.interest)}、行政 ${fmt(e.spending.admin)}、教育 ${fmt(e.spending.education)}、科研 ${fmt(e.spending.research)}、卫生 ${fmt(e.spending.health)}、福利 ${fmt(e.spending.welfare)}、基建 ${fmt(e.spending.infrastructure)}、农业投资 ${fmt(e.spending.agriInvestment)}、工业投资 ${fmt(e.spending.industrialInvestment)}、公共秩序 ${fmt(e.spending.order)}），结余 ${fmt(e.unallocatedBudget)}`,
@@ -5879,13 +5879,13 @@
     state.quarter = state.turn % 4 + 1;
     state.history.push(historyPoint(state, endMetrics));
     if (state.turn % 4 === 0) {
-      addLog(state, `年度盘点（${startYear}）：GDP ${fmt(endE.gdp)}，民生 ${fmt(endE.living)}，平均生产力 ${fmt(endMetrics.pfAvg)}。`, "good", {
+      addLog(state, `年度盘点（${startYear}）：生产总值 ${fmt(endE.gdp)}，民生 ${fmt(endE.living)}，平均生产力 ${fmt(endMetrics.pfAvg)}。`, "good", {
         title: `${startYear} 年度盘点`,
         category: "milestone",
         details: [
-          `人口 ${fmt(endMetrics.population, 0)} 万；人均 GDP ${fmt(endE.gdp * 100 / Math.max(endMetrics.population, 1), 1)} 元/年；出口 ${fmt(endE.exports)}`,
+          `人口 ${fmt(endMetrics.population, 0)} 万；人均生产总值 ${fmt(endE.gdp * 100 / Math.max(endMetrics.population, 1), 1)} 元/年；出口 ${fmt(endE.exports)}`,
           `阶层力量：${GROUP_ORDER2.filter((k) => state.groups[k]).map((k) => `${content.groupMap[k]?.short ?? k} ${fmt(endMetrics.powers[k] ?? 0, 1)}%`).join("、")}`,
-          `基尼 ${fmt(endMetrics.gini, 3)}；国库 ${fmt(state.treasury)}；债务/名义GDP ${fmt(state.debt / Math.max(endE.gdpNom, 1) * 100, 1)}%`,
+          `基尼 ${fmt(endMetrics.gini, 3)}；国库 ${fmt(state.treasury)}；债务/名义生产总值 ${fmt(state.debt / Math.max(endE.gdpNom, 1) * 100, 1)}%`,
           `农业 ${fmt(endE.agOutput)}（${agRel.name}，适配 ${Math.round(endE.fitA.value * 100)}%）；工业 ${fmt(endE.indOutput)}（${indRel.name}，适配 ${Math.round(endE.fitI.value * 100)}%）`,
           `科技点 ${fmt(state.techPoints, 0)} / 已研究 ${state.techs.length}/${content.techs.length}；教育 ${fmt(state.education)}，行政 ${fmt(state.admin)}，稳定 ${fmt(state.stability, 0)}`
         ]
@@ -6116,15 +6116,15 @@
           `${name} · 人均实际收入`,
           P2(gm.real, 2),
           "元/年",
-          "（税后可支配收入 × 100 ÷ 人口）÷ CPI ×（0.65 + 0.35 × 供给获得率）",
-          `${name}人均税后名义收入 ${P2(gm.nominal, 2)} 元/年，按 CPI 与供给满足率折算为实际收入。`,
+          "（税后可支配收入 × 100 ÷ 人口）÷ 物价指数 ×（0.65 + 0.35 × 供给获得率）",
+          `${name}人均税后名义收入 ${P2(gm.nominal, 2)} 元/年，按物价指数与供给满足率折算为实际收入。`,
           [
             { label: "税前收入", value: P2(gm.income), note: "百万元" },
             { label: "税额", value: P2(gm.tax), note: "百万元" },
             { label: "税后可支配", value: P2(e.disposable[id] ?? 0), note: "百万元" },
             { label: "人口", value: P2(g.pop, 0), note: "万人（×100 换算为元/人）" },
-            { label: "CPI", value: P2(e.cpi, 2), note: "粮价 52% + 工业品价格 33% + 15% 服务" },
-            { label: "供给获得率", value: pct(Math.min(e.foodAccess, e.goodsAccess)), note: "min(粮食满足率, 工业品满足率)" }
+            { label: "物价指数", value: P2(e.cpi, 2), note: "粮价 52% + 工业品价格 33% + 15% 服务" },
+            { label: "供给获得率", value: pct(Math.min(e.foodAccess, e.goodsAccess)), note: "取粮食满足率与工业品满足率的较小值" }
           ]
         );
       case "index":
@@ -6133,7 +6133,7 @@
           `${name} · 民生指数（个体）`,
           P2(gm.index, 1),
           "开局=100",
-          "100 + 55 × ln(max(人均实际收入 ÷ 开局实际收入, 0.2))",
+          "100 + 55 × 自然对数（取 人均实际收入 ÷ 开局实际收入 与 0.2 的较大值）",
           `以开局 ${P2(g.baselineReal, 2)} 元/年为基准，当前 ${P2(gm.real, 2)} 元/年；与总体民生指数同一对数尺度。`,
           [
             { label: "当前实际收入", value: P2(gm.real, 2) },
@@ -6164,7 +6164,7 @@
           `${name} · 激进度`,
           P2(g.radicalism, 0),
           "0—100",
-          "向目标收敛：max(0, 50 − 支持) × 1.7 + 负向制度态度 + 失业 + 粮食短缺 − 福利缓冲 + 言论/压制修正",
+          "向目标收敛：取 50 与支持率之差的较大值（下限 0）× 1.7 + 负向制度态度 + 失业 + 粮食短缺 − 福利缓冲 + 言论/压制修正",
           "激进情绪随不满、失业、短缺与压体积聚。",
           [
             { label: "当前激进度", value: P2(g.radicalism, 0) },
@@ -6204,7 +6204,7 @@
         const topTwoNames = powerInfo.topTwo.map((k) => content.groupMap[k]?.name ?? k).join("、");
         const cap = rules.elections.incomeTopTwoCap;
         const isTopTwo = powerInfo.topTwo.includes(id);
-        const ruleNote = powerInfo.incomeTopTwoRule ? `无选举时权重只在经济收入贡献前二（${topTwoNames}）中分配：前二按 raw 比例分享剩余份额，非前二群体各自最终份额至多 ${P2(cap, 0)}%。` : "";
+        const ruleNote = powerInfo.incomeTopTwoRule ? `无选举时权重只在经济收入贡献前二（${topTwoNames}）中分配：前二按原始权重比例分享剩余份额，非前二群体各自最终份额至多 ${P2(cap, 0)}%。` : "";
         const formula = powerInfo.incomeTopTwoRule ? `（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 人群选举倍率 × 生产关系权力倍率；无选举时仅经济收入贡献前二分配权重，其余群体各自份额 ≤${P2(cap, 0)}%` : "（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 人群选举倍率 × 生产关系权力倍率";
         return make(
           key,
@@ -6220,16 +6220,16 @@
             { label: "人群选举倍率", value: `×${P2(groupMult2, 2)}`, note: `根据「${electionName}」的选民基础` },
             { label: "农业关系倍率", value: `×${P2(factor.agriculture.multiplier, 2)}`, note: `当前农业关系：${factor.agriculture.relationName}` },
             { label: "工业关系倍率", value: `×${P2(factor.industry.multiplier, 2)}`, note: `当前工业关系：${factor.industry.relationName}` },
-            { label: "合计生产关系倍率", value: `×${P2(factor.total, 2)}`, note: "农业关系倍率 × 工业关系倍率，直接乘入政治权力 raw" },
+            { label: "合计生产关系倍率", value: `×${P2(factor.total, 2)}`, note: "农业关系倍率 × 工业关系倍率，直接乘入政治权力原始权重" },
             { label: "经济收入贡献", value: `${P2(powerInfo.incomeShares[id] ?? 0)}%`, note: `税前总收入 ${P2(powerInfo.incomes[id] ?? 0)} 百万元 · 排名第 ${incomeRank} / ${rankedIds.length}` },
             ...powerInfo.incomeTopTwoRule ? [{
               label: "无选举分配规则",
               value: isTopTwo ? "经济收入前二" : `份额上限 ${P2(cap, 0)}%`,
-              note: isTopTwo ? `当前前二：${topTwoNames}；前二按各自 raw 比例分享剩余份额` : `当前前二：${topTwoNames}；非前二群体各自最终份额至多 ${P2(cap, 0)}%（原始份额低于上限则保留）`
+              note: isTopTwo ? `当前前二：${topTwoNames}；前二按各自原始权重比例分享剩余份额` : `当前前二：${topTwoNames}；非前二群体各自最终份额至多 ${P2(cap, 0)}%（原始份额低于上限则保留）`
             }] : [],
             { label: "当前权力份额", value: `${P2(powers[id] ?? 0)}%` }
           ],
-          [`当前政体：${content.getLaw("polity", state.laws.polity)?.name ?? "—"}；选举制度：${electionName}；生产关系 power 倍率直接进入上层建筑：地主租佃庄园放大地主、工人合作社放大工人，并经由权力份额影响改革支持与通过概率。`, ...ruleNote ? [ruleNote] : []]
+          [`当前政体：${content.getLaw("polity", state.laws.polity)?.name ?? "—"}；选举制度：${electionName}；生产关系倍率直接进入上层建筑：地主租佃庄园放大地主、工人合作社放大工人，并经由权力份额影响改革支持与通过概率。`, ...ruleNote ? [ruleNote] : []]
         );
       }
       case "wealth":
@@ -6330,7 +6330,7 @@
     }));
     const topTwoNames = powerInfo.topTwo.map((k) => content.groupMap[k]?.name ?? k).join("、");
     const noElectionNote = powerInfo.incomeTopTwoRule ? `当前为无选举：权重只在经济收入贡献前二（${topTwoNames}）中分配，非前二群体各自最终份额至多 ${P2(rules.elections.incomeTopTwoCap, 0)}%；` : "以权重覆盖与人群选举倍率重排七类人群权力份额；";
-    const formula = powerInfo.incomeTopTwoRule ? `50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率（无选举时仅经济收入贡献前二分配权重，其余各自份额≤${P2(rules.elections.incomeTopTwoCap, 0)}%）；成本 = (12 + max(0, 55 − 支持) × 0.65) × 政体倍率 × 共识系数；通过概率 = clamp(支持率, 10%, 90%)，先扣全额政治资本再掷值判定` : "50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率；成本 = (12 + max(0, 55 − 支持) × 0.65) × 政体倍率 × 共识系数；通过概率 = clamp(支持率, 10%, 90%)，先扣全额政治资本再掷值判定";
+    const formula = powerInfo.incomeTopTwoRule ? `50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率（无选举时仅经济收入贡献前二分配权重，其余各自份额≤${P2(rules.elections.incomeTopTwoCap, 0)}%）；成本 =（12 + 取 55 与支持率之差的较大值（下限 0）× 0.65）× 政体倍率 × 共识系数；通过概率 = 将支持率限制在 10%—90%，先扣全额政治资本再掷值判定` : "50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率；成本 =（12 + 取 55 与支持率之差的较大值（下限 0）× 0.65）× 政体倍率 × 共识系数；通过概率 = 将支持率限制在 10%—90%，先扣全额政治资本再掷值判定";
     return make(
       key,
       `${def.name} · 改革支持与成本`,
@@ -6407,17 +6407,17 @@
           { label: "工业产出", value: P2(e.indOutput) },
           { label: "服务产出", value: P2(e.serviceOutput) },
           { label: "合计", value: P2(m.gdp) }
-        ], [`GDP 同比 ${P2(m.gdpGrowth, 2)}%；人均 ${P2(m.gdp * 100 / Math.max(m.population, 1), 1)} 元/年。`]);
+        ], [`生产总值同比 ${P2(m.gdpGrowth, 2)}%；人均 ${P2(m.gdp * 100 / Math.max(m.population, 1), 1)} 元/年。`]);
       case "kpi:living":
-        return make(key, "民生指数", P2(m.living, 1), "开局=100", "Σ[人口占比 ×（100 + 55 × ln(实际收入 ÷ 开局实际收入)）]", "按人口加权的对数实际收入指数，已扣除物价与供给短缺影响；收入翻倍约 +38 点。", [
+        return make(key, "民生指数", P2(m.living, 1), "开局=100", "Σ[人口占比 ×（100 + 55 × 自然对数（实际收入 ÷ 开局实际收入））]", "按人口加权的对数实际收入指数，已扣除物价与供给短缺影响；收入翻倍约 +38 点。", [
           ...Object.keys(state.groups).map((k) => ({ label: `${content.groupMap[k]?.name ?? k}（${P2(state.groups[k].pop, 0)} 万）`, value: P2(m.groups[k]?.index ?? 0, 1), note: `实际 ${P2(m.groups[k]?.real ?? 0, 1)} 元/年` }))
-        ], [`供给获得率 min(粮 ${pct(e.foodAccess)}, 工业品 ${pct(e.goodsAccess)})；CPI ${P2(e.cpi, 2)}。`]);
+        ], [`供给获得率取粮 ${pct(e.foodAccess)} 与工业品 ${pct(e.goodsAccess)} 的较小值；物价指数 ${P2(e.cpi, 2)}。`]);
       case "kpi:treasury":
         return make(key, "国库", P2(m.treasury), "百万元", "上季国库 + 税收与国营上缴 − 财政支出；不足自动转债务，盈余超 180 优先偿债", "国库余额来自季度财政净额。", [
           { label: "税收与国营上缴", value: P2(e.taxRevenue + e.stateProfit) },
           { label: "财政支出", value: P2(e.expenses) },
           { label: "本季净额", value: P2(e.treasuryNet) },
-          { label: "债务余额", value: P2(state.debt), note: `占名义 GDP ${P2(state.debt / Math.max(m.gdpNom, 1) * 100)}%` }
+          { label: "债务余额", value: P2(state.debt), note: `占名义生产总值 ${P2(state.debt / Math.max(m.gdpNom, 1) * 100)}%` }
         ]);
       case "kpi:stability":
         return make(key, "全国稳定", P2(m.stability, 0), "0—100", "向目标收敛：47 + 权力加权支持 ×0.35 − 权力加权激进 ×0.25 − 大众激进 ×0.36 − 短缺 − 财政压力 − 结构失配 − 政变风险 + 福利/行政/言论/政体/压制加成", "稳定是支持、激进、供给、财政与制度承载的合成结果。", [
@@ -6493,14 +6493,14 @@
           { label: "小市民服务收入", value: P2(e.servicePetty) }
         ]);
       case "prod:laborA":
-        return make(key, "农业有效劳动", P2(e.laborA, 0), "万人", "min(雇农 + 自耕农 × 75%，农业岗位承载)", "农业有效劳动受农村人口与岗位承载约束，剩余劳动表现为隐性失业。", [
+        return make(key, "农业有效劳动", P2(e.laborA, 0), "万人", "取较小值（雇农 + 自耕农 × 75%，农业岗位承载）", "农业有效劳动受农村人口与岗位承载约束，剩余劳动表现为隐性失业。", [
           { label: "雇农", value: P2(state.groups.farmLaborers?.pop ?? 0, 0) },
           { label: "自耕农（75% 折算）", value: P2((state.groups.peasants?.pop ?? 0) * 0.75, 0) },
           { label: "农业岗位承载", value: P2(e.caps[agId] ?? 0, 0), note: `3300 ×（农地/100）^0.35 ×（资本/120）^0.28 ×（农技/18）^0.04` },
           { label: "有效劳动", value: P2(e.laborA, 0) }
         ]);
       case "prod:laborI":
-        return make(key, "工业有效劳动", P2(e.laborI, 0), "万人", "min(工人人口，工业岗位承载)", "工业就业由工厂资本、技术与铁路承载能力决定。", [
+        return make(key, "工业有效劳动", P2(e.laborI, 0), "万人", "取较小值（工人人口，工业岗位承载）", "工业就业由工厂资本、技术与铁路承载能力决定。", [
           { label: "工人人口", value: P2(state.groups.workers?.pop ?? 0, 0) },
           { label: "工业岗位承载", value: P2(e.caps[indId] ?? 0, 0), note: "880 ×（资本/80）^0.32 ×（工技/16）^0.04 ×（1 + 铁路×2.5%）" },
           { label: "有效劳动", value: P2(e.laborI, 0) },
@@ -6525,7 +6525,7 @@
         const sid = isAg ? agId : indId;
         const fit = isAg ? e.fitA : e.fitI;
         const rel = isAg ? agRel : indRel;
-        return make(key, isAg ? "农业关系适配度" : "工业关系适配度", pct(fit.value), "%", "1 − |生产力 − 最适点| × 0.15% − 超出区间惩罚 − 行政/教育承载缺口惩罚", "适配度不是制度评分，而是当前生产力与承载条件的结果，直接乘在潜在产出与创新上。", [
+        return make(key, isAg ? "农业关系适配度" : "工业关系适配度", pct(fit.value), "%", "1 − |生产力 − 最适点| × 0.15% − 超出区间惩罚 − 行政/教育承载缺口惩罚", "当前生产力与承载条件共同决定适配度，直接乘在潜在产出与创新上。", [
           { label: "当前生产力", value: P2(fit.pf, 1) },
           { label: "最适点 / 区间", value: `${rel.ideal} / ${rel.min}—${rel.max}`, note: rel.name },
           { label: "技术", value: P2(state.sectors[sid].tech, 1) },
@@ -6540,7 +6540,7 @@
         const sid = isAg ? agId : indId;
         const rel = isAg ? agRel : indRel;
         const dist = distributionFor(rel, sid, content, rules);
-        return make(key, isAg ? "农业净收入分配" : "工业净收入分配", rel.name, "生产关系", "扣除维护成本后的净收入按 distribution 分配；劳动法再在劳动者与资本/地主/国家间划转", rel.desc, [
+        return make(key, isAg ? "农业净收入分配" : "工业净收入分配", rel.name, "生产关系", "扣除维护成本后的净收入按生产关系分配表分配；劳动法再在劳动者与资本/地主/国家间划转", rel.desc, [
           ...Object.entries(dist).map(([k, v]) => ({
             label: k === "state" ? "国家（国库）" : k === "retained" ? "留存再投资" : content.groupMap[k]?.name ?? k,
             value: pct(v)
@@ -6584,17 +6584,17 @@
           { label: "投资落地率", value: pct(e.investmentRealization) }
         ]);
       case "market:cpi":
-        return make(key, "消费价格指数", P2(e.cpi, 2), "基期=1", "0.52 × 粮价 + 0.33 × 工业品价格 + 0.15 × 服务价格（固定为 1）", "CPI 用于把名义人均收入折算为实际收入。", [
+        return make(key, "消费价格指数", P2(e.cpi, 2), "基期=1", "0.52 × 粮价 + 0.33 × 工业品价格 + 0.15 × 服务价格（固定为 1）", "物价指数用于把名义人均收入折算为实际收入。", [
           { label: "粮价", value: P2(ag.price, 2), note: "×52%" },
           { label: "工业品价格", value: P2(ind.price, 2), note: "×33%" },
           { label: "服务价格", value: "1.00", note: "×15%" },
-          { label: "CPI", value: P2(e.cpi, 2) }
+          { label: "物价指数", value: P2(e.cpi, 2) }
         ]);
       // 财政
       case "fin:taxRevenue":
         return make(key, "税收收入", P2(e.taxRevenue), "百万元", "Σ（所得税 + 财产与遗产税 + 奢侈税）", "税制、税率、人群税负倍率、行政征收能力与财产/奢侈税共同决定税收。", [
           { label: "综合税率", value: `${state.policies.tax}%`, note: content.getLaw("tax", state.laws.tax)?.name ?? "—" },
-          { label: "征收效率", value: P2(collectionRate(state, snapshot), 2), note: "clamp(0.75 + 行政÷200 + 税制/科技修正, 0.45, 1.25) × 征收乘数" },
+          { label: "征收效率", value: P2(collectionRate(state, snapshot), 2), note: "将（0.70 + 行政÷220 + 行政拨款占比×0.025 + 税制/科技修正）限制在 0.45—1.25 倍，再乘征收乘数" },
           { label: "所得税", value: P2(Object.values(e.taxPaid).reduce((a, b) => a + b, 0)) },
           { label: "财产与遗产税", value: P2(e.wealthTaxRevenue), note: `年率 ${pct(rules.tax.wealthTax)}，按季预缴 1/4` },
           { label: "奢侈税", value: P2(e.luxuryTaxRevenue), note: `税率 ${pct(rules.tax.luxuryRate)}，仅对奢侈品消费部分` },
@@ -6607,8 +6607,8 @@
           { label: "合计", value: P2(e.stateProfit) }
         ]);
       case "fin:expenses":
-        return make(key, "财政支出", P2(e.expenses), "百万元", "法定债务付息 + 各预算项支出；总预算 = 名义 GDP × 税率 + 国营上缴，各项占总预算比例之和不足 100% 时留存国库", "总预算先付息，再按九类支出占总预算比例分配；过渡期超额时按比例压缩。", [
-          { label: "法定总预算", value: P2(e.totalBudget), note: `名义 GDP × ${state.policies.tax}% + 国营上缴 ${P2(e.stateProfit)}` },
+        return make(key, "财政支出", P2(e.expenses), "百万元", "法定债务付息 + 各预算项支出；总预算 = 名义生产总值 × 税率 + 国营上缴，各项占总预算比例之和不足 100% 时留存国库", "总预算先付息，再按九类支出占总预算比例分配；过渡期超额时按比例压缩。", [
+          { label: "法定总预算", value: P2(e.totalBudget), note: `名义生产总值 × ${state.policies.tax}% + 国营上缴 ${P2(e.stateProfit)}` },
           { label: "债务利息", value: P2(e.spending.interest), note: "法定优先项：债务 × 1.5%/季" },
           { label: "行政与治理", value: P2(e.spending.admin), note: `占总预算 ${state.policies.admin}%` },
           { label: "教育", value: P2(e.spending.education), note: `占总预算 ${state.policies.education}%` },
@@ -6627,20 +6627,20 @@
           { label: "税收收入", value: P2(e.taxRevenue) },
           { label: "国营上缴", value: P2(e.stateProfit) },
           { label: "财政支出", value: P2(e.expenses) },
-          { label: "财政净额", value: P2(e.treasuryNet), note: `占名义 GDP ${P2(e.treasuryNet / Math.max(e.gdpNom, 1) * 100, 2)}%` }
+          { label: "财政净额", value: P2(e.treasuryNet), note: `占名义生产总值 ${P2(e.treasuryNet / Math.max(e.gdpNom, 1) * 100, 2)}%` }
         ]);
       case "fin:debt":
-        return make(key, "债务", P2(state.debt), "百万元", "财政赤字自动转债务；国库超过 180 时以超额 25% 优先偿债；利息 = 债务 × 1.5%/季", "债务存量随赤字累积，超过名义 GDP 60% 开始拖累稳定，超过 250% 触发财政崩溃。", [
+        return make(key, "债务", P2(state.debt), "百万元", "财政赤字自动转债务；国库超过 180 时以超额 25% 优先偿债；利息 = 债务 × 1.5%/季", "债务存量随赤字累积，超过名义生产总值 60% 开始拖累稳定，超过 250% 触发财政崩溃。", [
           { label: "债务余额", value: P2(state.debt) },
-          { label: "名义 GDP", value: P2(e.gdpNom), note: `债务率 ${P2(state.debt / Math.max(e.gdpNom, 1) * 100)}%` },
+          { label: "名义生产总值", value: P2(e.gdpNom), note: `债务率 ${P2(state.debt / Math.max(e.gdpNom, 1) * 100)}%` },
           { label: "季度利息", value: P2(e.spending.interest) },
           { label: "本季净额", value: P2(e.treasuryNet), note: state.treasury > 180 ? "国库超 180，优先偿债" : "暂不偿债" }
         ]);
       case "fin:collection":
-        return make(key, "税收征收效率", P2(collectionRate(state, snapshot), 2), "倍率", "clamp(0.70 + 行政 ÷ 220 + 行政资金占 GDP × 0.025 + 税制/科技修正, 0.45, 1.25) × 税制征收乘数", "征收效率直接乘在所得税与财产税上；行政能力、行政预算资金与制度决定漏损。", [
+        return make(key, "税收征收效率", P2(collectionRate(state, snapshot), 2), "倍率", "将（0.70 + 行政 ÷ 220 + 行政资金占名义生产总值 × 0.025 + 税制/科技修正）限制在 0.45—1.25 倍，再乘税制征收乘数", "征收效率直接乘在所得税与财产税上；行政能力、行政预算资金与制度决定漏损。", [
           { label: "基础征收率", value: "0.70" },
           { label: "行政加成", value: P2(state.admin / 220, 3), note: `行政 ${P2(state.admin, 1)}` },
-          { label: "行政资金加成", value: P2(e.adminFundingPct * 0.025, 3), note: `有效行政资金占名义 GDP ${P2(e.adminFundingPct, 2)}%` },
+          { label: "行政资金加成", value: P2(e.adminFundingPct * 0.025, 3), note: `有效行政资金占名义生产总值 ${P2(e.adminFundingPct, 2)}%` },
           { label: "税制修正", value: P2(rules.tax.collectionMod, 3), note: content.getLaw("tax", state.laws.tax)?.name ?? "—" },
           { label: "科技征收修正", value: P2(rules.tech.collection, 3) },
           { label: "最终效率", value: P2(collectionRate(state, snapshot), 2) }
@@ -6666,12 +6666,12 @@
         const eMap = {
           tax: [
             { label: "所得税税率", value: `${val}%`, note: "按人群倍率与征收效率乘算；同时决定总预算规模" },
-            { label: "法定总预算", value: P2(e.totalBudget), note: "名义 GDP × 税率 + 国营上缴" },
+            { label: "法定总预算", value: P2(e.totalBudget), note: "名义生产总值 × 税率 + 国营上缴" },
             { label: "预计税收", value: P2(e.taxRevenue), note: `当前征收效率 ${P2(collectionRate(state, snapshot), 2)}` }
           ],
           admin: [
             { label: "预算占比", value: `${val}%`, note: `支出 ${P2(e.spending.admin)} 百万元` },
-            { label: "有效行政资金", value: `占名义 GDP ${P2(e.adminFundingPct, 2)}%`, note: `行政成本倍率 ×${P2(rules.admin.costMult, 2)}` },
+            { label: "有效行政资金", value: `占名义生产总值 ${P2(e.adminFundingPct, 2)}%`, note: `行政成本倍率 ×${P2(rules.admin.costMult, 2)}` },
             { label: "联动", value: "征收效率、行政目标与稳定" }
           ],
           education: [
@@ -7114,12 +7114,15 @@
     }).join("");
     return `<div class="option-tags relation-power-tags"><span class="tiny muted">上层建筑倍率</span>${tags}</div>`;
   }
+  function sortGroupsByPower(groups, powers) {
+    return groups.map((def, index) => ({ def, index, power: powers[def.id] ?? 0 })).sort((a, b) => b.power - a.power || a.index - b.index).map((x) => x.def);
+  }
   function powerPreviewHTML(groups, before, after, targetName) {
-    const rows = groups.map((def) => {
+    const rows = groups.map((def, index) => {
       const from = before[def.id] ?? 0;
       const to = after[def.id] ?? 0;
-      return { def, from, to, delta: to - from };
-    });
+      return { def, from, to, delta: to - from, index };
+    }).sort((a, b) => b.to - a.to || b.from - a.from || a.index - b.index);
     const topGainers = [...rows].filter((r) => r.delta > 0.05).sort((a, b) => b.delta - a.delta).slice(0, 2);
     const topLine = topGainers.length ? `主要受益：${topGainers.map((r) => `${esc(r.def.name)} <b>+${fmt(r.delta, 1)}</b>`).join("、")}` : "相对现行制度无人获益";
     return `<div class="power-preview" aria-label="权力份额推演">
@@ -7237,7 +7240,7 @@
         tail: `投资落地 ${Math.round(m.economy.investmentRealization * 100)}%`
       }
     ];
-    return `<div class="card card-flat"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG("coin")}</span><h3>国内市场</h3></div><span class="tiny muted">CPI ${fmt(m.economy.cpi, 2)} ${explainBtn("market:cpi")} · 出口 ${fmt(m.exports)}</span></div>
+    return `<div class="card card-flat"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG("coin")}</span><h3>国内市场</h3></div><span class="tiny muted">物价指数 ${fmt(m.economy.cpi, 2)} ${explainBtn("market:cpi")} · 出口 ${fmt(m.exports)}</span></div>
     ${markets.map((mk) => {
       const maxV = Math.max(mk.supply, mk.demand, 1);
       return `<div class="market-item"><div class="market-head"><strong>${mk.title} ${explainBtn(mk.key)}</strong>${badge(mk.access >= 0.98 ? "供给充足" : mk.access >= 0.85 ? "轻度短缺" : "严重短缺", mk.access >= 0.98 ? "good" : mk.access >= 0.85 ? "warn" : "bad")}</div><div class="supply-demand"><div><span class="tiny muted">产出 ${fmt(mk.supply)}</span>${bar(mk.supply, mk.supplyColor, maxV)}</div><div><span class="tiny muted">需求 ${fmt(mk.demand)}</span>${bar(mk.demand, "amber", maxV)}</div></div><div class="market-values"><span>价格 ${fmt(mk.price, 2)}</span><span>库存 ${fmt(mk.stock)} · ${mk.tail}</span></div></div>`;
@@ -7246,9 +7249,10 @@
   function powerHTML(ctx) {
     const { snapshot, content } = ctx;
     const p = snapshot.metrics.powers;
-    const donut = powerDonutSVG(p, content.groups);
+    const orderedGroups = sortGroupsByPower(content.groups, p);
+    const donut = powerDonutSVG(p, orderedGroups);
     return `<div class="card card-flat"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG("users")}</span><h3>阶层政治力量</h3></div><button class="btn btn-small" data-tab="politics">查看政治</button></div>
-    <div class="power-donut-wrap"><div class="power-donut">${donut}<div class="donut-center"><strong>权力</strong><span>分布</span></div></div><div class="power-legend">${content.groups.map((g) => `<div class="power-legend-row"><span class="dot" style="background:${g.color}"></span><span>${esc(g.name)}</span><strong>${fmt(p[g.id] ?? 0)}% ${explainBtn(`group:${g.id}:power`)}</strong></div>`).join("")}</div></div></div>`;
+    <div class="power-donut-wrap"><div class="power-donut">${donut}<div class="donut-center"><strong>权力</strong><span>分布</span></div></div><div class="power-legend">${orderedGroups.map((g) => `<div class="power-legend-row"><span class="dot" style="background:${g.color}"></span><span>${esc(g.name)}</span><strong>${fmt(p[g.id] ?? 0)}% ${explainBtn(`group:${g.id}:power`)}</strong></div>`).join("")}</div></div></div>`;
   }
 
   // src/app/components/event.ts
@@ -7275,7 +7279,7 @@
     const agRel = ag ? getActiveRelation(state, ag.id, content) : void 0;
     const indRel = ind ? getActiveRelation(state, ind.id, content) : void 0;
     return `<div class="card"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG("chart")}</span><h2>结构闭环</h2></div>${badge(fit >= 88 ? "关系总体适配" : fit >= 70 ? "存在结构性摩擦" : "关系明显失配", fit >= 88 ? "good" : fit >= 70 ? "warn" : "bad")}</div>
-    <div class="core-loop"><div class="loop-node"><strong>生产力 ${fmt(m.pfAvg)} ${explainBtn("prod:pfA")}</strong><span>技术 · 资本 · 教育 · 铁路</span></div><div class="loop-arrow">→</div><div class="loop-node"><strong>关系适配 ${fmt(fit, 0)}% ${explainBtn("prod:fitA")}</strong><span>${agRel?.name ?? "—"} / ${indRel?.name ?? "—"}</span></div><div class="loop-arrow">→</div><div class="loop-node"><strong>民生 ${fmt(m.living)} ${explainBtn("kpi:living")}</strong><span>分配 · 税负 · 短缺 · CPI</span></div><div class="loop-arrow">→</div><div class="loop-node"><strong>合法性 ${fmt(state.legitimacy)} ${explainBtn("kpi:stability")}</strong><span>权力 · 组织 · 政体</span></div></div></div>`;
+    <div class="core-loop"><div class="loop-node"><strong>生产力 ${fmt(m.pfAvg)} ${explainBtn("prod:pfA")}</strong><span>技术 · 资本 · 教育 · 铁路</span></div><div class="loop-arrow">→</div><div class="loop-node"><strong>关系适配 ${fmt(fit, 0)}% ${explainBtn("prod:fitA")}</strong><span>${agRel?.name ?? "—"} / ${indRel?.name ?? "—"}</span></div><div class="loop-arrow">→</div><div class="loop-node"><strong>民生 ${fmt(m.living)} ${explainBtn("kpi:living")}</strong><span>分配 · 税负 · 短缺 · 物价</span></div><div class="loop-arrow">→</div><div class="loop-node"><strong>合法性 ${fmt(state.legitimacy)} ${explainBtn("kpi:stability")}</strong><span>权力 · 组织 · 政体</span></div></div></div>`;
   }
   function overviewView(ctx) {
     const { state } = ctx;
@@ -7300,7 +7304,7 @@
     const relationCards = content.sectors.map((sector) => relationCard(sector.id, ctx)).join("");
     const shareRow = (label, value) => `<div><span>${label}</span><strong>${Math.round(value * 100)}%</strong></div>`;
     const identity = resolveIdentity(state, content);
-    return `<div class="section-intro"><div><h2>生产与生产关系</h2><p>${esc(identity.ministries.agriculture)}与${esc(identity.ministries.industry)}分掌农工；看生产力区间与剩余归属，适配度不是制度评分，而是承载条件的结果。</p></div><button class="btn" data-action="help">查看玩法</button></div>
+    return `<div class="section-intro"><div><h2>生产与生产关系</h2><p>${esc(identity.ministries.agriculture)}与${esc(identity.ministries.industry)}分掌农工；以下为生产力区间与剩余归属。</p></div><button class="btn" data-action="help">查看玩法</button></div>
     ${pendingHTML(state)}<div class="grid-even">${relationCards}</div>
     <div class="grid-even" style="margin-top:16px">
       <div class="card card-flat"><div class="card-head"><h3>农业产出拆解 ${explainBtn("prod:agOutput")}</h3>${badge(`创新 ×${agRel.innovation}`, "neutral")}</div>
@@ -7310,7 +7314,7 @@
         <div class="metric-row"><span>农地指数 / 开垦 ${explainBtn("prod:agriLand")}</span><strong>${fmt(state.agLand, 1)}</strong></div>
         <div class="metric-row"><span>经营净剩余 ${explainBtn("prod:agRel")}</span><strong>${fmt(e.netRevenueA)}</strong></div>
         <div class="relation-summary">${shareRow("雇农", e.distributionA.farmLaborers ?? 0)}${shareRow("自耕农", e.distributionA.peasants ?? 0)}${shareRow("地主", e.distributionA.landlords ?? 0)}${shareRow("留存再投资", e.distributionA.retained ?? 0)}</div>
-        <div class="split-mini"><span>私人留存投资<strong>${fmt(e.privateA)}</strong></span><span>农业公共投资<strong>${fmt(e.publicA)}</strong></span></div>
+        <div class="split-mini"><span>私人留存投资<strong>${fmt(e.privateA)}</strong></span><span>农业投资<strong>${fmt(e.publicA)}</strong></span></div>
       </div>
       <div class="card card-flat"><div class="card-head"><h3>工业产出拆解 ${explainBtn("prod:indOutput")}</h3>${badge(`创新 ×${indRel.innovation}`, "neutral")}</div>
         <div class="metric-row"><span>技术 / 资本 / 劳动 ${explainBtn("prod:laborI")}</span><strong>${fmt(ind.tech)} / ${fmt(ind.capital)} / ${fmt(e.laborI)}</strong></div>
@@ -7319,12 +7323,10 @@
         <div class="metric-row"><span>铁路等级 ${explainBtn("prod:railLevel")}</span><strong>${state.railLevel} / 5</strong></div>
         <div class="metric-row"><span>经营净剩余 ${explainBtn("prod:indRel")}</span><strong>${fmt(e.netRevenueI)}</strong></div>
         <div class="relation-summary">${shareRow("工人", e.distributionI.workers ?? 0)}${shareRow("资本家", e.distributionI.capitalists ?? 0)}${shareRow("国家", e.distributionI.state ?? 0)}${shareRow("留存再投资", e.distributionI.retained ?? 0)}</div>
-        <div class="split-mini"><span>私人留存投资<strong>${fmt(e.privateI)}</strong></span><span>工业公共投资<strong>${fmt(e.publicI)}</strong></span></div>
+        <div class="split-mini"><span>私人留存投资<strong>${fmt(e.privateI)}</strong></span><span>工业投资<strong>${fmt(e.publicI)}</strong></span></div>
       </div>
     </div>
-    <div class="card card-flat" style="margin-top:16px"><div class="card-head"><h3>服务与出口</h3><span class="tiny muted">知识服务按 56% / 44% 分给知识分子与小市民</span></div><div class="metric-row"><span>服务产出 ${explainBtn("prod:service")}</span><strong>${fmt(e.serviceOutput)}</strong></div><div class="metric-row"><span>出口需求 ${explainBtn("market:goods")}</span><strong>${fmt(e.exports)}</strong></div><div class="metric-row"><span>工业品总投资需求</span><strong>${fmt(e.investmentGoods)}</strong></div></div>
-    <p class="help-text" style="margin-top:14px">技术提高投入产出率，也推动旧生产关系走向滞后。点击任意 ? 可查看该数值的完整计算拆解。</p>
-    <details class="details-more"><summary>计算口径</summary><div class="details-body"><div class="formula"><strong>生产力：</strong>农业 = 技术 55% + 资本密集度 20% + 教育 15% +（基建 + 铁路×4）×10%；工业对应为 50% / 25% / 15% / 10%。<br><strong>反作用：</strong>关系适配度直接作用于产出与技术增长，分配表决定收入、财富和投资；国营与合作社份额进入公共财政；铁路改善工业承载与出口。</div></div></details>`;
+    <div class="card card-flat" style="margin-top:16px"><div class="card-head"><h3>服务与出口</h3><span class="tiny muted">知识服务按 56% / 44% 分给知识分子与小市民</span></div><div class="metric-row"><span>服务产出 ${explainBtn("prod:service")}</span><strong>${fmt(e.serviceOutput)}</strong></div><div class="metric-row"><span>出口需求 ${explainBtn("market:goods")}</span><strong>${fmt(e.exports)}</strong></div><div class="metric-row"><span>工业品总投资需求</span><strong>${fmt(e.investmentGoods)}</strong></div></div>`;
   }
 
   // src/app/views/tech.ts
@@ -7349,7 +7351,7 @@
       stateBadge = badge("可研究", "good");
       btn = `<button class="btn btn-small btn-dark" data-action="research-tech" data-tech="${esc(def.id)}">投入 ${def.cost} 点</button>`;
     }
-    return `<div class="tech-card ${def.branch} ${owned ? "owned" : ""}"><div class="tech-head"><span class="tech-tier">T${def.tier}</span>${stateBadge}</div><h4>${esc(def.name)}</h4><p>${esc(def.desc)}</p><div class="tech-effect">${esc(formatTechEffect(def, true))}</div>${btn ? `<div class="tech-foot">${btn}</div>` : ""}</div>`;
+    return `<div class="tech-card ${def.branch} ${owned ? "owned" : ""}"><div class="tech-head"><span class="tech-tier">第 ${def.tier} 层</span>${stateBadge}</div><h4>${esc(def.name)}</h4><p>${esc(def.desc)}</p><div class="tech-effect">${esc(formatTechEffect(def, true))}</div>${btn ? `<div class="tech-foot">${btn}</div>` : ""}</div>`;
   }
   function techView(ctx) {
     const { state, snapshot, content } = ctx;
@@ -7359,14 +7361,13 @@
     const owned = (state.techs || []).length;
     const intellectualsPop = state.groups.intellectuals?.pop ?? 0;
     const identity = resolveIdentity(state, content);
-    return `<div class="section-intro"><div><h2>科技与投入产出</h2><p>${esc(identity.ministries.education)}主理学堂与科研；科技点来自教育、知识分子与科研制度，研究提效也推动旧关系滞后。</p></div><div class="tech-points"><span>可用科技点 ${explainBtn("kpi:techPoints")}</span><strong>${fmt(state.techPoints, 0)}</strong><span class="small muted">每季 +${fmt(gain, 1)}</span></div></div>
+    return `<div class="section-intro"><div><h2>科技与投入产出</h2><p>${esc(identity.ministries.education)}主理学堂与科研；科技点来自教育、科研预算、知识分子与科研制度，研究提效也推动旧关系滞后。</p></div><div class="tech-points"><span>可用科技点 ${explainBtn("kpi:techPoints")}</span><strong>${fmt(state.techPoints, 0)}</strong><span class="small muted">每季 +${fmt(gain, 1)}</span></div></div>
     <div class="tech-summary">
       <div><span>农业投入产出率 ${explainBtn("tech:effA")}</span><strong>+${Math.round(rules.tech.effA * 100)}%</strong><div class="tiny muted">潜在 ×${fmt(1 + rules.tech.effA, 2)} · 维护 −${Math.round(rules.tech.maintA * 100)}%</div></div>
       <div><span>工业投入产出率 ${explainBtn("tech:effI")}</span><strong>+${Math.round(rules.tech.effI * 100)}%</strong><div class="tiny muted">潜在 ×${fmt(1 + rules.tech.effI, 2)} · 维护 −${Math.round(rules.tech.maintI * 100)}%</div></div>
       <div><span>已研究节点</span><strong>${owned} / ${total}</strong><div class="tiny muted">教育 ${fmt(state.education, 0)} · 行政 ${fmt(state.admin, 0)} · 知识分子 ${fmt(intellectualsPop, 0)} 万</div></div>
     </div>
-    <div class="tech-grid">${content.techBranches.map((b) => `<div class="tech-col"><div class="tech-col-head"><div class="branch-ico ${esc(b.id)}">${iconSVG(b.icon)}</div><div><h3>${esc(b.name)}</h3><p class="tiny muted">${esc(b.desc)}</p></div></div>${content.techs.filter((t) => t.branch === b.id).sort((x, y) => x.tier - y.tier).map((t) => techCardHTML(t, ctx)).join("")}</div>`).join("")}</div>
-    <details class="details-more"><summary>计算口径</summary><div class="details-body"><div class="formula"><strong>科技点：</strong>每季 =（2.2 +（教育 ÷ 14 + 教育支出 × 0.5）× 教育制度倍率 + 知识分子人口 ÷ 25 + 科技节点加成）× 科研制度倍率 + 科研制度固定加成。<br><strong>投入产出率：</strong>直接乘在农业/工业潜在产出上；农业机械化、化学与冶金等还分别降低资本维护需求。科技升级会抬高生产力，从而把旧生产关系推向“滞后”区间。</div></div></details>`;
+    <div class="tech-grid">${content.techBranches.map((b) => `<div class="tech-col"><div class="tech-col-head"><div class="branch-ico ${esc(b.id)}">${iconSVG(b.icon)}</div><div><h3>${esc(b.name)}</h3><p class="tiny muted">${esc(b.desc)}</p></div></div>${content.techs.filter((t) => t.branch === b.id).sort((x, y) => x.tier - y.tier).map((t) => techCardHTML(t, ctx)).join("")}</div>`).join("")}</div>`;
   }
 
   // src/app/views/finance.ts
@@ -7389,8 +7390,9 @@
     const value = plan ? target : current;
     const isBudget = (def.category ?? (key === "tax" ? "tax" : "budget")) === "budget";
     const progress = plan ? plan.phase === "review" ? Math.max(0, (plan.reviewTotal - plan.remaining) / Math.max(plan.reviewTotal, 1) * 100) : Math.max(0, (plan.phaseTotal - plan.remaining) / Math.max(plan.phaseTotal, 1) * 100) : 0;
-    const status = plan ? `<div class="pending policy-status"><div style="display:flex;justify-content:space-between;gap:8px"><strong>${plan.phase === "review" ? "审议中" : "过渡生效中"} · ${esc(plan.name)}</strong><span class="small">${plan.phase === "review" ? `剩 ${plan.remaining} 季` : `剩 ${plan.remaining} 季 · ${Math.round(progress)}%`}</span></div>${bar(progress, plan.phase === "review" ? "amber" : "")}<div class="tiny muted" style="margin-top:4px">现行 ${fmt(current, step)}${esc(def.unit)} → 目标 ${fmt(plan.to, step)}${esc(def.unit)} · 通过率 ${Math.round(plan.passChance * 100)}% · 已付政治资本 ${plan.cost}${plan.phase === "review" ? " · 通过后再分季过渡" : ""}</div></div>` : "";
-    return `<div class="policy ${locked ? "locked" : ""}" data-policy-card="${esc(key)}"><div class="policy-head"><div><strong>${esc(def.title)} ${explainBtn(`policy:${def.key}`)}${isBudget ? ' <span class="tiny muted">占总预算</span>' : ' <span class="tiny muted">税率</span>'}</strong><div class="tiny muted">${esc(def.help)}</div></div><div class="policy-controls"><input class="policy-num" type="number" min="${def.min}" max="${def.max}" step="${def.step}" value="${value}" data-policy-num="${esc(def.key)}" aria-label="${esc(def.title)}数值" ${disabled ? "disabled" : ""}><span class="small muted">${esc(def.unit)}</span><button type="button" class="lock-btn ${locked ? "locked" : ""}" data-action="toggle-policy-lock" data-policy="${esc(def.key)}" aria-pressed="${locked}" title="${locked ? "点击解锁" : "锁定防止误触"}">${locked ? "已锁定" : "锁定"}</button></div></div><input type="range" min="${def.min}" max="${def.max}" step="${def.step}" value="${value}" data-policy="${esc(def.key)}" aria-label="${esc(def.title)}" ${disabled ? "disabled" : ""}><div class="range-labels"><span>${fmt(def.min, step)}${esc(def.unit)}</span><span id="policy-value-${esc(def.key)}" class="policy-value-inline">${fmt(current, step)}${esc(def.unit)}${plan ? `（目标 ${fmt(plan.to, step)}${esc(def.unit)}）` : ""}</span><span>${fmt(def.max, step)}${esc(def.unit)}</span></div><div class="tiny muted" id="policy-hint-${esc(def.key)}">${plan ? plan.phase === "review" ? "审议期间现行值不变；未通过则维持原值且不退政治资本。" : "过渡期每季向目标值移动一部分。" : `提交即扣政治资本；经审议判定通过后，再用数季从 ${fmt(current, step)}${esc(def.unit)} 过渡到目标值。`}</div><div class="policy-submit-row"><button type="button" class="btn btn-small ${disabled ? "" : "btn-dark"}" data-action="submit-policy" data-policy="${esc(def.key)}" ${disabled ? "disabled" : ""}>${plan ? plan.phase === "review" ? "审议中" : "过渡中" : "提交调整"}</button></div>${status}</div>`;
+    const status = plan ? `<div class="pending policy-status"><div style="display:flex;justify-content:space-between;gap:8px"><strong>${plan.phase === "review" ? "审议中" : "过渡生效中"} · ${esc(plan.name)}</strong><span class="small">${plan.phase === "review" ? `剩 ${plan.remaining} 季` : `剩 ${plan.remaining} 季 · ${Math.round(progress)}%`}</span></div>${bar(progress, plan.phase === "review" ? "amber" : "")}<div class="tiny muted" style="margin-top:4px">现行 ${fmt(current, step)}${esc(def.unit)} → 目标 ${fmt(plan.to, step)}${esc(def.unit)} · 通过率 ${Math.round(plan.passChance * 100)}% · 已付政治资本 ${plan.cost}</div></div>` : "";
+    const hint = plan ? plan.phase === "review" ? "审议期间现行值不变；未通过则维持原值且不退政治资本。" : "过渡期每季向目标值移动一部分。" : "";
+    return `<div class="policy ${locked ? "locked" : ""}" data-policy-card="${esc(key)}"><div class="policy-head"><div><strong>${esc(def.title)} ${explainBtn(`policy:${def.key}`)}${isBudget ? ' <span class="tiny muted">占总预算</span>' : ' <span class="tiny muted">税率</span>'}</strong><div class="tiny muted">${esc(def.help)}</div></div><div class="policy-controls"><input class="policy-num" type="number" min="${def.min}" max="${def.max}" step="${def.step}" value="${value}" data-policy-num="${esc(def.key)}" aria-label="${esc(def.title)}数值" ${disabled ? "disabled" : ""}><span class="small muted">${esc(def.unit)}</span><button type="button" class="lock-btn ${locked ? "locked" : ""}" data-action="toggle-policy-lock" data-policy="${esc(def.key)}" aria-pressed="${locked}" title="${locked ? "点击解锁" : "锁定防止误触"}">${locked ? "已锁定" : "锁定"}</button></div></div><input type="range" min="${def.min}" max="${def.max}" step="${def.step}" value="${value}" data-policy="${esc(def.key)}" aria-label="${esc(def.title)}" ${disabled ? "disabled" : ""}><div class="range-labels"><span>${fmt(def.min, step)}${esc(def.unit)}</span><span id="policy-value-${esc(def.key)}" class="policy-value-inline">${fmt(current, step)}${esc(def.unit)}${plan ? `（目标 ${fmt(plan.to, step)}${esc(def.unit)}）` : ""}</span><span>${fmt(def.max, step)}${esc(def.unit)}</span></div><div class="tiny muted" id="policy-hint-${esc(def.key)}">${hint}</div><div class="policy-submit-row"><button type="button" class="btn btn-small ${disabled ? "" : "btn-dark"}" data-action="submit-policy" data-policy="${esc(def.key)}" ${disabled ? "disabled" : ""}>${plan ? plan.phase === "review" ? "审议中" : "过渡中" : "提交调整"}</button></div>${status}</div>`;
   }
   function toolCardHTML(tool, ctx) {
     const { state, snapshot, content, ui } = ctx;
@@ -7417,12 +7419,12 @@
     const taxLaw = content.getLaw("tax", state.laws.tax);
     const regimeLaw = content.getLaw("polity", state.laws.polity);
     const identity = resolveIdentity(state, content);
-    return `<div class="section-intro"><div><h2>财政、分配与人口</h2><p>${esc(identity.ministries.finance)}掌预算，${esc(identity.ministries.labor)}与${esc(identity.ministries.welfare)}分理劳工福利；税率决定总预算规模，其余支出项均为占总预算的比例。调整需提交：先扣政治资本，经审议判定通过后，再分季从现行值过渡到目标值。</p></div>${badge(`按当前生效设置预计净额 ${e.treasuryNet >= 0 ? "+" : ""}${fmt(e.treasuryNet)}`, e.treasuryNet >= 0 ? "good" : "bad")}</div>
-    <div class="grid-2"><div class="card"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG("coin")}</span><h3>预算杠杆</h3></div><span class="small muted">税率 + 支出占总预算比重</span></div><div class="policy-grid">
+    return `<div class="section-intro"><div><h2>财政、分配与人口</h2><p>${esc(identity.ministries.finance)}掌预算，${esc(identity.ministries.labor)}与${esc(identity.ministries.welfare)}分理劳工福利；税率决定总预算规模，九项支出按总预算占比分配。</p></div>${badge(`按当前生效设置预计净额 ${e.treasuryNet >= 0 ? "+" : ""}${fmt(e.treasuryNet)}`, e.treasuryNet >= 0 ? "good" : "bad")}</div>
+    <div class="grid-2"><div class="card"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG("coin")}</span><h3>预算杠杆</h3></div><span class="small muted">税率定规模 · 九项按占比</span></div><div class="tiny muted" style="margin-bottom:8px">提交即扣政治资本，审议通过后分季过渡；未通过不退资本。</div><div class="policy-grid">
       ${content.policies.map((p) => policyControlHTML(p, state)).join("")}
-    </div><div class="budget" id="budget-preview">${budgetPreviewHTML(e)}</div><div class="tiny muted" id="budget-draft-note" style="margin-top:6px">预算预览按当前生效值计算；拖动草稿会显示拟定预算的试算，提交并生效前不改变引擎数值。</div></div>
+    </div><div class="budget" id="budget-preview">${budgetPreviewHTML(e)}</div><div class="tiny muted" id="budget-draft-note" style="margin-top:6px">按当前生效值试算；拖动草稿仅预览，提交后生效。</div></div>
     <div class="card card-flat"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG("chart")}</span><h3>财政与分配</h3></div>${badge(`基尼 ${fmt(m.gini, 2)}`, m.gini > 0.42 ? "bad" : "neutral")}</div>
-      <div class="metric-row"><span class="muted">人口 / 人均 GDP</span><strong>${fmt(m.population, 0)} 万 / ${fmt(m.gdp * 100 / Math.max(m.population, 1), 0)} 元 ${explainBtn("kpi:living")}</strong></div>
+      <div class="metric-row"><span class="muted">人口 / 人均生产总值</span><strong>${fmt(m.population, 0)} 万 / ${fmt(m.gdp * 100 / Math.max(m.population, 1), 0)} 元 ${explainBtn("kpi:living")}</strong></div>
       <div class="metric-row"><span class="muted">国库 / 债务 ${explainBtn("fin:debt")}</span><strong>${fmt(state.treasury)} / ${fmt(state.debt)}</strong></div>
       <div class="metric-row"><span class="muted">税收收入 ${explainBtn("fin:taxRevenue")}</span><strong>${fmt(e.taxRevenue)}</strong></div>
       <div class="metric-row"><span class="muted">法定总预算 / 预算结余</span><strong>${fmt(e.totalBudget)} / ${fmt(e.unallocatedBudget)}</strong></div>
@@ -7435,7 +7437,6 @@
       <div class="metric-row"><span class="muted">知识服务产出 ${explainBtn("prod:service")}</span><strong>${fmt(e.serviceOutput)}</strong></div>
       ${state.landAnnuity > 0 ? `<div class="metric-row"><span class="muted">土地赎买年金（年额 · 按季支付）</span><strong>${fmt(state.landAnnuity)}</strong></div>` : ""}
       <div class="tiny muted" style="margin-top:8px">政体：${esc(regimeLaw?.name ?? "—")} · 税制：${esc(taxLaw?.name ?? "—")} · 行政：${esc(adminLaw?.name ?? "—")}</div>
-      <details class="details-more"><summary>分配与风险口径</summary><div class="details-body">CPI ${fmt(m.economy.cpi, 2)}。民生指数以七类人群开局实际收入为基准、按人口加权；产权改革与比例税制会通过下一次分配改变它。财产税与奢侈税进入国库并放缓财富集中，土地年金按年额记录、按季支付四分之一。<br>国库耗尽后自动举债；债务按名义产值衡量，超过 60% 开始损害稳定，超过 250% 将导致财政危机。总预算 = 名义 GDP × 税率 + 国营上缴，付息优先扣除；各项占比合计不足 100% 时留存国库，过渡期超额则按比例压缩。</div></details>
     </div></div>
     <div class="card" style="margin-top:16px"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG("landmark")}</span><h3>政策工具箱</h3></div><span class="small muted">消耗政治资本与国库，部分带冷却或目标群体</span></div><div class="tool-grid">${content.tools.map((t) => toolCardHTML(t, ctx)).join("")}</div></div>
     <div class="card" style="margin-top:16px"><details class="details-more details-inline"><summary>阶层收入、税负与岗位 <span class="small muted">${content.counts.groups} 类人群 · 点击数值查看计算</span></summary><div class="details-body table-wrap"><table><thead><tr><th>阶层</th><th class="num">人口（万）</th><th class="num">税前总收入</th><th class="num">税额</th><th class="num">人均实际收入</th><th class="num">民生指数</th><th class="num">失业率</th><th class="num">财富</th></tr></thead><tbody>${content.groups.map((def) => {
@@ -7515,6 +7516,7 @@
   function politicsView(ctx) {
     const { state, snapshot, content } = ctx;
     const powers = snapshot.metrics.powers;
+    const orderedGroups = sortGroupsByPower(content.groups, powers);
     const regime2 = content.getLaw("polity", state.laws.polity);
     const election = content.getLaw("election", state.laws.election);
     const regimeForm = effectiveRegimeLabel(state);
@@ -7532,13 +7534,12 @@
       ["劳工", identity.ministries.labor],
       ["福利", identity.ministries.welfare]
     ];
-    return `<div class="section-intro"><div><h2>法律与内部政治</h2><p>${content.counts.lawGroups} 组法律 · ${content.counts.laws} 项选择，按落后到先进分阶排序；政体「${esc(regime2?.name ?? "—")}」决定基础权力权重与改革成本，选举制度「${esc(election?.name ?? "—")}」决定各人群的选举倍率与权重覆盖（无选举时权重只在经济收入贡献前二群体中分配，非前二群体各自份额≤5%），现行生产关系（${esc(relationSummary)}）通过上层建筑倍率放大或压缩特定阶层权力——三者共同决定各改革选项的权力加权支持与通过概率——加权支持低于 ${REFORM_SUPPORT_FLOOR}% 的选项无法启动（政体变更除外）；达到门槛后每次尝试先扣政治资本，按支持率对应的通过概率（10%–90%）判定，未通过不退资本并进入 2 季冷却。</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${badge(`政治资本 ${fmt(state.politicalCapital, 0)} / 100`, "neutral")}${badge(`合法性 ${fmt(state.legitimacy, 0)}`, state.legitimacy < 35 ? "bad" : "neutral")}</div></div>
+    return `<div class="section-intro"><div><h2>法律与内部政治</h2><p>${content.counts.lawGroups} 组法律 · ${content.counts.laws} 项选择。政体「${esc(regime2?.name ?? "—")}」· 选举制度「${esc(election?.name ?? "—")}」· 现行生产关系（${esc(relationSummary)}）。三者通过上层建筑倍率与权力份额决定改革支持与通过概率。</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${badge(`政治资本 ${fmt(state.politicalCapital, 0)} / 100`, "neutral")}${badge(`合法性 ${fmt(state.legitimacy, 0)}`, state.legitimacy < 35 ? "bad" : "neutral")}</div></div>
     <div class="identity-card">
       ${portraitHTML("narrator", { size: "sm" })}
       <div class="identity-main">
         <div class="identity-head"><span class="tiny muted">国号</span><strong>${esc(identity.country)}</strong><span class="tiny muted">·</span><span class="tiny muted">中央机构</span><strong>${esc(identity.centralOrgan)}</strong>${badge(identity.eraLabel, "neutral")}${regimeForm ? badge(regimeForm, regimeForm.includes("二元") ? "warn" : "neutral") : ""}</div>
         <div class="ministry-grid">${ministries.map(([label, name]) => `<div class="ministry-chip"><span class="tiny muted">${label}</span><strong>${esc(name)}</strong></div>`).join("")}</div>
-        <div class="tiny muted">国号与部会名称只按现行政体归入帝国档 / 共和国档 / 社会主义共和国档；同档政体变化（如君主专制 → 君主立宪）不改变名称，跨档时写入历史日志。君主专制下地主与资本家权力之和保障为至少 50.1%：无选举时为“纯粹君主专制”，有选举时为“皇帝至上的二元制”。</div>
       </div>
     </div>
     ${pendingHTML(state)}<div class="law-grid">${content.lawGroups.map((group) => {
@@ -7549,12 +7550,11 @@
       return `<div class="law-card"><div class="law-top"><span class="law-ico">${iconSVG(group.icon)}</span><span class="law-group">${esc(group.name)}</span></div><h3>${esc(current.name)} ${explainBtn(`law:${group.id}:support:${current.id}`)}</h3><div class="law-effect">${esc(current.effect)}</div>${met ? "" : '<div class="tiny" style="color:var(--red)">承载条件已不满足</div>'}${cd > 0 ? `<div class="tiny muted">改革冷却剩余 ${cd} 季</div>` : ""}<button class="btn btn-small" data-action="open-law" data-law="${esc(group.id)}" ${state.pendingReform || state.gameOver ? "disabled" : ""}>推动法律改革</button></div>`;
     }).join("")}</div>
     ${activeModifiers.length ? `<details class="details-more"><summary>生效中的临时修正 <span class="small muted">${activeModifiers.length} 项</span></summary><div class="details-body"><div class="option-tags">${activeModifiers.map((m) => `<span class="badge neutral">${esc(m.label)}${m.expiresTurn !== void 0 ? ` · 剩 ${Math.max(0, m.expiresTurn - state.turn)} 季` : ""}</span>`).join("")}</div></div></details>` : ""}
-    <div class="card" style="margin-top:16px"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG("users")}</span><h3>${content.counts.groups} 类人群</h3></div><span class="small muted">点击立绘查看群体档案 · 支持影响秩序，权力塑造改革</span></div><div class="group-grid">${content.groups.map((def) => {
+    <div class="card" style="margin-top:16px"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG("users")}</span><h3>${content.counts.groups} 类人群</h3></div><span class="small muted">按政治权力从高到低</span></div><div class="group-grid">${orderedGroups.map((def) => {
       const g = state.groups[def.id];
       const gm = snapshot.metrics.groups[def.id];
       return `<div class="group-card"><button class="group-portrait-btn" data-action="open-group" data-group="${esc(def.id)}" aria-label="查看${esc(def.name)}档案">${portraitHTML(def.id, { size: "sm", color: def.color })}</button><div class="group-head"><h3>${esc(def.name)}</h3><span class="dot" style="background:${def.color}"></span></div><div class="tiny muted group-role">${esc(def.role)}</div><div class="group-power"><span class="tiny muted" style="font-family:inherit;margin-right:3px">权力</span>${fmt(powers[def.id] ?? 0)}% ${explainBtn(`group:${def.id}:power`)}</div><div class="dual-meter"><div><span>支持 ${fmt(g.approval, 0)} ${explainBtn(`group:${def.id}:approval`)}</span>${bar(g.approval)}</div><div><span>激进 ${fmt(g.radicalism, 0)} ${explainBtn(`group:${def.id}:radicalism`)}</span>${bar(g.radicalism, "red")}</div></div><div class="metric-row"><span class="tiny muted">组织度 ${explainBtn(`group:${def.id}:organization`)}</span><strong class="small">${fmt(g.organization, 0)}</strong></div><div class="metric-row"><span class="tiny muted">人口（万） ${explainBtn(`group:${def.id}:pop`)}</span><strong class="small">${fmt(g.pop, 0)}</strong></div><div class="metric-row"><span class="tiny muted">财富 ${explainBtn(`group:${def.id}:wealth`)}</span><strong class="small">${fmt(g.wealth)}</strong></div><div class="metric-row"><span class="tiny muted">人均实际收入 ${explainBtn(`group:${def.id}:real`)}</span><strong class="small">${fmt(gm.real, 1)} 元</strong></div><button class="btn btn-small group-profile-link" data-action="open-group" data-group="${esc(def.id)}">查看群体档案 →</button></div>`;
-    }).join("")}</div></div>
-    <details class="details-more"><summary>改革支持率如何计算</summary><div class="details-body">50% + 各阶层“权力份额 × 对该制度的态度” − 精英否决惩罚。政体决定人口/财富/组织在权力中的基础权重，也决定改革成本倍率、时长修正与共识门槛；选举制度（无选举、地产、资产、普选、民主集中制）用人群选举倍率与权重覆盖重新分配权力份额——无选举（世袭任命）按各群体税前总收入贡献排名，权重只在经济收入前二群体中分配，其余群体各自最终份额至多 5%（前二按 raw 比例分享剩余份额）；地产选举制让地主与自耕农拥有最高选举倍率，资产选举制让资本家与小市民获得最高权重，普选制利大人口群体，民主集中制先利工人与雇农。现行农业生产关系（${esc(relationSummary)}）通过“上层建筑倍率”直接放大或压缩特定阶层权力——例如地主租佃庄园放大地主、工人合作社放大工人、国营工业放大工人与知识分子；打开生产关系弹窗可预览改换关系后七类人群的权力份额变化。政体、选举制度与生产关系因此通过权力份额与精英否决影响每一项改革的加权支持与通过概率：加权支持低于 ${REFORM_SUPPORT_FLOOR}% 的选项无法启动（政体变更可由强制力推动，不设门槛）；达到门槛后每次尝试先扣全额政治资本，通过概率 = 加权支持率（下限 10%、上限 90%），未通过不退资本并进入 2 季冷却、不损耗稳定；通过后进入推行，45% 以上按常规成本推动，45% 以下仍可推行但会额外损耗稳定。法律组改革完成后冷却 8 季（2 年），生产关系改革完成后冷却 16 季（4 年）。</div></details>`;
+    }).join("")}</div></div>`;
   }
 
   // src/app/views/history.ts
@@ -7578,12 +7578,12 @@
       const gdpDelta = r.prevMetrics?.gdp ? (r.metrics.gdp / r.prevMetrics.gdp - 1) * 100 : 0;
       const isPending = state.pendingReport?.id === r.id;
       const moodSummary = r.groups.map((g) => `${g.name}${g.mood}`).join(" · ");
-      return `<article class="report-archive-card"><div class="report-archive-head">${portraitHTML("narrator", { size: "mini" })}<div><strong>${r.year} 年施政报告</strong><div class="tiny muted">${esc(r.country)} · ${esc(r.centralOrgan)} · ${esc(r.periodLabel)}</div></div>${isPending ? badge("待阅", "warn") : r.promiseOutcome ? badge(r.promiseOutcome.fulfilled ? "承诺兑现" : "承诺失信", r.promiseOutcome.fulfilled ? "good" : "bad") : ""}</div><div class="report-archive-metrics"><span>GDP ${fmt(r.metrics.gdp)} <em class="${gdpDelta >= 0 ? "delta-up" : "delta-down"}">${gdpDelta >= 0 ? "+" : ""}${fmt(gdpDelta, 1)}%</em></span><span>民生 ${fmt(r.metrics.living)}</span><span>稳定 ${fmt(r.metrics.stability, 0)}</span><span>债务率 ${fmt(r.metrics.debtRatio * 100, 1)}%</span></div><div class="tiny muted report-archive-moods">${esc(moodSummary)}</div><div class="report-archive-foot"><span class="tiny muted">${esc(r.highlights[0] ?? "")}</span><button class="btn btn-small" data-action="open-report" data-report="${esc(r.id)}">查看报告</button></div></article>`;
-    }).join("")}</div>` : '<div class="empty">尚无施政报告。任期每满 4 年（16 季），季度结算后将发布一份包含宏观变化与七类群体心声的施政报告。</div>';
+      return `<article class="report-archive-card"><div class="report-archive-head">${portraitHTML("narrator", { size: "mini" })}<div><strong>${r.year} 年施政报告</strong><div class="tiny muted">${esc(r.country)} · ${esc(r.centralOrgan)} · ${esc(r.periodLabel)}</div></div>${isPending ? badge("待阅", "warn") : r.promiseOutcome ? badge(r.promiseOutcome.fulfilled ? "承诺兑现" : "承诺失信", r.promiseOutcome.fulfilled ? "good" : "bad") : ""}</div><div class="report-archive-metrics"><span>生产总值 ${fmt(r.metrics.gdp)} <em class="${gdpDelta >= 0 ? "delta-up" : "delta-down"}">${gdpDelta >= 0 ? "+" : ""}${fmt(gdpDelta, 1)}%</em></span><span>民生 ${fmt(r.metrics.living)}</span><span>稳定 ${fmt(r.metrics.stability, 0)}</span><span>债务率 ${fmt(r.metrics.debtRatio * 100, 1)}%</span></div><div class="tiny muted report-archive-moods">${esc(moodSummary)}</div><div class="report-archive-foot"><span class="tiny muted">${esc(r.highlights[0] ?? "")}</span><button class="btn btn-small" data-action="open-report" data-report="${esc(r.id)}">查看报告</button></div></article>`;
+    }).join("")}</div>` : '<div class="empty">尚无施政报告。每 4 年发布一份施政报告。</div>';
     const promiseHTML = state.activePromise ? `<div class="notice report-promise-line"><strong>当前施政承诺：${esc(state.activePromise.title)}</strong> <span class="small muted">至 ${state.activePromise.dueYear} 年验收 · ${esc(state.activePromise.desc)}</span></div>` : "";
-    return `<div class="section-intro"><div><h2>施政历史</h2><p>曲线各自比较开局区间，关注改革拐点；提前结算按年限折算。日志记录每季经济、阶层动向、改革、事件与工具。</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-small" data-action="export-json">导出 JSON</button><button class="btn btn-small" data-action="export-log">导出施政日志</button></div></div>
+    return `<div class="section-intro"><div><h2>施政历史</h2><p>曲线各自比较开局区间；日志记录每季经济、阶层、改革、事件与工具。</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-small" data-action="export-json">导出数据</button><button class="btn btn-small" data-action="export-log">导出施政日志</button></div></div>
     <div class="card" style="margin-bottom:16px"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG("book")}</span><h3>历次施政报告</h3></div><span class="small muted">每 4 年一份 · 保留最近 24 份</span></div>${promiseHTML}${reportsHTML}</div>
-    <div class="charts">${charts.map((c) => `<div class="chart-box"><div class="chart-head"><span>${c[0]} ${explainBtn(c[4])}</span><strong>${c[3]}</strong></div>${sparkline(c[1], c[2])}<div class="tiny muted">开局 ${fmt(c[1][0] ?? 0, 0)} · 高 ${fmt(Math.max(...c[1].length ? c[1] : [0]), 0)} · 低 ${fmt(Math.min(...c[1].length ? c[1] : [0]), 0)}</div></div>`).join("")}</div><div class="card" style="margin-top:16px"><div class="card-head"><div class="title-row"><h3>完整日志</h3><span class="small muted">${filteredCount} / ${state.logs.length} 条 · 上限保留 ${state.logs.length >= 4e3 ? "4000" : "最新记录"}</span></div>${logFilterHTML(active)}</div>${logsHTML(state, 400, { full: true, filter: active })}</div>`;
+    <div class="charts">${charts.map((c) => `<div class="chart-box"><div class="chart-head"><span>${c[0]} ${explainBtn(c[4])}</span><strong>${c[3]}</strong></div>${sparkline(c[1], c[2])}<div class="tiny muted">开局 ${fmt(c[1][0] ?? 0, 0)} · 高 ${fmt(Math.max(...c[1].length ? c[1] : [0]), 0)} · 低 ${fmt(Math.min(...c[1].length ? c[1] : [0]), 0)}</div></div>`).join("")}</div><div class="card" style="margin-top:16px"><div class="card-head"><div class="title-row"><h3>完整日志</h3><span class="small muted">显示 ${filteredCount} / ${state.logs.length} 条</span></div>${logFilterHTML(active)}</div>${logsHTML(state, 400, { full: true, filter: active })}</div>`;
   }
 
   // src/app/views/registry.ts
@@ -7614,13 +7614,15 @@
     const electionName = content.getLaw("election", state.laws.election)?.name ?? "无选举（世袭任命）";
     const currentRelationsText = content.sectors.map((sector) => `${sector.name}「${getActiveRelation(state, sector.id, content).name}」`).join("、");
     const floor = reformSupportFloor("relation", sectorId);
-    return `<div class="modal-head"><div class="modal-title-row"><div class="sector-art sm">${art}</div><div><h2>调整${esc(sectorDef?.name ?? sectorId)}生产关系</h2><p class="help-text">承载条件须先满足行政/教育；改革后冷却 16 季（4 年）。当前政体：${esc(regimeLabel)}；当前选举制度：${esc(electionName)}（无选举时权重仅按经济收入贡献前二分配，非前二群体各自份额≤5%）；现行生产关系：${esc(currentRelationsText)}。政体、选举制度与现行生产关系共同塑造权力份额与精英否决：生产关系的上层建筑倍率直接放大或压缩特定阶层权力，进而影响各选项的加权支持、通过概率与成本；每次尝试先扣全额政治资本，并按加权支持率判定通过概率（下限 10%、上限 90%），未通过不退资本并进入 2 季冷却；低于 ${REFORM_SUPPORT_FLOOR}% 支持门槛的选项无法启动（政体变更除外）。非现行选项下方预览推行后七类人群权力份额变化。</p></div></div><button class="close" data-action="close-modal" aria-label="关闭">×</button></div>${pendingHTML(state)}${cd > 0 ? `<div class="notice warn">本领域改革冷却中，剩余 ${cd} 季。</div>` : ""}<div class="option-grid">${Object.keys(bucket).map((id) => {
+    const baseDuration = Object.values(bucket)[0]?.duration ?? 3;
+    const duration = reformDuration(baseDuration, snapshot.rules);
+    return `<div class="modal-head"><div class="modal-title-row"><div class="sector-art sm">${art}</div><div><h2>调整${esc(sectorDef?.name ?? sectorId)}生产关系</h2><p class="help-text">承载条件：行政 / 教育；推行 ${duration} 季，改革后冷却 16 季。</p><div class="tiny muted">当前政体：${esc(regimeLabel)} · 当前选举制度：${esc(electionName)} · 现行生产关系：${esc(currentRelationsText)}。政体、选举与现行生产关系共同塑造权力份额。</div><div class="tiny muted" style="margin-top:3px">低于 ${floor}% 支持门槛的选项无法启动；每次尝试先扣全额政治资本，通过率 10%—90%，未通过不退资本并进入 2 季冷却。</div></div></div><button class="close" data-action="close-modal" aria-label="关闭">×</button></div>${pendingHTML(state)}${cd > 0 ? `<div class="notice warn">本领域改革冷却中，剩余 ${cd} 季。</div>` : ""}<div class="option-grid">${Object.keys(bucket).map((id) => {
       const r = getActiveRelation(state, sectorId, content, id);
       const fit = relationFit(state, sectorId, id, content);
       const support = supportFor(state, "relation", sectorId, id, content, snapshot.rules);
       const chance = reformPassChance(support);
       const cost = reformCost(support, snapshot.rules);
-      const duration = reformDuration(r.duration ?? 3, snapshot.rules);
+      const optionDuration = reformDuration(r.duration ?? 3, snapshot.rules);
       const isCurrent = id === current;
       const met = relationReqMet(state, r);
       const effShare = effectiveWageShare(state, sectorId, id, content, snapshot.rules);
@@ -7638,7 +7640,7 @@
       }).join("");
       const powerTags = relationPowerTagsHTML(r, content);
       const preview = !isCurrent ? previewRelationPowers(state, content, sectorId, id) : null;
-      return `<div class="option-card ${isCurrent ? "current" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${esc(r.name)} ${badge(`第 ${r.stage ?? 1} 阶`, "neutral")}</h3>${topBadge}</div><p>${esc(r.desc)}</p>${powerTags}<div class="relation-summary"><div><span>当前适配 ${explainBtn(`prod:${isAg ? "fitA" : "fitI"}`)}</span><strong>${Math.round(fit.value * 100)}%</strong></div><div><span>适配区间</span><strong>${r.min}—${r.max}</strong></div><div><span>劳动份额 ${explainBtn(isAg ? "prod:agRel" : "prod:indRel")}</span><strong>${Math.round(effShare * 100)}%</strong></div><div><span>利润投资率</span><strong>${Math.round(r.investment * 100)}%</strong></div></div><div class="option-tags">${distTags}${badge(`创新 ×${r.innovation}`, "neutral")}${adminReq ? badge(`行政 ${adminReq}`, state.admin >= adminReq ? "good" : "warn") : ""}${eduReq ? badge(`教育 ${eduReq}`, state.education >= eduReq ? "good" : "warn") : ""}${badge(`剩余归属：${ownerName}`, "neutral")}</div>${preview ? powerPreviewHTML(content.groups, preview.before, preview.after, r.name) : ""}<div class="support-box"><span>权力加权支持 ${Math.round(support)}% · 通过概率 ${Math.round(chance * 100)}% ${explainBtn(`relation:${sectorId}:support:${id}`)}</span>${bar(support, support < 40 ? "red" : support < 55 ? "amber" : "")}${lowSupportNote}</div><div class="option-foot"><span class="tiny muted">政治资本 ${cost} · ${duration} 季</span><button class="btn btn-small ${isCurrent || !met || blockedByCooldown || lowSupport ? "" : "btn-dark"}" data-action="choose-relation" data-sector="${esc(sectorId)}" data-relation="${esc(id)}" ${isCurrent || !met || state.pendingReform || blockedByCooldown || lowSupport || state.politicalCapital < cost ? "disabled" : ""}>${label}</button></div></div>`;
+      return `<div class="option-card ${isCurrent ? "current" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${esc(r.name)} ${badge(`第 ${r.stage ?? 1} 阶`, "neutral")}</h3>${topBadge}</div><p>${esc(r.desc)}</p>${powerTags}<div class="relation-summary"><div><span>当前适配 ${explainBtn(`prod:${isAg ? "fitA" : "fitI"}`)}</span><strong>${Math.round(fit.value * 100)}%</strong></div><div><span>适配区间</span><strong>${r.min}—${r.max}</strong></div><div><span>劳动份额 ${explainBtn(isAg ? "prod:agRel" : "prod:indRel")}</span><strong>${Math.round(effShare * 100)}%</strong></div><div><span>利润投资率</span><strong>${Math.round(r.investment * 100)}%</strong></div></div><div class="option-tags">${distTags}${badge(`创新 ×${r.innovation}`, "neutral")}${adminReq ? badge(`行政 ${adminReq}`, state.admin >= adminReq ? "good" : "warn") : ""}${eduReq ? badge(`教育 ${eduReq}`, state.education >= eduReq ? "good" : "warn") : ""}${badge(`剩余归属：${ownerName}`, "neutral")}</div>${preview ? powerPreviewHTML(content.groups, preview.before, preview.after, r.name) : ""}<div class="support-box"><span>权力加权支持 ${Math.round(support)}% · 通过概率 ${Math.round(chance * 100)}% ${explainBtn(`relation:${sectorId}:support:${id}`)}</span>${bar(support, support < 40 ? "red" : support < 55 ? "amber" : "")}${lowSupportNote}</div><div class="option-foot"><span class="tiny muted">政治资本 ${cost} · ${optionDuration} 季</span><button class="btn btn-small ${isCurrent || !met || blockedByCooldown || lowSupport ? "" : "btn-dark"}" data-action="choose-relation" data-sector="${esc(sectorId)}" data-relation="${esc(id)}" ${isCurrent || !met || state.pendingReform || blockedByCooldown || lowSupport || state.politicalCapital < cost ? "disabled" : ""}>${label}</button></div></div>`;
     }).join("")}</div>`;
   }
 
@@ -7654,12 +7656,12 @@
     const regime2 = content.getLaw("polity", state.laws.polity);
     const election = content.getLaw("election", state.laws.election);
     const electionName = election?.name ?? "无选举（世袭任命）";
+    const currentRelationsText = content.sectors.map((sector) => `${sector.name}「${getActiveRelation(state, sector.id, content).name}」`).join("、");
     const floor = reformSupportFloor("law", groupId);
-    const floorNote = floor > 0 ? `加权支持低于 ${floor}% 的选项无法启动，低于 45% 强推会损耗稳定。` : `政体变更可由强制力推动，不设支持门槛；加权支持低于 ${REFORM_SUPPORT_FLOOR}% 时其它改革无法启动。`;
-    const electionNote = groupId === "election" ? ` 各选项下方预览七类人群权力份额的即时再分配。君主专制下地主与资本家合计份额保障至少 50.1%：无选举即“纯粹君主专制”，有选举即“皇帝至上的二元制”。` : "";
+    const floorNote = floor > 0 ? `加权支持低于 ${floor}% 的选项无法启动，低于 45% 强推会损耗稳定。` : "政体变更可由强制力推动，不设支持门槛。";
     const regimeForm = effectiveRegimeLabel(state);
-    const electionStateNote = groupId === "election" && regimeForm ? `<div class="notice">当前实际政体形态：<strong>${esc(regimeForm)}</strong>（君主专制下地主与资本家合计权力始终为简单多数）。</div>` : "";
-    return `<div class="modal-head"><div><div class="title-row"><span class="title-ico">${iconSVG(group.icon)}</span><h2>${esc(group.name)}改革</h2></div><p class="help-text">${esc(group.desc)} 共 ${group.options.length} 项，按由落后到先进分阶排列 · 推行约 ${duration} 季，改革后冷却 8 季；当前政体：${esc(regime2?.name ?? "—")}；当前选举制度：${esc(electionName)}（无选举时权重仅按经济收入贡献前二分配，非前二群体各自份额≤5%）。政体、选举制度与现行农业/工业生产关系共同决定权力份额与精英否决，从而影响各选项的加权支持、通过概率、成本与时长；每次尝试先扣全额政治资本，并按加权支持率判定通过概率（下限 10%、上限 90%），未通过不退资本并进入 2 季冷却。${floorNote}${electionNote}</p></div><button class="close" data-action="close-modal" aria-label="关闭">×</button></div>
+    const electionStateNote = groupId === "election" && regimeForm ? `<div class="notice">当前实际政体形态：<strong>${esc(regimeForm)}</strong>（地主与资本家合计至少 50.1%）。</div>` : "";
+    return `<div class="modal-head"><div><div class="title-row"><span class="title-ico">${iconSVG(group.icon)}</span><h2>${esc(group.name)}改革</h2></div><p class="help-text">${esc(group.desc)} 共 ${group.options.length} 项，按由落后到先进分阶排列。</p><div class="tiny muted">当前政体：${esc(regime2?.name ?? "—")} · 当前选举制度：${esc(electionName)} · 现行农业/工业生产关系：${esc(currentRelationsText)}。</div><div class="tiny muted" style="margin-top:3px">推行约 ${duration} 季，改革后冷却 8 季；${floorNote}每次尝试先扣全额政治资本，按通过概率（10%—90%）判定，未通过不退资本并进入 2 季冷却。</div></div><button class="close" data-action="close-modal" aria-label="关闭">×</button></div>
     ${electionStateNote}
     <div class="law-stages" aria-label="制度演进阶段">${group.options.map((o, i) => `<span class="law-stage ${o.id === current ? "active" : ""}"><em>${o.stage ?? i + 1}</em>${esc(o.name)}</span>`).join('<i class="law-stage-arrow">→</i>')}</div>
     ${pendingHTML(state)}${cd > 0 ? `<div class="notice warn">本组法律改革冷却中，剩余 ${cd} 季。</div>` : ""}<div class="option-grid">${group.options.map((r) => {
@@ -7688,7 +7690,7 @@
       return `<div class="option-card ${isCurrent ? "current" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${esc(r.name)}</h3><div class="option-stage-tags">${badge(`第 ${r.stage ?? group.options.indexOf(r) + 1} 阶`, "neutral")}${topBadge}</div></div><p>${esc(r.desc)}</p><div class="law-effect">${esc(r.effect)}</div>${reqTags ? `<div class="option-tags">${reqTags}</div>` : ""}${preview ? powerPreviewHTML(content.groups, preview.before, preview.after, r.name) : ""}<div class="support-box"><span>权力加权支持 ${Math.round(support)}% · 通过概率 ${Math.round(chance * 100)}% ${explainBtn(`law:${groupId}:support:${r.id}`)}</span>${bar(support, support < 40 ? "red" : support < 55 ? "amber" : "")}${lowSupportNote}</div><div><div class="tiny muted">主要态度</div><div class="option-tags">${content.groups.map((g) => {
         const pref = r.prefs[g.id] ?? 0;
         return badge(`${g.name} ${pref > 0 ? "+" : ""}${pref}`, pref > 20 ? "good" : pref < -20 ? "bad" : "neutral");
-      }).join("")}</div></div><div class="option-foot"><span class="tiny muted">政治资本 ${cost} · ${optionDuration} 季 ${explainBtn(`law:${groupId}:support:${r.id}`)}</span><button class="btn btn-small ${isCurrent || !met || blockedByCooldown || lowSupport ? "" : "btn-dark"}" data-action="choose-law" data-law="${esc(groupId)}" data-target="${esc(r.id)}" ${isCurrent || state.pendingReform || !met || lowSupport || blockedByCooldown || state.politicalCapital < cost ? "disabled" : ""}>${label}</button></div></div>`;
+      }).join("")}</div></div><div class="option-foot"><span class="tiny muted">政治资本 ${cost} · ${optionDuration} 季</span><button class="btn btn-small ${isCurrent || !met || blockedByCooldown || lowSupport ? "" : "btn-dark"}" data-action="choose-law" data-law="${esc(groupId)}" data-target="${esc(r.id)}" ${isCurrent || state.pendingReform || !met || lowSupport || blockedByCooldown || state.politicalCapital < cost ? "disabled" : ""}>${label}</button></div></div>`;
     }).join("")}</div>`;
   }
 
@@ -7749,7 +7751,7 @@
     <div class="explain-hero"><div><span class="tiny muted">当前值</span><strong>${esc(ex.value)}</strong>${ex.unit ? `<span class="small muted">${esc(ex.unit)}</span>` : ""}</div><div class="explain-formula"><span class="tiny muted">公式 / 口径</span><p>${esc(ex.formula)}</p></div></div>
     ${ex.terms.length ? `<div class="card card-flat explain-terms"><div class="card-head"><h3>计算拆解</h3>${badge(`${ex.terms.length} 项`, "neutral")}</div><table class="explain-table"><tbody>${ex.terms.map((t) => `<tr><td><strong>${esc(t.label)}</strong>${t.note ? `<div class="tiny muted">${esc(t.note)}</div>` : ""}</td><td class="num">${esc(t.value)}</td></tr>`).join("")}</tbody></table></div>` : ""}
     ${ex.notes.length ? `<div class="notice">${ex.notes.map((n) => esc(n)).join("<br>")}</div>` : ""}
-    <div class="tiny muted">口径：实际 GDP 与民生以基期价格计；名义 GDP 用于财政、税基与债务占比；人口单位为万人，货币单位为百万元，人均收入为元/年。</div>`;
+    <div class="tiny muted">口径：实际生产总值与民生以基期价格计；名义生产总值用于财政、税基与债务占比；人口单位为万人，货币单位为百万元，人均收入为元/年。</div>`;
   }
 
   // src/app/modals/report.ts
@@ -7773,13 +7775,13 @@
     const isPending = state.pendingReport?.id === report.id;
     const metricCards = [
       { label: "实际生产总值", prev: fmt(prev.gdp), cur: fmt(cur.gdp), ...deltaText(cur.gdp, prev.gdp, 1), key: "kpi:gdp" },
-      { label: "人均 GDP", prev: fmt(prev.gdpPerCapita, 1), cur: fmt(cur.gdpPerCapita, 1), ...deltaText(cur.gdpPerCapita, prev.gdpPerCapita, 1) },
+      { label: "人均生产总值", prev: fmt(prev.gdpPerCapita, 1), cur: fmt(cur.gdpPerCapita, 1), ...deltaText(cur.gdpPerCapita, prev.gdpPerCapita, 1) },
       { label: "人口（万）", prev: fmt(prev.population, 0), cur: fmt(cur.population, 0), ...deltaText(cur.population, prev.population, 0) },
       { label: "民生指数", prev: fmt(prev.living), cur: fmt(cur.living), ...deltaText(cur.living, prev.living, 1), key: "kpi:living" },
       { label: "全国稳定", prev: fmt(prev.stability), cur: fmt(cur.stability), ...deltaText(cur.stability, prev.stability, 1), key: "kpi:stability" },
       { label: "国库", prev: fmt(prev.treasury), cur: fmt(cur.treasury), ...deltaText(cur.treasury, prev.treasury, 1), key: "kpi:treasury" },
       { label: "债务率", prev: `${fmt(prev.debtRatio * 100, 1)}%`, cur: `${fmt(cur.debtRatio * 100, 1)}%`, ...deltaText(cur.debtRatio * 100, prev.debtRatio * 100, 1, " 点") },
-      { label: "吉尼系数", prev: fmt(prev.gini, 3), cur: fmt(cur.gini, 3), ...deltaText(cur.gini, prev.gini, 3) },
+      { label: "基尼系数", prev: fmt(prev.gini, 3), cur: fmt(cur.gini, 3), ...deltaText(cur.gini, prev.gini, 3) },
       { label: "出口", prev: fmt(prev.exports), cur: fmt(cur.exports), ...deltaText(cur.exports, prev.exports, 1) },
       { label: "教育", prev: fmt(prev.education), cur: fmt(cur.education), ...deltaText(cur.education, prev.education, 1) },
       { label: "行政", prev: fmt(prev.admin), cur: fmt(cur.admin), ...deltaText(cur.admin, prev.admin, 1) },
@@ -7814,7 +7816,7 @@
         return `<div class="report-promise ${outcome.fulfilled ? "ok" : "fail"}"><div class="report-promise-head"><strong>${outcome.fulfilled ? "上期承诺已兑现" : "上期承诺未兑现"}：${esc(outcome.title)}</strong>${badge(outcome.fulfilled ? "兑现" : "失信", outcome.fulfilled ? "good" : "bad")}</div><div class="small">${esc(outcome.summary)}</div><div class="tiny muted">${esc(outcome.rewardText)}</div></div>`;
       }
       if (active) {
-        return `<div class="report-promise"><div class="report-promise-head"><strong>施政承诺施行中：${esc(active.title)}</strong>${badge(`至 ${active.dueYear} 年`, "neutral")}</div><div class="small">${esc(active.desc)}</div><div class="tiny muted">到期自动验收并结算奖惩；新承诺须待下期报告。</div></div>`;
+        return `<div class="report-promise"><div class="report-promise-head"><strong>施政承诺施行中：${esc(active.title)}</strong>${badge(`至 ${active.dueYear} 年`, "neutral")}</div><div class="small">${esc(active.desc)}</div></div>`;
       }
       if (!canChoose) return "";
       const card = (id, compact = false) => {
@@ -7824,16 +7826,16 @@
         const gname = def.groupId ? content.groupMap[def.groupId]?.name : "";
         return `<div class="promise-option ${compact ? "compact" : ""} ${rec ? "reco" : ""}">${rec ? badge("推荐", "good") : ""}<strong>${esc(def.title)}</strong><p>${esc(def.desc)}</p><div class="tiny muted">${gname ? `关联群体：${esc(gname)} · ` : ""}任期：${reportYear}—${reportYear + 4} 年</div><button class="btn btn-small ${rec ? "btn-dark" : ""}" data-action="choose-promise" data-promise="${esc(def.id)}">许下承诺</button></div>`;
       };
-      return `<div class="report-promise-section"><div class="report-subhead"><strong>新一期施政承诺</strong><span class="tiny muted">任选一项（或跳过）；4 年后验收，兑现奖励、失信受罚</span></div><div class="promise-options">${recommended.map((p) => card(p.id)).join("")}</div><details class="details-more"><summary>查看全部 ${content.promises.length} 项承诺</summary><div class="details-body"><div class="promise-options all">${content.promises.map((p) => card(p.id, true)).join("")}</div></div></details></div>`;
+      return `<div class="report-promise-section"><div class="report-subhead"><strong>新一期施政承诺</strong><span class="tiny muted">任选一项（或跳过）· 4 年后验收</span></div><div class="promise-options">${recommended.map((p) => card(p.id)).join("")}</div><details class="details-more"><summary>查看全部 ${content.promises.length} 项承诺</summary><div class="details-body"><div class="promise-options all">${content.promises.map((p) => card(p.id, true)).join("")}</div></div></details></div>`;
     })();
     return `<div class="modal-head"><div><div class="title-row"><span class="title-ico">${iconSVG("book")}</span><h2>${reportYear} 年施政报告</h2>${badge(`${report.periodLabel} 年`, "neutral")}</div><p class="help-text">${esc(report.country)} · ${esc(report.centralOrgan)} · 每 4 年例行发布 · 第 ${report.turn} 季</p></div>${isPending ? "" : '<button class="close" data-action="close-modal" aria-label="关闭">×</button>'}</div>
     <div class="report-banner">${portraitHTML("narrator", { size: "mini" })}<div><strong>《${esc(report.country)}四年施政纪要》</strong><div class="small">${esc(report.highlights[0] ?? "")}</div><div class="tiny muted">${esc(report.highlights[1] ?? "")}</div></div></div>
     <div class="report-metrics">${metricCards.map((m) => `<div class="report-metric"><span class="tiny muted">${esc(m.label)}${m.key ? ` ${explainBtn(m.key)}` : ""}</span><strong>${m.cur}</strong><div class="tiny"><span class="muted">${m.prev} → </span><span class="${m.tone === "good" ? "delta-up" : m.tone === "bad" ? "delta-down" : "muted"}">${esc(m.delta)}</span></div></div>`).join("")}</div>
     <details class="details-more" open><summary>本期宏观变化摘要 <span class="small muted">${report.highlights.length} 条</span></summary><div class="details-body"><ul class="report-highlights">${report.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></div></details>
     ${promiseSection}
-    <div class="report-subhead" style="margin-top:12px"><strong>${report.groups.length} 类群体的感悟与期许</strong><span class="tiny muted">基于支持率、激进程度与实际收入变化生成</span></div>
+    <div class="report-subhead" style="margin-top:12px"><strong>${report.groups.length} 类群体的感悟与期许</strong></div>
     <div class="report-groups">${groupsHTML}</div>
-    <div class="modal-foot report-foot"><span class="tiny muted">${isPending ? "阅读完毕后请继续施政；未关闭前不能推进下一季度。" : "历史报告仅供回看。"}</span>${dismissedBtn}</div>`;
+    <div class="modal-foot report-foot">${dismissedBtn}</div>`;
   }
 
   // src/app/modals/group.ts
@@ -7877,7 +7879,7 @@
     </div>
     <div class="group-stances"><div><div class="tiny muted" style="margin-bottom:4px">现行制度中支持</div><div class="option-tags">${likes.length ? likes.map((s) => badge(`${s.name} +${s.value}`, "good")).join("") : '<span class="tiny muted">暂无特别满意的现行制度</span>'}</div></div><div><div class="tiny muted" style="margin-bottom:4px">现行制度中不满</div><div class="option-tags">${dislikes.length ? dislikes.map((s) => badge(`${s.name} ${s.value}`, "bad")).join("") : '<span class="tiny muted">暂无特别反对的现行制度</span>'}</div></div></div>
     ${latest ? `<div class="group-voice"><div class="report-subhead"><strong>最近一次施政报告中的声音</strong><span class="tiny muted">${historyReports[0].report.year} 年 · ${historyReports[0].report.country}</span></div><blockquote class="report-voice">“${esc(latest.sentiment)}”</blockquote><div class="report-expect"><span class="tiny muted">期许</span>${esc(latest.expectation)}</div></div><div class="group-history">${trendRows}</div>` : '<div class="empty">尚未发布施政报告；每 4 年报告中将记录该群体的感悟与期许。</div>'}
-    <div class="modal-foot"><span class="tiny muted">群体态度会随制度、收入、税负与组织度变化，并通过支持率与激进程度反馈到稳定与改革。</span><button class="btn btn-small" data-action="close-modal">关闭</button></div>`;
+    <div class="modal-foot"><button class="btn btn-small" data-action="close-modal">关闭</button></div>`;
   }
 
   // src/app/modals/registry.ts
@@ -8109,7 +8111,7 @@
       history: state.history
     };
     download("生产与秩序-调试数据.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
-    toast("调试 JSON 已导出");
+    toast("调试数据已导出");
   }
   function bindActions(store, content) {
     const openModal = (modal) => {
@@ -8360,13 +8362,13 @@
       const phase = policyPhaseQuarters(def, target, value);
       const hint = document.getElementById(`policy-hint-${key}`);
       if (hint) {
-        hint.textContent = overBudget ? `预算占比合计 ${fmt(budgetSum, 1)}%，超过 100%，请先下调其他支出项。` : !changed ? `现行 ${fmt(current, 1)}${def.unit}，目标 ${fmt(target, 1)}${def.unit}；拖动后提交。` : `草稿：${fmt(target, 1)}${def.unit} → ${fmt(value, 1)}${def.unit}；预计扣政治资本 ${cost}，通过率 ${Math.round(chance * 100)}%，审议 ${review} 季${chance > 0 ? `，通过后过渡 ${phase} 季` : ""}。提交前不生效。`;
+        hint.textContent = overBudget ? `预算占比合计 ${fmt(budgetSum, 1)}%，超过 100%，请先下调其他支出项。` : !changed ? `现行 ${fmt(current, 1)}${def.unit}，目标 ${fmt(target, 1)}${def.unit}；拖动后提交。` : `草稿：${fmt(target, 1)}${def.unit} → ${fmt(value, 1)}${def.unit}；预计扣政治资本 ${cost}，通过率 ${Math.round(chance * 100)}%，审议 ${review} 季${chance > 0 ? `，通过后过渡 ${phase} 季` : ""}。`;
       }
       const submit = document.querySelector(`button[data-action="submit-policy"][data-policy="${key}"]`);
       if (submit) submit.disabled = !changed || overBudget || !!state.policyLocks?.[key] || !!state.policyPlans?.[key];
       refreshBudgetPreview(drafts);
       const note = document.getElementById("budget-draft-note");
-      if (note) note.textContent = `预算预览为拟定草稿试算：预算占比合计 ${fmt(budgetSum, 1)}%${overBudget ? "（超额，无法提交）" : ""}；未提交前不改变引擎数值。`;
+      if (note) note.textContent = `草稿试算：预算占比合计 ${fmt(budgetSum, 1)}%${overBudget ? "（超额，无法提交）" : ""}。`;
     };
     const onInput = (ev) => {
       const target = ev.target;

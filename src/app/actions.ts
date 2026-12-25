@@ -116,7 +116,7 @@ function exportJson(store: AppStore): void {
     history: state.history
   };
   download('生产与秩序-调试数据.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
-  toast('调试 JSON 已导出');
+  toast('调试数据已导出');
 }
 
 export function bindActions(store: AppStore, content: ContentRegistry): () => void {
@@ -368,13 +368,13 @@ export function bindActions(store: AppStore, content: ContentRegistry): () => vo
         ? `预算占比合计 ${fmt(budgetSum, 1)}%，超过 100%，请先下调其他支出项。`
         : !changed
           ? `现行 ${fmt(current, 1)}${def.unit}，目标 ${fmt(target, 1)}${def.unit}；拖动后提交。`
-          : `草稿：${fmt(target, 1)}${def.unit} → ${fmt(value, 1)}${def.unit}；预计扣政治资本 ${cost}，通过率 ${Math.round(chance * 100)}%，审议 ${review} 季${chance > 0 ? `，通过后过渡 ${phase} 季` : ''}。提交前不生效。`;
+          : `草稿：${fmt(target, 1)}${def.unit} → ${fmt(value, 1)}${def.unit}；预计扣政治资本 ${cost}，通过率 ${Math.round(chance * 100)}%，审议 ${review} 季${chance > 0 ? `，通过后过渡 ${phase} 季` : ''}。`;
     }
     const submit = document.querySelector(`button[data-action="submit-policy"][data-policy="${key}"]`) as HTMLButtonElement | null;
     if (submit) submit.disabled = !changed || overBudget || !!state.policyLocks?.[key] || !!state.policyPlans?.[key];
     refreshBudgetPreview(drafts);
     const note = document.getElementById('budget-draft-note');
-    if (note) note.textContent = `预算预览为拟定草稿试算：预算占比合计 ${fmt(budgetSum, 1)}%${overBudget ? '（超额，无法提交）' : ''}；未提交前不改变引擎数值。`;
+    if (note) note.textContent = `草稿试算：预算占比合计 ${fmt(budgetSum, 1)}%${overBudget ? '（超额，无法提交）' : ''}。`;
   };
 
   const onInput = (ev: Event): void => {

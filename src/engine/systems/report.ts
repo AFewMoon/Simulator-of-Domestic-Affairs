@@ -244,7 +244,7 @@ function buildHighlights(state: GameState, content: ContentRegistry, current: Re
   out.push(`民生指数 ${fmt(prev.living)} → ${fmt(current.living)}；全国稳定 ${fmt(prev.stability)} → ${fmt(current.stability)}`);
   out.push(`人口 ${fmt(prev.population, 0)} → ${fmt(current.population, 0)} 万；城市化率 ${fmt(prev.urbanization * 100, 1)}% → ${fmt(current.urbanization * 100, 1)}%`);
   out.push(`工业产出 ${fmt(prev.industrialOutput)} → ${fmt(current.industrialOutput)}；出口 ${fmt(prev.exports)} → ${fmt(current.exports)}`);
-  out.push(`债务/名义GDP ${fmt(prev.debtRatio * 100, 1)}% → ${fmt(current.debtRatio * 100, 1)}%；吉尼系数 ${fmt(prev.gini, 3)} → ${fmt(current.gini, 3)}`);
+  out.push(`债务/名义生产总值 ${fmt(prev.debtRatio * 100, 1)}% → ${fmt(current.debtRatio * 100, 1)}%；基尼系数 ${fmt(prev.gini, 3)} → ${fmt(current.gini, 3)}`);
   const polity = content.getLaw('polity', state.laws.polity)?.name ?? '—';
   out.push(`现行政体：${polity}；教育 ${fmt(current.education)}、行政 ${fmt(current.admin)}、已研究科技 ${current.techs} 项`);
   return out;
@@ -322,7 +322,7 @@ export function maybeGenerateReport(state: GameState, content: ContentRegistry, 
   if (state.reports.length > 24) state.reports.splice(0, state.reports.length - 24);
   state.reportBaseline = current;
   state.pendingReport = report;
-  addLog(state, `${year} 年施政报告：GDP ${fmt(current.gdp)}，民生 ${fmt(current.living)}，稳定 ${fmt(current.stability, 0)}。`, 'important', {
+  addLog(state, `${year} 年施政报告：生产总值 ${fmt(current.gdp)}，民生 ${fmt(current.living)}，稳定 ${fmt(current.stability, 0)}。`, 'important', {
     title: `${year} 年施政报告`,
     category: 'report',
     details: [
@@ -358,7 +358,7 @@ export function commandChoosePromise(state: GameState, promiseId: string, conten
     category: 'politics',
     details: [
       `期限：${promise.chosenYear}—${promise.dueYear} 年（第 ${promise.dueTurn} 季验收）`,
-      `验收基线：GDP ${fmt(report.metrics.gdp)}、民生 ${fmt(report.metrics.living)}、工业产出 ${fmt(report.metrics.industrialOutput)}、教育 ${fmt(report.metrics.education)}`,
+      `验收基线：生产总值 ${fmt(report.metrics.gdp)}、民生 ${fmt(report.metrics.living)}、工业产出 ${fmt(report.metrics.industrialOutput)}、教育 ${fmt(report.metrics.education)}`,
       `兑现奖励：${[
         def.reward.politicalCapital ? `政治资本 +${def.reward.politicalCapital}` : '',
         def.reward.stability ? `稳定 +${def.reward.stability}` : '',

@@ -25,7 +25,7 @@ export const PROMISES: PromiseDef[] = [
   },
   {
     id: 'fiscalAnchor', title: '财政整固',
-    desc: '四年内不让债务占名义 GDP 的比重恶化超过 2 个百分点。',
+    desc: '四年内不让债务占名义生产总值的比重恶化超过 2 个百分点。',
     metric: 'debtRatio', op: 'lteDelta', target: 0.02, groupId: 'capitalists',
     reward: { politicalCapital: 8, stability: 2, groupApproval: 3 },
     penalty: { politicalCapital: 4, stability: 1, groupApproval: 3 }

@@ -30,13 +30,13 @@ export function reportModal(ctx: ViewContext, reportId?: string): string {
 
   const metricCards: Array<{ label: string; prev: string; cur: string; tone: string; delta: string; key?: string }> = [
     { label: '实际生产总值', prev: fmt(prev.gdp), cur: fmt(cur.gdp), ...deltaText(cur.gdp, prev.gdp, 1), key: 'kpi:gdp' },
-    { label: '人均 GDP', prev: fmt(prev.gdpPerCapita, 1), cur: fmt(cur.gdpPerCapita, 1), ...deltaText(cur.gdpPerCapita, prev.gdpPerCapita, 1) },
+    { label: '人均生产总值', prev: fmt(prev.gdpPerCapita, 1), cur: fmt(cur.gdpPerCapita, 1), ...deltaText(cur.gdpPerCapita, prev.gdpPerCapita, 1) },
     { label: '人口（万）', prev: fmt(prev.population, 0), cur: fmt(cur.population, 0), ...deltaText(cur.population, prev.population, 0) },
     { label: '民生指数', prev: fmt(prev.living), cur: fmt(cur.living), ...deltaText(cur.living, prev.living, 1), key: 'kpi:living' },
     { label: '全国稳定', prev: fmt(prev.stability), cur: fmt(cur.stability), ...deltaText(cur.stability, prev.stability, 1), key: 'kpi:stability' },
     { label: '国库', prev: fmt(prev.treasury), cur: fmt(cur.treasury), ...deltaText(cur.treasury, prev.treasury, 1), key: 'kpi:treasury' },
     { label: '债务率', prev: `${fmt(prev.debtRatio * 100, 1)}%`, cur: `${fmt(cur.debtRatio * 100, 1)}%`, ...deltaText(cur.debtRatio * 100, prev.debtRatio * 100, 1, ' 点') },
-    { label: '吉尼系数', prev: fmt(prev.gini, 3), cur: fmt(cur.gini, 3), ...deltaText(cur.gini, prev.gini, 3) },
+    { label: '基尼系数', prev: fmt(prev.gini, 3), cur: fmt(cur.gini, 3), ...deltaText(cur.gini, prev.gini, 3) },
     { label: '出口', prev: fmt(prev.exports), cur: fmt(cur.exports), ...deltaText(cur.exports, prev.exports, 1) },
     { label: '教育', prev: fmt(prev.education), cur: fmt(cur.education), ...deltaText(cur.education, prev.education, 1) },
     { label: '行政', prev: fmt(prev.admin), cur: fmt(cur.admin), ...deltaText(cur.admin, prev.admin, 1) },
@@ -76,7 +76,7 @@ export function reportModal(ctx: ViewContext, reportId?: string): string {
       return `<div class="report-promise ${outcome.fulfilled ? 'ok' : 'fail'}"><div class="report-promise-head"><strong>${outcome.fulfilled ? '上期承诺已兑现' : '上期承诺未兑现'}：${esc(outcome.title)}</strong>${badge(outcome.fulfilled ? '兑现' : '失信', outcome.fulfilled ? 'good' : 'bad')}</div><div class="small">${esc(outcome.summary)}</div><div class="tiny muted">${esc(outcome.rewardText)}</div></div>`;
     }
     if (active) {
-      return `<div class="report-promise"><div class="report-promise-head"><strong>施政承诺施行中：${esc(active.title)}</strong>${badge(`至 ${active.dueYear} 年`, 'neutral')}</div><div class="small">${esc(active.desc)}</div><div class="tiny muted">到期自动验收并结算奖惩；新承诺须待下期报告。</div></div>`;
+      return `<div class="report-promise"><div class="report-promise-head"><strong>施政承诺施行中：${esc(active.title)}</strong>${badge(`至 ${active.dueYear} 年`, 'neutral')}</div><div class="small">${esc(active.desc)}</div></div>`;
     }
     if (!canChoose) return '';
     const card = (id: string, compact = false) => {
@@ -86,7 +86,7 @@ export function reportModal(ctx: ViewContext, reportId?: string): string {
       const gname = def.groupId ? content.groupMap[def.groupId]?.name : '';
       return `<div class="promise-option ${compact ? 'compact' : ''} ${rec ? 'reco' : ''}">${rec ? badge('推荐', 'good') : ''}<strong>${esc(def.title)}</strong><p>${esc(def.desc)}</p><div class="tiny muted">${gname ? `关联群体：${esc(gname)} · ` : ''}任期：${reportYear}—${reportYear + 4} 年</div><button class="btn btn-small ${rec ? 'btn-dark' : ''}" data-action="choose-promise" data-promise="${esc(def.id)}">许下承诺</button></div>`;
     };
-    return `<div class="report-promise-section"><div class="report-subhead"><strong>新一期施政承诺</strong><span class="tiny muted">任选一项（或跳过）；4 年后验收，兑现奖励、失信受罚</span></div><div class="promise-options">${recommended.map((p) => card(p.id)).join('')}</div><details class="details-more"><summary>查看全部 ${content.promises.length} 项承诺</summary><div class="details-body"><div class="promise-options all">${content.promises.map((p) => card(p.id, true)).join('')}</div></div></details></div>`;
+    return `<div class="report-promise-section"><div class="report-subhead"><strong>新一期施政承诺</strong><span class="tiny muted">任选一项（或跳过）· 4 年后验收</span></div><div class="promise-options">${recommended.map((p) => card(p.id)).join('')}</div><details class="details-more"><summary>查看全部 ${content.promises.length} 项承诺</summary><div class="details-body"><div class="promise-options all">${content.promises.map((p) => card(p.id, true)).join('')}</div></div></details></div>`;
   })();
 
   return `<div class="modal-head"><div><div class="title-row"><span class="title-ico">${iconSVG('book')}</span><h2>${reportYear} 年施政报告</h2>${badge(`${report.periodLabel} 年`, 'neutral')}</div><p class="help-text">${esc(report.country)} · ${esc(report.centralOrgan)} · 每 4 年例行发布 · 第 ${report.turn} 季</p></div>${isPending ? '' : '<button class="close" data-action="close-modal" aria-label="关闭">×</button>'}</div>
@@ -94,7 +94,7 @@ export function reportModal(ctx: ViewContext, reportId?: string): string {
     <div class="report-metrics">${metricCards.map((m) => `<div class="report-metric"><span class="tiny muted">${esc(m.label)}${m.key ? ` ${explainBtn(m.key)}` : ''}</span><strong>${m.cur}</strong><div class="tiny"><span class="muted">${m.prev} → </span><span class="${m.tone === 'good' ? 'delta-up' : m.tone === 'bad' ? 'delta-down' : 'muted'}">${esc(m.delta)}</span></div></div>`).join('')}</div>
     <details class="details-more" open><summary>本期宏观变化摘要 <span class="small muted">${report.highlights.length} 条</span></summary><div class="details-body"><ul class="report-highlights">${report.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></div></details>
     ${promiseSection}
-    <div class="report-subhead" style="margin-top:12px"><strong>${report.groups.length} 类群体的感悟与期许</strong><span class="tiny muted">基于支持率、激进程度与实际收入变化生成</span></div>
+    <div class="report-subhead" style="margin-top:12px"><strong>${report.groups.length} 类群体的感悟与期许</strong></div>
     <div class="report-groups">${groupsHTML}</div>
-    <div class="modal-foot report-foot"><span class="tiny muted">${isPending ? '阅读完毕后请继续施政；未关闭前不能推进下一季度。' : '历史报告仅供回看。'}</span>${dismissedBtn}</div>`;
+    <div class="modal-foot report-foot">${dismissedBtn}</div>`;
 }

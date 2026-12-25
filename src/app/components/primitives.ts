@@ -30,6 +30,14 @@ export function relationPowerTagsHTML(rel: RelationDef, content: ViewContext['co
   return `<div class="option-tags relation-power-tags"><span class="tiny muted">上层建筑倍率</span>${tags}</div>`;
 }
 
+/** 按政治权力从高到低排列群体；数值并列时保持内容包原顺序。 */
+export function sortGroupsByPower(groups: GroupDef[], powers: Record<string, number>): GroupDef[] {
+  return groups
+    .map((def, index) => ({ def, index, power: powers[def.id] ?? 0 }))
+    .sort((a, b) => b.power - a.power || a.index - b.index)
+    .map((x) => x.def);
+}
+
 /** 七类人群“现行 → 推行后”权力份额推演（选举制度与生产关系共用）。 */
 export function powerPreviewHTML(
   groups: GroupDef[],
@@ -37,11 +45,11 @@ export function powerPreviewHTML(
   after: Record<string, number>,
   targetName: string
 ): string {
-  const rows = groups.map((def) => {
+  const rows = groups.map((def, index) => {
     const from = before[def.id] ?? 0;
     const to = after[def.id] ?? 0;
-    return { def, from, to, delta: to - from };
-  });
+    return { def, from, to, delta: to - from, index };
+  }).sort((a, b) => b.to - a.to || b.from - a.from || a.index - b.index);
   const topGainers = [...rows].filter((r) => r.delta > 0.05).sort((a, b) => b.delta - a.delta).slice(0, 2);
   const topLine = topGainers.length
     ? `主要受益：${topGainers.map((r) => `${esc(r.def.name)} <b>+${fmt(r.delta, 1)}</b>`).join('、')}`
@@ -154,7 +162,7 @@ export function marketHTML(ctx: ViewContext): string {
       tail: `投资落地 ${Math.round(m.economy.investmentRealization * 100)}%`
     }
   ];
-  return `<div class="card card-flat"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG('coin')}</span><h3>国内市场</h3></div><span class="tiny muted">CPI ${fmt(m.economy.cpi, 2)} ${explainBtn('market:cpi')} · 出口 ${fmt(m.exports)}</span></div>
+  return `<div class="card card-flat"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG('coin')}</span><h3>国内市场</h3></div><span class="tiny muted">物价指数 ${fmt(m.economy.cpi, 2)} ${explainBtn('market:cpi')} · 出口 ${fmt(m.exports)}</span></div>
     ${markets.map((mk) => {
       const maxV = Math.max(mk.supply, mk.demand, 1);
       return `<div class="market-item"><div class="market-head"><strong>${mk.title} ${explainBtn(mk.key)}</strong>${badge(mk.access >= 0.98 ? '供给充足' : mk.access >= 0.85 ? '轻度短缺' : '严重短缺', mk.access >= 0.98 ? 'good' : mk.access >= 0.85 ? 'warn' : 'bad')}</div><div class="supply-demand"><div><span class="tiny muted">产出 ${fmt(mk.supply)}</span>${bar(mk.supply, mk.supplyColor, maxV)}</div><div><span class="tiny muted">需求 ${fmt(mk.demand)}</span>${bar(mk.demand, 'amber', maxV)}</div></div><div class="market-values"><span>价格 ${fmt(mk.price, 2)}</span><span>库存 ${fmt(mk.stock)} · ${mk.tail}</span></div></div>`;
@@ -164,7 +172,8 @@ export function marketHTML(ctx: ViewContext): string {
 export function powerHTML(ctx: ViewContext): string {
   const { snapshot, content } = ctx;
   const p = snapshot.metrics.powers;
-  const donut = powerDonutSVG(p, content.groups);
+  const orderedGroups = sortGroupsByPower(content.groups, p);
+  const donut = powerDonutSVG(p, orderedGroups);
   return `<div class="card card-flat"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG('users')}</span><h3>阶层政治力量</h3></div><button class="btn btn-small" data-tab="politics">查看政治</button></div>
-    <div class="power-donut-wrap"><div class="power-donut">${donut}<div class="donut-center"><strong>权力</strong><span>分布</span></div></div><div class="power-legend">${content.groups.map((g) => `<div class="power-legend-row"><span class="dot" style="background:${g.color}"></span><span>${esc(g.name)}</span><strong>${fmt(p[g.id] ?? 0)}% ${explainBtn(`group:${g.id}:power`)}</strong></div>`).join('')}</div></div></div>`;
+    <div class="power-donut-wrap"><div class="power-donut">${donut}<div class="donut-center"><strong>权力</strong><span>分布</span></div></div><div class="power-legend">${orderedGroups.map((g) => `<div class="power-legend-row"><span class="dot" style="background:${g.color}"></span><span>${esc(g.name)}</span><strong>${fmt(p[g.id] ?? 0)}% ${explainBtn(`group:${g.id}:power`)}</strong></div>`).join('')}</div></div></div>`;
 }
