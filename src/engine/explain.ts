@@ -147,25 +147,25 @@ function groupExplain(key: string, state: GameState, snapshot: WorldSnapshot, co
       const monarchyRule = powerInfo.monarchyTaxRule;
       const taxRankIndex = powerInfo.taxRank.indexOf(id) + 1;
       const taxRuleNote = monarchyRule
-        ? `君主专制下政治权力按各群体实际税收贡献（所得税、财产与遗产税、奢侈税）分配；与档内最高占比相差不超过 1 个百分点的群体按「地主 > 资本家 > 小市民 > 自耕农 > 其他群体」优先排序，地主与资本家合计不低于 50.1%。现行选举制度只决定「纯粹君主专制 / 皇帝至上的二元制」形态标签，不改变权力份额。`
+        ? `君主专制下政治权力按各群体实际税收贡献（所得税、财产与遗产税、奢侈税）分配；与档内最高占比相差不超过 1 个百分点的群体按「地主 > 资本家 > 小市民 > 自耕农 > 其他群体」优先排序，地主与资本家合计不低于三分之二（66.7%）。现行选举制度只决定「纯粹君主专制 / 皇帝至上的二元制」形态标签，不改变权力份额。`
         : '';
       const ruleNote = powerInfo.incomeTopTwoRule
         ? `无选举时权重只在经济收入贡献前二（${topTwoNames}）中分配：前二按原始权重比例分享剩余份额，非前二群体各自最终份额至多 ${P(cap, 0)}%。`
         : '';
       const formula = monarchyRule
-        ? '税收贡献占比（所得税 + 财产与遗产税 + 奢侈税）为基础；与档内最高占比相差不超过 1 个百分点时按地主 > 资本家 > 小市民 > 自耕农优先配置档内份额；地主与资本家合计低于 50.1% 时按原比例放大至 50.1%，其余群体按原比例压缩'
+        ? '税收贡献占比（所得税 + 财产与遗产税 + 奢侈税）为基础；与档内最高占比相差不超过 1 个百分点时按地主 > 资本家 > 小市民 > 自耕农优先配置档内份额；地主与资本家合计低于三分之二（66.7%）时按原比例放大至 66.7%，其余群体按原比例压缩到 33.3%'
         : powerInfo.incomeTopTwoRule
           ? `（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 人群选举倍率 × 生产关系权力倍率；无选举时仅经济收入贡献前二分配权重，其余群体各自份额 ≤${P(cap, 0)}%`
           : '（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 人群选举倍率 × 生产关系权力倍率';
       const summary = monarchyRule
-        ? `君主专制下${name}的政治权力由实际税收贡献决定：当前税收贡献占比 ${P(powerInfo.taxShares[id] ?? 0)}%，排名第 ${taxRankIndex} / ${groupCount}；与档内最高占比相差不超过 1 个百分点的群体按地主 > 资本家 > 小市民 > 自耕农优先排列，地主与资本家合计保持 50.1% 以上的简单多数。生产关系与税收政策会改变各群体纳税贡献，进而影响权力份额、改革支持率与稳定。`
+        ? `君主专制下${name}的政治权力由实际税收贡献决定：当前税收贡献占比 ${P(powerInfo.taxShares[id] ?? 0)}%，排名第 ${taxRankIndex} / ${groupCount}；与档内最高占比相差不超过 1 个百分点的群体按地主 > 资本家 > 小市民 > 自耕农优先排列，地主与资本家合计保持三分之二（66.7%）以上。生产关系与税收政策会改变各群体纳税贡献，进而影响权力份额、改革支持率与稳定。`
         : `权力份额由政体内置权重、现行选举制度与现行农业/工业生产关系共同决定；生产关系的上层建筑倍率放大或压缩该群体政治分量，进而影响改革支持率、精英否决、通过概率与稳定。${ruleNote}`;
       const terms: ExplanationTerm[] = monarchyRule
         ? [
             { label: '税收贡献', value: `${P(powerInfo.taxContributions[id] ?? 0)} 百万元`, note: '所得税 + 财产与遗产税 + 奢侈税' },
             { label: '税收贡献占比', value: `${P(powerInfo.taxShares[id] ?? 0)}%`, note: `税收贡献排名第 ${taxRankIndex} / ${groupCount}` },
             { label: '近似档优先规则', value: '相差 ≤1 个百分点', note: '与档内最高税收占比相差不超过 1 个百分点时，按地主 > 资本家 > 小市民 > 自耕农优先配置档内份额；其他群体按注册表顺序' },
-            { label: '精英多数下限', value: '≥ 50.1%', note: '地主与资本家合计不足下限时按原比例放大，其余五类按原比例压缩' },
+            { label: '精英多数下限', value: '≥ 66.7%（三分之二）', note: '地主与资本家合计不足下限时按原比例放大，其余五类按原比例压缩' },
             { label: '君主专制分配规则', value: '按税收贡献分配', note: `现行选举制度「${electionName}」只影响「纯粹君主专制 / 皇帝至上的二元制」形态标签，不改变权力份额` },
             { label: '当前权力份额', value: `${P(powers[id] ?? 0)}%` }
           ]
@@ -285,17 +285,17 @@ function reformExplain(key: string, state: GameState, snapshot: WorldSnapshot, c
   const topTwoNames = powerInfo.topTwo.map((k) => content.groupMap[k]?.name ?? k).join('、');
   const monarchyRule = powerInfo.monarchyTaxRule;
   const noElectionNote = monarchyRule
-    ? '当前为君主专制：权力按税收贡献占比分配，近似档按地主 > 资本家 > 小市民 > 自耕农优先，地主与资本家合计至少 50.1%；'
+    ? '当前为君主专制：权力按税收贡献占比分配，近似档按地主 > 资本家 > 小市民 > 自耕农优先，地主与资本家合计至少三分之二（66.7%）；'
     : powerInfo.incomeTopTwoRule
       ? `当前为无选举：权重只在经济收入贡献前二（${topTwoNames}）中分配，非前二群体各自最终份额至多 ${P(rules.elections.incomeTopTwoCap, 0)}%；`
       : '以权重覆盖与人群选举倍率重排七类人群权力份额；';
   const formula = monarchyRule
-    ? `50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 按税收贡献占比分配，税收占比接近（相差不超过 1 个百分点）时按地主 > 资本家 > 小市民 > 自耕农优先，地主与资本家合计不低于 50.1%；成本 =（12 + 取 55 与支持率之差的较大值（下限 0）× 0.65）× 政体倍率 × 共识系数；通过概率 = 将支持率限制在 10%—90%，先扣全额政治资本再掷值判定`
+    ? `50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 按税收贡献占比分配，税收占比接近（相差不超过 1 个百分点）时按地主 > 资本家 > 小市民 > 自耕农优先，地主与资本家合计不低于三分之二（66.7%）；成本 =（12 + 取 55 与支持率之差的较大值（下限 0）× 0.65）× 政体倍率 × 共识系数；通过概率 = 将支持率限制在 10%—90%，先扣全额政治资本再掷值判定`
     : powerInfo.incomeTopTwoRule
       ? `50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率（无选举时仅经济收入贡献前二分配权重，其余各自份额≤${P(rules.elections.incomeTopTwoCap, 0)}%）；成本 =（12 + 取 55 与支持率之差的较大值（下限 0）× 0.65）× 政体倍率 × 共识系数；通过概率 = 将支持率限制在 10%—90%，先扣全额政治资本再掷值判定`
       : '50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率；成本 =（12 + 取 55 与支持率之差的较大值（下限 0）× 0.65）× 政体倍率 × 共识系数；通过概率 = 将支持率限制在 10%—90%，先扣全额政治资本再掷值判定';
   const monarchySummary = monarchyRule
-    ? '当前君主专制按税收贡献分配权力，近似档满足地主 > 资本家 > 小市民 > 自耕农优先序，地主与资本家合计至少 50.1%；五档选举制度只决定政体形态标签，不改变权力份额。'
+    ? '当前君主专制按税收贡献分配权力，近似档满足地主 > 资本家 > 小市民 > 自耕农优先序，地主与资本家合计至少三分之二（66.7%）；五档选举制度只决定政体形态标签，不改变权力份额。'
     : '';
   return make(key, `${def.name} · 改革支持与成本`, `${P(support, 0)}%`, '支持率',
     formula,
@@ -305,7 +305,7 @@ function reformExplain(key: string, state: GameState, snapshot: WorldSnapshot, c
       { label: '精英否决惩罚', value: `−${P(50 + terms.reduce((s, t) => s + Number(t.value), 0) - support, 1)}`, note: `精英否决强度 ${P(rules.regime.eliteVeto, 2)}（当前政体：${polityName}）` },
       { label: '当前政体', value: polityName, note: `设定基础权重与精英否决；成本倍率 ×${P(rules.regime.reformCostMult, 2)}，时长修正 ${rules.regime.reformDurationMod >= 0 ? '+' : ''}${rules.regime.reformDurationMod} 季，共识门槛 ${P(rules.regime.consensus, 2)}` },
       { label: '当前选举制度', value: electionName, note: `${noElectionNote}当前生效权重：人口 ${P(rules.elections.popWeight, 2)} / 财富 ${P(rules.elections.wealthWeight, 2)} / 组织 ${P(rules.elections.orgWeight, 2)}` },
-      ...(monarchyRule ? [{ label: '君主专制分配规则', value: '按税收贡献与近似档优先序', note: '地主 + 资本家 ≥ 50.1%；五档选举只决定纯粹君主专制 / 皇帝至上的二元制形态标签' }] : []),
+      ...(monarchyRule ? [{ label: '君主专制分配规则', value: '按税收贡献与近似档优先序', note: '地主 + 资本家 ≥ 66.7%（三分之二）；五档选举只决定纯粹君主专制 / 皇帝至上的二元制形态标签' }] : []),
       { label: '现行生产关系', value: `农业「${agRelationName}」 / 工业「${indRelationName}」`, note: monarchyRule ? '通过改变收入分配与税收贡献影响各阶层的税收占比，再进入君主专制权力分配' : '通过上层建筑倍率直接乘入各阶层权力份额，影响加权支持、精英否决与通过概率' },
       { label: '最低支持门槛', value: floor > 0 ? `${floor}%` : '不设门槛', note: floorNote },
       { label: '通过概率', value: `${Math.round(chance * 100)}%`, note: `= 加权支持率（下限 ${Math.round(REFORM_PASS_CHANCE_MIN * 100)}%、上限 ${Math.round(REFORM_PASS_CHANCE_MAX * 100)}%）；每次尝试先扣全额政治资本，再用确定性掷值判定，同存档同回合重试结果一致` },

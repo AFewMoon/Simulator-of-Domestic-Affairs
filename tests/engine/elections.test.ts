@@ -164,7 +164,7 @@ test('election law changes weighted reform support and power explanations', () =
   assert.ok(landlordExp.terms.some((t) => t.label === '税收贡献' && /百万元/.test(t.value)));
   assert.ok(landlordExp.terms.some((t) => t.label === '税收贡献占比' && /%/.test(t.value)));
   assert.ok(landlordExp.terms.some((t) => t.label === '近似档优先规则'));
-  assert.ok(landlordExp.terms.some((t) => t.label === '精英多数下限' && /50\.1/.test(t.value)));
+  assert.ok(landlordExp.terms.some((t) => t.label === '精英多数下限' && /66\.7/.test(t.value) && /三分之二/.test(t.value)));
   assert.match(landlordExp.summary, /税收贡献/);
   const reformExp = explainMetric('law:labor:support:bargaining', baseState, baseSnap, registry);
   assert.match(reformExp.formula, /税收贡献/);

@@ -81,18 +81,20 @@ test('monarchy allocation: zero tax revenue falls back to raw shares while prese
     intellectuals: 10,
     capitalists: 20
   };
-  const alloc = allocateMonarchyShares(allGroups, rawShares, {}, 50.1);
+  const alloc = allocateMonarchyShares(allGroups, rawShares, {}, 66.7);
   assert.equal(alloc.usedFallback, true);
   assert.ok(close(sum(alloc.shares), 100, 1e-6));
-  assert.ok(close(alloc.shares.landlords + alloc.shares.capitalists, 50.1, 1e-6), 'elite majority floor applies in fallback');
+  assert.ok(close(alloc.shares.landlords + alloc.shares.capitalists, 66.7, 1e-6), 'elite majority floor applies in fallback');
+  assert.ok(alloc.shares.landlords + alloc.shares.capitalists >= 100 * 2 / 3, 'elite majority floor is at least two thirds');
+  assert.ok(close(allGroups.filter((id) => id !== 'landlords' && id !== 'capitalists').reduce((s, id) => s + alloc.shares[id], 0), 33.3, 1e-6), 'other groups are compressed to one third');
   assert.ok(alloc.shares.landlords > alloc.shares.capitalists, 'fallback keeps raw ordering inside the elite block');
 
-  // 精英合计低于下限时按原比例放大到 50.1%，其余群体按原比例压缩。
+  // 精英合计低于下限时按原比例放大到 66.7%（三分之二），其余群体按原比例压缩到 33.3%。
   const taxes = { farmLaborers: 5, peasants: 25, landlords: 8, workers: 30, pettyBourgeois: 10, intellectuals: 10, capitalists: 12 };
-  const lifted = allocateMonarchyShares(allGroups, raw, taxes, 50.1);
-  assert.ok(close(lifted.shares.landlords + lifted.shares.capitalists, 50.1, 1e-6));
-  assert.ok(close(lifted.shares.landlords, 50.1 * 8 / 20, 1e-6), 'elite shares scale proportionally inside the floor');
-  assert.ok(close(lifted.shares.capitalists, 50.1 * 12 / 20, 1e-6));
+  const lifted = allocateMonarchyShares(allGroups, raw, taxes, 66.7);
+  assert.ok(close(lifted.shares.landlords + lifted.shares.capitalists, 66.7, 1e-6));
+  assert.ok(close(lifted.shares.landlords, 66.7 * 8 / 20, 1e-6), 'elite shares scale proportionally inside the floor');
+  assert.ok(close(lifted.shares.capitalists, 66.7 * 12 / 20, 1e-6));
   assert.ok(close(sum(lifted.shares), 100, 1e-6));
   assert.ok(lifted.shares.workers > lifted.shares.peasants, 'non-elite ordering still follows compressed tax shares');
 });
@@ -106,7 +108,8 @@ test('absolute monarchy: every election keeps identical tax-based shares and the
   assert.equal(baseP.incomeTopTwoRule, false);
   assert.ok(close(sum(baseP.taxShares), 100, 1e-6), 'tax shares sum to 100');
   assert.ok(sum(baseP.taxContributions) > 0, 'tax contributions are positive');
-  assert.ok(baseP.shares.landlords + baseP.shares.capitalists >= 50.1 - 1e-6);
+  assert.ok(baseP.shares.landlords + baseP.shares.capitalists >= 66.7 - 1e-6);
+  assert.ok(baseP.shares.landlords + baseP.shares.capitalists >= 100 * 2 / 3, 'initial monarchy keeps the elite two-thirds floor');
   const beforeJson = JSON.stringify(base);
   for (const election of ['none', 'landed', 'wealth', 'universal', 'democraticCentralism']) {
     const preview = previewPowers(base, registry, 'election', election);
@@ -128,14 +131,23 @@ test('absolute monarchy: every election keeps identical tax-based shares and the
 
 test('monarchy power responds to tax contributions changed by tax law and production relations; explainer describes taxes', () => {
   const base = createInitialState(registry);
-  const baseP = computePowers(base, registry, resolveRules(base, registry));
+  const baseRules = resolveRules(base, registry);
+  const baseP = computePowers(base, registry, baseRules);
+  const boostedP = computePowers(base, registry, baseRules, undefined, undefined, {
+    ...baseP.taxContributions,
+    landlords: baseP.taxContributions.landlords * 2
+  });
+  assert.ok(boostedP.shares.landlords > baseP.shares.landlords, 'higher tax contribution raises landlord power');
+  assert.ok(close(boostedP.shares.landlords + boostedP.shares.capitalists, 66.7, 1e-6), 'higher tax contribution keeps the elite floor');
 
   const property = structuredClone(base);
   property.laws.tax = 'property';
   const propertyP = computePowers(property, registry, resolveRules(property, registry));
   assert.ok(propertyP.taxContributions.landlords > baseP.taxContributions.landlords, 'property tax raises landlord tax contribution');
   assert.ok(propertyP.taxContributions.capitalists > baseP.taxContributions.capitalists, 'property tax raises capitalist tax contribution');
-  assert.ok(propertyP.shares.landlords > baseP.shares.landlords, 'higher tax contribution raises landlord power');
+  assert.ok(propertyP.taxShares.landlords > baseP.taxShares.landlords, 'property tax raises landlord tax share');
+  assert.ok(propertyP.shares.landlords > propertyP.shares.capitalists, 'landlord remains the leading power under property tax');
+  assert.ok(propertyP.shares.landlords + propertyP.shares.capitalists >= 66.7 - 1e-6, 'elite floor holds under property tax');
 
   const smallholder = structuredClone(base);
   smallholder.sectors.agriculture.relation = 'smallholder';
@@ -157,8 +169,9 @@ test('monarchy power responds to tax contributions changed by tax law and produc
   assert.ok(landlordEx.terms.some((t) => t.label === '税收贡献' && /百万元/.test(t.value)));
   assert.ok(landlordEx.terms.some((t) => t.label === '税收贡献占比' && /%/.test(t.value) && /税收贡献排名第/.test(t.note ?? '')));
   assert.ok(landlordEx.terms.some((t) => t.label === '近似档优先规则' && /地主 > 资本家 > 小市民 > 自耕农/.test(t.note ?? '')));
-  assert.ok(landlordEx.terms.some((t) => t.label === '精英多数下限' && /50\.1/.test(t.value)));
+  assert.ok(landlordEx.terms.some((t) => t.label === '精英多数下限' && /66\.7/.test(t.value) && /三分之二/.test(t.value)));
   assert.match(landlordEx.summary, /税收贡献/);
+  assert.match(landlordEx.summary, /三分之二/);
   const reformEx = explainMetric('law:labor:support:bargaining', base, snap, registry);
   assert.match(reformEx.formula, /税收贡献/);
   assert.match(reformEx.summary, /税收贡献/);

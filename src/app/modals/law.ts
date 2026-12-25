@@ -23,7 +23,7 @@ export function lawModal(ctx: ViewContext, groupId: string): string {
     : '政体变更可由强制力推动，不设支持门槛。';
   const regimeForm = effectiveRegimeLabel(state);
   const electionStateNote = groupId === 'election' && regimeForm
-    ? `<div class="notice">当前实际政体形态：<strong>${esc(regimeForm)}</strong>（地主与资本家合计至少 50.1%）。君主专制下政治权力按各群体税收贡献分配：与档内最高占比相差不超过 1 个百分点的群体按「地主 > 资本家 > 小市民 > 自耕农」优先排序；改选举制度只改变形态标签，不改变权力份额。</div>`
+    ? `<div class="notice">当前实际政体形态：<strong>${esc(regimeForm)}</strong>（地主与资本家合计至少三分之二，即 66.7%）。君主专制下政治权力按各群体税收贡献分配：与档内最高占比相差不超过 1 个百分点的群体按「地主 > 资本家 > 小市民 > 自耕农」优先排序；改选举制度只改变形态标签，不改变权力份额。</div>`
     : '';
   return `<div class="modal-head"><div><div class="title-row"><span class="title-ico">${iconSVG(group.icon)}</span><h2>${esc(group.name)}改革</h2></div><p class="help-text">${esc(group.desc)} 共 ${group.options.length} 项，按由落后到先进分阶排列。</p><div class="tiny muted">当前政体：${esc(regime?.name ?? '—')} · 当前选举制度：${esc(electionName)} · 现行农业/工业生产关系：${esc(currentRelationsText)}。</div><div class="tiny muted" style="margin-top:3px">推行约 ${duration} 季，改革后冷却 8 季；${floorNote}每次尝试先扣全额政治资本，按通过概率（10%—90%）判定，未通过不退资本并进入 2 季冷却。</div></div><button class="close" data-action="close-modal" aria-label="关闭">×</button></div>
     ${electionStateNote}

@@ -242,8 +242,8 @@ test('absolute monarchy allocates power by tax contribution under every election
     const preview = previewPowers(base, registry, 'election', election);
     for (const shares of [preview.before, preview.after]) {
       const elite = shares.landlords + shares.capitalists;
-      assert.ok(elite >= 50.1 - 1e-6, `${election}: elite sum ${elite} should be at least 50.1`);
-      assert.ok(elite > 50, `${election}: elite sum is a strict majority`);
+      assert.ok(elite >= 66.7 - 1e-6, `${election}: elite sum ${elite} should be at least 66.7`);
+      assert.ok(elite >= 100 * 2 / 3, `${election}: elite sum covers at least two thirds`);
       const total = Object.values(shares).reduce((a, b) => a + b, 0);
       assert.ok(Math.abs(total - 100) < 1e-6, `${election}: shares sum to 100`);
     }

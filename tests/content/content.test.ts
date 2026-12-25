@@ -194,7 +194,17 @@ test('law and relation modals show current election and 25% support floor; low-s
   assert.match(baseLaw, /加权支持低于 25% 的选项无法启动/);
   assert.match(baseLaw, /通过概率/);
   assert.match(baseLaw, /未通过不退资本并进入 2 季冷却/);
-  assert.doesNotMatch(baseLaw, /低于 25% 支持门槛，无法启动/);
+  // 君主专制下地主与资本家合计占三分之二，重分劳动的「工厂法与工会保障」在初始结构即低于门槛；
+  // 维护旧秩序的「禁止结社」仍可推动。
+  const baseFactoryCard = baseLaw.split('<div class="option-card').find((chunk) => chunk.includes('data-target="factory"')) ?? '';
+  assert.ok(baseFactoryCard.length > 0, 'factory card rendered');
+  assert.match(baseFactoryCard, /支持不足/);
+  assert.match(baseFactoryCard, /低于 25% 支持门槛，无法启动/);
+  assert.match(baseFactoryCard, /disabled>支持不足</);
+  const baseBanCard = baseLaw.split('<div class="option-card').find((chunk) => chunk.includes('data-target="ban"')) ?? '';
+  assert.ok(baseBanCard.length > 0, 'ban card rendered');
+  assert.doesNotMatch(baseBanCard, /支持不足/);
+  assert.match(baseBanCard, /推动改革/);
 
   const universal = createInitialState(content);
   universal.admin = 100; universal.education = 100; universal.politicalCapital = 100;
@@ -265,7 +275,7 @@ test('relation modal previews superstructure power shifts; cards, group modal an
   assert.ok(powerEx.terms.some((t) => t.label === '税收贡献' && /百万元/.test(t.value)));
   assert.ok(powerEx.terms.some((t) => t.label === '税收贡献占比' && /%/.test(t.value)));
   assert.ok(powerEx.terms.some((t) => t.label === '近似档优先规则'));
-  assert.ok(powerEx.terms.some((t) => t.label === '精英多数下限' && /50\.1/.test(t.value)));
+  assert.ok(powerEx.terms.some((t) => t.label === '精英多数下限' && /66\.7/.test(t.value) && /三分之二/.test(t.value)));
   assert.match(powerEx.summary, /税收贡献/);
   assert.match(powerEx.notes.join(' '), /税收贡献/);
 

@@ -43,7 +43,7 @@ const MONARCHY_PRIORITY: Record<string, number> = {
 const MONARCHY_NEAR_GAP = 1;
 const MONARCHY_TIE_STEP = 0.005;
 
-/** 地主与资本家合计不低于下限；不足时按原比例放大，其余群体按原比例压缩。 */
+/** 地主与资本家合计不低于下限（君主专制为三分之二，即 66.7%）；不足时按原比例放大，其余群体按原比例压缩。 */
 function applyEliteMajorityFloor(shares: Record<string, number>, groupIds: string[], eliteFloor: number): void {
   const floor = clamp(eliteFloor, 0, 100);
   if (floor <= 0) return;
@@ -75,7 +75,7 @@ export interface MonarchyTaxAllocation {
  * 君主专制权力分配（纯函数）：
  * 以税收贡献占比为初始份额；与档内最高占比相差不超过 1 个百分点的群体归入近似档，
  * 档内按地主 > 资本家 > 小市民 > 自耕农 > 其他（注册顺序）配置原有份额；
- * 同分时用 0.01 个百分点步长的确定性微调保持严格递减且总额不变；最后执行精英多数下限。
+ * 同分时用 0.01 个百分点步长的确定性微调保持严格递减且总额不变；最后执行精英多数下限（三分之二，66.7%）。
  */
 export function allocateMonarchyShares(
   groupIds: string[],

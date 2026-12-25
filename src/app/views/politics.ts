@@ -28,7 +28,7 @@ export function politicsView(ctx: ViewContext): string {
     ['劳工', identity.ministries.labor],
     ['福利', identity.ministries.welfare]
   ];
-  return `<div class="section-intro"><div><h2>法律与内部政治</h2><p>${content.counts.lawGroups} 组法律 · ${content.counts.laws} 项选择。政体「${esc(regime?.name ?? '—')}」· 选举制度「${esc(election?.name ?? '—')}」· 现行生产关系（${esc(relationSummary)}）。三者通过上层建筑倍率与权力份额决定改革支持与通过概率。</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${badge(`政治资本 ${fmt(state.politicalCapital, 0)} / 100`, 'neutral')}${badge(`合法性 ${fmt(state.legitimacy, 0)}`, state.legitimacy < 35 ? 'bad' : 'neutral')}</div></div>
+  return `<div class="section-intro"><div><h2>法律与内部政治</h2><p>${content.counts.lawGroups} 组法律 · ${content.counts.laws} 项选择。政体「${esc(regime?.name ?? '—')}」· 选举制度「${esc(election?.name ?? '—')}」· 现行生产关系（${esc(relationSummary)}）。三者通过上层建筑倍率与权力份额决定改革支持与通过概率。${regimeForm ? '当前君主专制下地主与资本家合计至少三分之二（66.7%）。' : ''}</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${badge(`政治资本 ${fmt(state.politicalCapital, 0)} / 100`, 'neutral')}${badge(`合法性 ${fmt(state.legitimacy, 0)}`, state.legitimacy < 35 ? 'bad' : 'neutral')}</div></div>
     <div class="identity-card">
       ${portraitHTML('narrator', { size: 'sm' })}
       <div class="identity-main">
