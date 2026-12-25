@@ -61,11 +61,23 @@ export function diagnose(
     const name = content.groupMap[x.k]?.name ?? x.k;
     push(x.g.radicalism > 55 ? 92 : 79, x.g.radicalism > 55 ? 'bad' : 'warn', `${name}不满累积`, `${name}支持 ${fmt(x.g.approval, 0)}、激进 ${fmt(x.g.radicalism, 0)}，占人口 ${fmt(x.g.pop)} 万、掌 ${fmt(x.p)}% 权力；诉求被排除会转为秩序压力。`, 'politics', '处理政治诉求');
   }
+  if (state.stability <= 22) {
+    push(98, 'bad', '秩序濒临崩溃', `全国稳定 ${fmt(state.stability, 0)}，低于或接近 12 将提前终止任期；优先提高福利与公共秩序（不超过 6%），化解群体不满并调整劳动或政体法律。`, 'politics', '化解秩序压力');
+  } else if (state.stability <= 34) {
+    push(84, 'warn', '稳定持续走弱', `全国稳定 ${fmt(state.stability, 0)}，距 12 的提前终止线仅 ${fmt(state.stability - 12, 0)} 点；检查群体支持、激进情绪与财政压力。`, 'politics', '查看稳定来源');
+  }
   const debtRatio = state.debt / Math.max(m.gdpNom || m.gdp, 1);
-  if (debtRatio > 0.6) {
-    push(debtRatio > 0.9 ? 95 : 84, debtRatio > 0.9 ? 'bad' : 'warn', '债务压力上升', `债务已达产值 ${fmt(debtRatio * 100, 0)}%，利息挤占可选预算支出并侵蚀稳定。`, 'finance', '调整预算');
+  if (debtRatio > 2.0) {
+    push(99, 'bad', '濒临财政崩溃', `债务已达产值 ${fmt(debtRatio * 100, 0)}%，超过 250% 将提前终止任期；立即提高实际征收或削减支出，恢复财政盈余。`, 'finance', '立即调整预算');
+  } else if (debtRatio > 1.0) {
+    push(90, 'bad', '债务危机加深', `债务已达产值 ${fmt(debtRatio * 100, 0)}%，距 250% 的提前终止线仅 ${fmt((2.5 - debtRatio) * 100, 0)} 个百分点；利息正挤占预算并侵蚀稳定。`, 'finance', '立即调整预算');
+  } else if (debtRatio > 0.6) {
+    push(82, 'warn', '债务压力上升', `债务已达产值 ${fmt(debtRatio * 100, 0)}%，利息挤占可选预算支出并侵蚀稳定；超过产值 250% 将提前终止任期。`, 'finance', '调整预算');
   } else if (e.treasuryNet < 0 && state.treasury < 40) {
     push(70, 'warn', '财政余量不足', `本季净额 ${fmt(e.treasuryNet)}，国库 ${fmt(state.treasury)}；持续赤字将转入债务并抬高利息。`, 'finance', '调整预算');
+  }
+  if (state.admin < 30) {
+    push(68, 'warn', '行政体系薄弱', `行政能力 ${fmt(state.admin, 0)} 低于 30：征收效率、政治资本恢复与改革承载下降，稳定目标也会承压。`, 'finance', '补充行政预算');
   }
   if (state.education < 32 && (state.turn >= 8 || state.sectors[indId].relation !== 'workshop')) {
     push(56, 'warn', '人力资本薄弱', `教育 ${fmt(state.education)}，复杂协作与技术扩散受限，拖慢下一阶段生产力。`, 'finance', '增加教育支出');

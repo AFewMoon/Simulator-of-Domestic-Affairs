@@ -1637,10 +1637,11 @@
         { kind: "group", group: "peasants", field: "approval", delta: 5 },
         { kind: "sectorTech", sector: "agriculture", delta: 1 }
       ] },
-      { id: "let", label: "任由市场推广", effectText: "雇农支持 −4 · 资本家支持 +3 · 技术进步", effects: [
+      { id: "let", label: "任由市场推广", effectText: "雇农支持 −4 · 资本家支持 +3 · 农业技术 +1 · 农业投入产出率 +2%（4 季）", effects: [
         { kind: "group", group: "farmLaborers", field: "approval", delta: -4 },
         { kind: "group", group: "capitalists", field: "approval", delta: 3 },
-        { kind: "sectorTech", sector: "agriculture", delta: 1 }
+        { kind: "sectorTech", sector: "agriculture", delta: 1 },
+        { kind: "modifierAdd", modifier: { key: "tech.effA", op: "add", value: 0.02 }, duration: 4, label: "机械推广" }
       ] }
     ]
   };
@@ -1655,8 +1656,8 @@
         { kind: "group", group: "peasants", field: "approval", delta: 4 },
         { kind: "group", group: "landlords", field: "approval", delta: 4 }
       ] },
-      { id: "export", label: "鼓励粮食外销", effectText: "出口需求上升 · 消费者承压", effects: [
-        { kind: "modifierAdd", modifier: { key: "trade.exportBoost", op: "add", value: 0.15 }, duration: 4, label: "粮食外销" },
+      { id: "export", label: "鼓励粮食外销", effectText: "出口需求 +20%（6 季） · 雇农支持 −2", effects: [
+        { kind: "modifierAdd", modifier: { key: "trade.exportBoost", op: "add", value: 0.2 }, duration: 6, label: "粮食外销" },
         { kind: "group", group: "farmLaborers", field: "approval", delta: -2 }
       ] }
     ]
@@ -1672,10 +1673,12 @@
         { kind: "group", group: "peasants", field: "approval", delta: 2 },
         { kind: "group", group: "landlords", field: "approval", delta: -4 }
       ] },
-      { id: "suppress", label: "支持地主收租", effectText: "地主支持 +5 · 雇农支持 −6 · 激进 +3", effects: [
-        { kind: "group", group: "landlords", field: "approval", delta: 5 },
-        { kind: "group", group: "farmLaborers", field: "approval", delta: -6 },
-        { kind: "group", group: "farmLaborers", field: "radicalism", delta: 3 }
+      { id: "suppress", label: "支持地主收租", effectText: "地主支持 +6 · 资本家支持 +2 · 稳定 +1 · 雇农支持 −5 · 雇农激进 +2", effects: [
+        { kind: "group", group: "landlords", field: "approval", delta: 6 },
+        { kind: "group", group: "capitalists", field: "approval", delta: 2 },
+        { kind: "resource", target: "stability", delta: 1 },
+        { kind: "group", group: "farmLaborers", field: "approval", delta: -5 },
+        { kind: "group", group: "farmLaborers", field: "radicalism", delta: 2 }
       ] }
     ]
   };
@@ -1691,9 +1694,10 @@
         { kind: "group", group: "workers", field: "approval", delta: 5 },
         { kind: "resource", target: "stability", delta: 2 }
       ] },
-      { id: "import", label: "举债进口粮食", effectText: "债务 +12 · 粮食供给缓解", effects: [
+      { id: "import", label: "举债进口粮食", effectText: "债务 +12 · 农业投入产出率 +4%（4 季） · 出口需求短期承压", effects: [
         { kind: "resource", target: "treasury", delta: 12 },
-        { kind: "modifierAdd", modifier: { key: "trade.exportBoost", op: "add", value: -0.25 }, duration: 2, label: "进口粮食" }
+        { kind: "modifierAdd", modifier: { key: "trade.exportBoost", op: "add", value: -0.15 }, duration: 3, label: "进口粮食" },
+        { kind: "modifierAdd", modifier: { key: "tech.effA", op: "add", value: 0.04 }, duration: 4, label: "粮食进口缓解" }
       ] }
     ]
   };
@@ -1708,9 +1712,11 @@
         { kind: "agLand", delta: 2 },
         { kind: "group", group: "farmLaborers", field: "approval", delta: 3 }
       ] },
-      { id: "tax", label: "向新垦地征税", effectText: "国库 +8 · 自耕农支持 −3", effects: [
-        { kind: "resource", target: "treasury", delta: 8 },
-        { kind: "group", group: "peasants", field: "approval", delta: -3 }
+      { id: "tax", label: "向新垦地征税", effectText: "国库 +12 · 行政 +1 · 地主支持 +2 · 自耕农支持 −2", effects: [
+        { kind: "resource", target: "treasury", delta: 12 },
+        { kind: "resource", target: "admin", delta: 1 },
+        { kind: "group", group: "landlords", field: "approval", delta: 2 },
+        { kind: "group", group: "peasants", field: "approval", delta: -2 }
       ] }
     ]
   };
@@ -1746,10 +1752,11 @@
         { kind: "group", group: "workers", field: "radicalism", delta: -2 },
         { kind: "group", group: "capitalists", field: "approval", delta: -3 }
       ] },
-      { id: "police", label: "派警维持厂规", effectText: "资本家支持 +4 · 工人支持 −5 · 激进 +3", effects: [
-        { kind: "group", group: "capitalists", field: "approval", delta: 4 },
+      { id: "police", label: "派警维持厂规", effectText: "资本家支持 +6 · 工人支持 −5 · 工人激进 +2 · 稳定 +1", effects: [
+        { kind: "group", group: "capitalists", field: "approval", delta: 6 },
         { kind: "group", group: "workers", field: "approval", delta: -5 },
-        { kind: "group", group: "workers", field: "radicalism", delta: 3 }
+        { kind: "group", group: "workers", field: "radicalism", delta: 2 },
+        { kind: "resource", target: "stability", delta: 1 }
       ] }
     ]
   };
@@ -1764,10 +1771,10 @@
         { kind: "group", group: "capitalists", field: "approval", delta: 5 },
         { kind: "modifierAdd", modifier: { key: "tech.effI", op: "add", value: 0.02 }, duration: 6, label: "新厂投产" }
       ] },
-      { id: "conditions", label: "附带用工与安全条件", effectText: "工人支持 +4 · 资本家支持 −2 · 工业技术 +1", effects: [
-        { kind: "group", group: "workers", field: "approval", delta: 4 },
+      { id: "conditions", label: "附带用工与安全条件", effectText: "工人支持 +5 · 资本家支持 −2 · 工业技术 +2", effects: [
+        { kind: "group", group: "workers", field: "approval", delta: 5 },
         { kind: "group", group: "capitalists", field: "approval", delta: -2 },
-        { kind: "sectorTech", sector: "industry", delta: 1 }
+        { kind: "sectorTech", sector: "industry", delta: 2 }
       ] }
     ]
   };
@@ -1782,10 +1789,11 @@
         { kind: "group", group: "capitalists", field: "approval", delta: -4 },
         { kind: "resource", target: "stability", delta: 1 }
       ] },
-      { id: "break", label: "招募工贼复工", effectText: "资本家支持 +5 · 工人支持 −6 · 激进 +4", effects: [
-        { kind: "group", group: "capitalists", field: "approval", delta: 5 },
-        { kind: "group", group: "workers", field: "approval", delta: -6 },
-        { kind: "group", group: "workers", field: "radicalism", delta: 4 }
+      { id: "break", label: "招募工贼复工", effectText: "资本家支持 +6 · 工人支持 −4 · 工人激进 +3 · 工业投入产出率 +2%（4 季）", effects: [
+        { kind: "group", group: "capitalists", field: "approval", delta: 6 },
+        { kind: "group", group: "workers", field: "approval", delta: -4 },
+        { kind: "group", group: "workers", field: "radicalism", delta: 3 },
+        { kind: "modifierAdd", modifier: { key: "tech.effI", op: "add", value: 0.02 }, duration: 4, label: "强行复工" }
       ] }
     ]
   };
@@ -1801,11 +1809,13 @@
         { kind: "group", group: "pettyBourgeois", field: "approval", delta: 4 },
         { kind: "railLevel", delta: 1 }
       ] },
-      { id: "regulate", label: "严管投机与土地征用", effectText: "工人/自耕农支持 +3 · 资本家支持 −3 · 稳定 +1", effects: [
-        { kind: "group", group: "workers", field: "approval", delta: 3 },
-        { kind: "group", group: "peasants", field: "approval", delta: 3 },
+      { id: "regulate", label: "严管投机与土地征用", effectText: "铁路等级 +1 · 工人/自耕农支持 +4 · 资本家支持 −3 · 稳定 +2 · 行政 +1", effects: [
+        { kind: "group", group: "workers", field: "approval", delta: 4 },
+        { kind: "group", group: "peasants", field: "approval", delta: 4 },
         { kind: "group", group: "capitalists", field: "approval", delta: -3 },
-        { kind: "resource", target: "stability", delta: 1 }
+        { kind: "resource", target: "stability", delta: 2 },
+        { kind: "resource", target: "admin", delta: 1 },
+        { kind: "railLevel", delta: 1 }
       ] }
     ]
   };
@@ -1839,10 +1849,11 @@
         { kind: "group", group: "workers", field: "organization", delta: 4 },
         { kind: "group", group: "capitalists", field: "approval", delta: -4 }
       ] },
-      { id: "delay", label: "拖延并分化工会", effectText: "资本家支持 +3 · 工人支持 −4 · 激进 +3", effects: [
-        { kind: "group", group: "capitalists", field: "approval", delta: 3 },
+      { id: "delay", label: "拖延并分化工会", effectText: "资本家支持 +5 · 稳定 +1 · 工人支持 −4 · 工人激进 +2", effects: [
+        { kind: "group", group: "capitalists", field: "approval", delta: 5 },
+        { kind: "resource", target: "stability", delta: 1 },
         { kind: "group", group: "workers", field: "approval", delta: -4 },
-        { kind: "group", group: "workers", field: "radicalism", delta: 3 }
+        { kind: "group", group: "workers", field: "radicalism", delta: 2 }
       ] }
     ]
   };
@@ -1860,9 +1871,9 @@
         { kind: "group", group: "intellectuals", field: "approval", delta: 3 },
         { kind: "group", group: "pettyBourgeois", field: "approval", delta: 3 }
       ] },
-      { id: "private", label: "交由民间自办", effectText: "资本家/地主支持 +3 · 教育 +1", effects: [
-        { kind: "group", group: "capitalists", field: "approval", delta: 3 },
-        { kind: "group", group: "landlords", field: "approval", delta: 3 },
+      { id: "private", label: "交由民间自办", effectText: "资本家/地主支持 +4 · 教育 +1", effects: [
+        { kind: "group", group: "capitalists", field: "approval", delta: 4 },
+        { kind: "group", group: "landlords", field: "approval", delta: 4 },
         { kind: "resource", target: "education", delta: 1 }
       ] }
     ]
@@ -1897,10 +1908,11 @@
         { kind: "group", group: "intellectuals", field: "organization", delta: 2 },
         { kind: "resource", target: "stability", delta: -1 }
       ] },
-      { id: "censor", label: "加强查禁", effectText: "知识分子支持 −5 · 激进 +3 · 稳定 +1", effects: [
-        { kind: "group", group: "intellectuals", field: "approval", delta: -5 },
-        { kind: "group", group: "intellectuals", field: "radicalism", delta: 3 },
-        { kind: "resource", target: "stability", delta: 1 }
+      { id: "censor", label: "加强查禁", effectText: "稳定 +2 · 地主支持 +2 · 知识分子支持 −4 · 激进 +2", effects: [
+        { kind: "resource", target: "stability", delta: 2 },
+        { kind: "group", group: "landlords", field: "approval", delta: 2 },
+        { kind: "group", group: "intellectuals", field: "approval", delta: -4 },
+        { kind: "group", group: "intellectuals", field: "radicalism", delta: 2 }
       ] }
     ]
   };
@@ -1935,7 +1947,8 @@
         { kind: "group", group: "intellectuals", field: "approval", delta: 3 },
         { kind: "popShift", from: "pettyBourgeois", to: "intellectuals", share: 0.03 }
       ] },
-      { id: "tuition", label: "提高学费自筹", effectText: "教育 +1 · 工人/雇农支持 −3", effects: [
+      { id: "tuition", label: "提高学费自筹", effectText: "国库 +8 · 教育 +1 · 工人/雇农支持 −3", effects: [
+        { kind: "resource", target: "treasury", delta: 8 },
         { kind: "resource", target: "education", delta: 1 },
         { kind: "group", group: "workers", field: "approval", delta: -3 },
         { kind: "group", group: "farmLaborers", field: "approval", delta: -3 }
@@ -1954,10 +1967,10 @@
         { kind: "sectorTech", sector: "agriculture", delta: 1 },
         { kind: "sectorTech", sector: "industry", delta: 1 }
       ] },
-      { id: "mobilize", label: "开展群众科普", effectText: "教育 +2 · 工人/自耕农支持 +3", effects: [
-        { kind: "resource", target: "education", delta: 2 },
-        { kind: "group", group: "workers", field: "approval", delta: 3 },
-        { kind: "group", group: "peasants", field: "approval", delta: 3 }
+      { id: "mobilize", label: "开展群众科普", effectText: "教育 +3 · 工人/自耕农支持 +4", effects: [
+        { kind: "resource", target: "education", delta: 3 },
+        { kind: "group", group: "workers", field: "approval", delta: 4 },
+        { kind: "group", group: "peasants", field: "approval", delta: 4 }
       ] }
     ]
   };
@@ -1973,10 +1986,12 @@
         { kind: "group", group: "workers", field: "approval", delta: 4 },
         { kind: "group", group: "intellectuals", field: "approval", delta: 2 }
       ] },
-      { id: "control", label: "纳入审查体系", effectText: "稳定 +2 · 小市民/知识分子支持 −4 · 激进 +2", effects: [
-        { kind: "resource", target: "stability", delta: 2 },
+      { id: "control", label: "纳入审查体系", effectText: "稳定 +3 · 地主支持 +3 · 资本家支持 +2 · 小市民支持 −4 · 知识分子支持 −3 · 激进 +2", effects: [
+        { kind: "resource", target: "stability", delta: 3 },
+        { kind: "group", group: "landlords", field: "approval", delta: 3 },
+        { kind: "group", group: "capitalists", field: "approval", delta: 2 },
         { kind: "group", group: "pettyBourgeois", field: "approval", delta: -4 },
-        { kind: "group", group: "intellectuals", field: "approval", delta: -4 },
+        { kind: "group", group: "intellectuals", field: "approval", delta: -3 },
         { kind: "group", group: "intellectuals", field: "radicalism", delta: 2 }
       ] }
     ]
@@ -1994,11 +2009,11 @@
         { kind: "resource", target: "admin", delta: 1 },
         { kind: "group", group: "pettyBourgeois", field: "approval", delta: 2 }
       ] },
-      { id: "tolerate", label: "默许缓缴", effectText: "地主支持 +3 · 工人/雇农支持 −3 · 稳定 −1", effects: [
-        { kind: "group", group: "landlords", field: "approval", delta: 3 },
-        { kind: "group", group: "workers", field: "approval", delta: -3 },
-        { kind: "group", group: "farmLaborers", field: "approval", delta: -3 },
-        { kind: "resource", target: "stability", delta: -1 }
+      { id: "tolerate", label: "默许缓缴", effectText: "地主支持 +4 · 资本家支持 +3 · 工人/雇农支持 −2", effects: [
+        { kind: "group", group: "landlords", field: "approval", delta: 4 },
+        { kind: "group", group: "capitalists", field: "approval", delta: 3 },
+        { kind: "group", group: "workers", field: "approval", delta: -2 },
+        { kind: "group", group: "farmLaborers", field: "approval", delta: -2 }
       ] }
     ]
   };
@@ -2014,11 +2029,13 @@
         { kind: "resource", target: "stability", delta: 1 },
         { kind: "resource", target: "admin", delta: 1 }
       ] },
-      { id: "reject", label: "以训政为由搁置", effectText: "地主支持 +3 · 小市民/知识分子支持 −3 · 激进 +2", effects: [
-        { kind: "group", group: "landlords", field: "approval", delta: 3 },
-        { kind: "group", group: "pettyBourgeois", field: "approval", delta: -3 },
-        { kind: "group", group: "intellectuals", field: "approval", delta: -3 },
-        { kind: "group", group: "intellectuals", field: "radicalism", delta: 2 }
+      { id: "reject", label: "以训政为由搁置", effectText: "地主支持 +4 · 资本家支持 +2 · 稳定 +1 · 小市民/知识分子支持 −2 · 激进 +1", effects: [
+        { kind: "group", group: "landlords", field: "approval", delta: 4 },
+        { kind: "group", group: "capitalists", field: "approval", delta: 2 },
+        { kind: "resource", target: "stability", delta: 1 },
+        { kind: "group", group: "pettyBourgeois", field: "approval", delta: -2 },
+        { kind: "group", group: "intellectuals", field: "approval", delta: -2 },
+        { kind: "group", group: "intellectuals", field: "radicalism", delta: 1 }
       ] }
     ]
   };
@@ -2052,11 +2069,12 @@
         { kind: "group", group: "workers", field: "approval", delta: 5 },
         { kind: "resource", target: "stability", delta: 2 }
       ] },
-      { id: "refuse", label: "以秩序优先拒绝", effectText: "地主支持 +3 · 小市民/知识分子支持 −5 · 激进 +3", effects: [
-        { kind: "group", group: "landlords", field: "approval", delta: 3 },
-        { kind: "group", group: "pettyBourgeois", field: "approval", delta: -5 },
-        { kind: "group", group: "intellectuals", field: "approval", delta: -5 },
-        { kind: "group", group: "intellectuals", field: "radicalism", delta: 3 }
+      { id: "refuse", label: "以秩序优先拒绝", effectText: "地主支持 +6 · 资本家支持 +4 · 小市民/知识分子支持 −4 · 激进 +2", effects: [
+        { kind: "group", group: "landlords", field: "approval", delta: 6 },
+        { kind: "group", group: "capitalists", field: "approval", delta: 4 },
+        { kind: "group", group: "pettyBourgeois", field: "approval", delta: -4 },
+        { kind: "group", group: "intellectuals", field: "approval", delta: -4 },
+        { kind: "group", group: "intellectuals", field: "radicalism", delta: 2 }
       ] }
     ]
   };
@@ -2073,11 +2091,11 @@
         { kind: "group", group: "workers", field: "approval", delta: 4 },
         { kind: "group", group: "landlords", field: "approval", delta: -3 }
       ] },
-      { id: "cover", label: "内部整顿", effectText: "稳定 +1 · 地主/资本家支持 +2 · 小市民支持 −3", effects: [
-        { kind: "resource", target: "stability", delta: 1 },
-        { kind: "group", group: "landlords", field: "approval", delta: 2 },
-        { kind: "group", group: "capitalists", field: "approval", delta: 2 },
-        { kind: "group", group: "pettyBourgeois", field: "approval", delta: -3 }
+      { id: "cover", label: "内部整顿", effectText: "稳定 +2 · 地主/资本家支持 +3 · 小市民支持 −1", effects: [
+        { kind: "resource", target: "stability", delta: 2 },
+        { kind: "group", group: "landlords", field: "approval", delta: 3 },
+        { kind: "group", group: "capitalists", field: "approval", delta: 3 },
+        { kind: "group", group: "pettyBourgeois", field: "approval", delta: -1 }
       ] }
     ]
   };
@@ -2087,10 +2105,12 @@
     text: "情报显示部分军官与失意政客串联，政局流言四起。",
     condition: { all: [{ path: "turn", op: "gte", value: 60 }, { path: "stability", op: "lt", value: 42 }] },
     choices: [
-      { id: "purge", label: "清洗军中将校", effectText: "稳定 +4 · 政治资本 −8 · 激进 +3", effects: [
-        { kind: "resource", target: "stability", delta: 4 },
-        { kind: "resource", target: "politicalCapital", delta: -8 },
-        { kind: "group", group: "workers", field: "radicalism", delta: 3 }
+      { id: "purge", label: "清洗军中将校", effectText: "稳定 +5 · 政治资本 −7 · 地主/资本家支持 +2 · 工人激进 +2", effects: [
+        { kind: "resource", target: "stability", delta: 5 },
+        { kind: "resource", target: "politicalCapital", delta: -7 },
+        { kind: "group", group: "landlords", field: "approval", delta: 2 },
+        { kind: "group", group: "capitalists", field: "approval", delta: 2 },
+        { kind: "group", group: "workers", field: "radicalism", delta: 2 }
       ] },
       { id: "reform", label: "宣布改革让步", effectText: "政治资本 −6 · 工人/小市民/知识分子支持 +4 · 稳定 +2", effects: [
         { kind: "resource", target: "politicalCapital", delta: -6 },
@@ -2132,8 +2152,9 @@
         { kind: "group", group: "intellectuals", field: "approval", delta: 2 },
         { kind: "group", group: "workers", field: "approval", delta: 2 }
       ] },
-      { id: "stability", label: "优先整顿秩序", effectText: "稳定 +2 · 地主/资本家支持 +2 · 知识分子支持 −2", effects: [
+      { id: "stability", label: "优先整顿秩序", effectText: "稳定 +2 · 行政 +1 · 地主/资本家支持 +2 · 知识分子支持 −2", effects: [
         { kind: "resource", target: "stability", delta: 2 },
+        { kind: "resource", target: "admin", delta: 1 },
         { kind: "group", group: "landlords", field: "approval", delta: 2 },
         { kind: "group", group: "capitalists", field: "approval", delta: 2 },
         { kind: "group", group: "intellectuals", field: "approval", delta: -2 }
@@ -2947,6 +2968,8 @@
     const groupDefs = content.groupMap;
     const rail = clamp(state.railLevel ?? 0, 0, 5);
     const agLand = clamp(state.agLand ?? 100, 60, 180);
+    const healthShare = Math.max(0, state.policies.health ?? 0);
+    const healthLivingFactor = 1 + healthShare * 75e-4 + Math.max(0, healthShare - 3) * 75e-4;
     const agLaborPool = (g.farmLaborers?.pop ?? 0) + (g.peasants?.pop ?? 0) * 0.75;
     const laborA = Math.min(agLaborPool, caps[agId]);
     const laborI = Math.min(g.workers?.pop ?? 0, caps[indId]);
@@ -3077,7 +3100,7 @@
       const totalDisposable = Object.values(disposable).reduce((a, b) => a + b, 0);
       const preAccessReal = {};
       Object.keys(g).forEach((k) => {
-        preAccessReal[k] = Math.max(perCap[k], 0) / cpi;
+        preAccessReal[k] = Math.max(perCap[k], 0) / cpi * healthLivingFactor;
       });
       const livingEst = weightedLiving(g, preAccessReal);
       const foodDemand = popTotal * clamp(0.2 * (0.75 + 0.25 * livingEst / 100), 0.12, 0.38);
@@ -3176,7 +3199,7 @@
     const access = Math.min(foodAccess, goodsAccess);
     const realIncome = {};
     Object.keys(g).forEach((k) => {
-      realIncome[k] = Math.max(0, ev.perCap[k] / Math.max(cpi, 0.2)) * (0.65 + 0.35 * access);
+      realIncome[k] = Math.max(0, ev.perCap[k] / Math.max(cpi, 0.2)) * (0.65 + 0.35 * access) * healthLivingFactor;
     });
     const living = weightedLiving(g, realIncome);
     const investmentRealization = clamp((ev.indOutput + ind.stock) / Math.max(ev.goodsDemand, 0.1), 0, 1);
@@ -4647,11 +4670,23 @@
       const name = content.groupMap[x.k]?.name ?? x.k;
       push(x.g.radicalism > 55 ? 92 : 79, x.g.radicalism > 55 ? "bad" : "warn", `${name}不满累积`, `${name}支持 ${fmt(x.g.approval, 0)}、激进 ${fmt(x.g.radicalism, 0)}，占人口 ${fmt(x.g.pop)} 万、掌 ${fmt(x.p)}% 权力；诉求被排除会转为秩序压力。`, "politics", "处理政治诉求");
     }
+    if (state.stability <= 22) {
+      push(98, "bad", "秩序濒临崩溃", `全国稳定 ${fmt(state.stability, 0)}，低于或接近 12 将提前终止任期；优先提高福利与公共秩序（不超过 6%），化解群体不满并调整劳动或政体法律。`, "politics", "化解秩序压力");
+    } else if (state.stability <= 34) {
+      push(84, "warn", "稳定持续走弱", `全国稳定 ${fmt(state.stability, 0)}，距 12 的提前终止线仅 ${fmt(state.stability - 12, 0)} 点；检查群体支持、激进情绪与财政压力。`, "politics", "查看稳定来源");
+    }
     const debtRatio = state.debt / Math.max(m.gdpNom || m.gdp, 1);
-    if (debtRatio > 0.6) {
-      push(debtRatio > 0.9 ? 95 : 84, debtRatio > 0.9 ? "bad" : "warn", "债务压力上升", `债务已达产值 ${fmt(debtRatio * 100, 0)}%，利息挤占可选预算支出并侵蚀稳定。`, "finance", "调整预算");
+    if (debtRatio > 2) {
+      push(99, "bad", "濒临财政崩溃", `债务已达产值 ${fmt(debtRatio * 100, 0)}%，超过 250% 将提前终止任期；立即提高实际征收或削减支出，恢复财政盈余。`, "finance", "立即调整预算");
+    } else if (debtRatio > 1) {
+      push(90, "bad", "债务危机加深", `债务已达产值 ${fmt(debtRatio * 100, 0)}%，距 250% 的提前终止线仅 ${fmt((2.5 - debtRatio) * 100, 0)} 个百分点；利息正挤占预算并侵蚀稳定。`, "finance", "立即调整预算");
+    } else if (debtRatio > 0.6) {
+      push(82, "warn", "债务压力上升", `债务已达产值 ${fmt(debtRatio * 100, 0)}%，利息挤占可选预算支出并侵蚀稳定；超过产值 250% 将提前终止任期。`, "finance", "调整预算");
     } else if (e.treasuryNet < 0 && state.treasury < 40) {
       push(70, "warn", "财政余量不足", `本季净额 ${fmt(e.treasuryNet)}，国库 ${fmt(state.treasury)}；持续赤字将转入债务并抬高利息。`, "finance", "调整预算");
+    }
+    if (state.admin < 30) {
+      push(68, "warn", "行政体系薄弱", `行政能力 ${fmt(state.admin, 0)} 低于 30：征收效率、政治资本恢复与改革承载下降，稳定目标也会承压。`, "finance", "补充行政预算");
     }
     if (state.education < 32 && (state.turn >= 8 || state.sectors[indId].relation !== "workshop")) {
       push(56, "warn", "人力资本薄弱", `教育 ${fmt(state.education)}，复杂协作与技术扩散受限，拖慢下一阶段生产力。`, "finance", "增加教育支出");
@@ -5212,7 +5247,7 @@
       key = forcedKey;
     } else if (years >= 24 && annualGrowth >= 1.8 && living >= 150 && stab >= 60 && gini <= 0.38 && pf >= 70) {
       key = "cooperative";
-    } else if (annualGrowth >= 1.5 && living >= 125 && stab >= 50 && (gini > 0.34 || living < 150 || pf < 70)) {
+    } else if (annualGrowth >= 1.5 && living >= 125 && stab >= 50) {
       key = "growthDivergence";
     } else if (stab >= 58 && living >= 112) {
       key = "gradualReform";
@@ -5459,16 +5494,29 @@
     };
   }
   function recommendedPromises(state, snapshot, content) {
-    const m = snapshot.metrics;
     const metrics = buildReportMetrics(state, snapshot, content);
-    const score = {
-      livingFirst: Math.max(0, 112 - m.living) * 1.8,
-      industryLeap: Math.max(0, 0.18 - m.economy.indOutput / Math.max(m.gdp, 1)) * 100,
-      educationDrive: Math.max(0, 55 - state.education),
-      fiscalAnchor: Math.max(0, metrics.debtRatio - 0.35) * 120 + 12,
-      orderShield: Math.max(0, 70 - state.stability),
-      openPublishing: Math.max(0, 4 - metrics.expressionStage) * 18
+    const base = state.reportBaseline ?? metrics;
+    const livingDelta = metrics.living - base.living;
+    const eduDelta = metrics.education - base.education;
+    const stabDelta = metrics.stability - base.stability;
+    const debtDelta = metrics.debtRatio - base.debtRatio;
+    const indPct = base.industrialOutput > 0 ? metrics.industrialOutput / base.industrialOutput - 1 : 0;
+    let score = {
+      livingFirst: (livingDelta - 6.2) * 1.5,
+      industryLeap: (indPct - 0.19) * 45,
+      educationDrive: (eduDelta - 5.3) * 1.5,
+      fiscalAnchor: metrics.debtRatio <= 0.15 ? -5 : debtDelta <= 5e-3 ? 4 : 4 - (debtDelta - 5e-3) * 200,
+      orderShield: metrics.stability >= 64 ? -5 : metrics.stability >= 57 ? 1 - Math.max(0, -stabDelta) : (metrics.stability - 55) * 1.5,
+      openPublishing: metrics.expressionStage >= 3 ? -6 : metrics.expressionStage === 2 ? 4.5 : -8
     };
+    const recent = (state.promiseHistory ?? []).slice(0, 3);
+    for (const outcome of recent) {
+      if (!outcome.fulfilled) score[outcome.promiseId] = (score[outcome.promiseId] ?? 0) - 5;
+    }
+    const lastOutcome = recent[0];
+    if (lastOutcome && !lastOutcome.fulfilled) {
+      score[lastOutcome.promiseId] = (score[lastOutcome.promiseId] ?? 0) - 3;
+    }
     return [...content.promises].sort((a, b) => (score[b.id] ?? 0) - (score[a.id] ?? 0)).slice(0, 3);
   }
   function buildHighlights(state, content, current, prev) {
@@ -5653,6 +5701,7 @@
     const eduShare = Math.max(0, state.policies.education ?? 0);
     const researchShare = Math.max(0, state.policies.research ?? 0);
     const healthShare = Math.max(0, state.policies.health ?? 0);
+    const healthBeyondBasic = Math.max(0, healthShare - 3);
     const orderShare = Math.max(0, state.policies.order ?? 0);
     const welfareLevel = Math.max(0, state.policies.welfare ?? 0) * 0.22;
     const startYear = state.year;
@@ -5709,7 +5758,7 @@
       state.treasury -= repay;
     }
     const naturalRate = clamp(
-      7e-4 + (e.living - 100) * 2e-5 + (state.education - 30) * 5e-6 - (1 - e.foodAccess) * 4e-3 + healthShare * 12e-5,
+      7e-4 + (e.living - 100) * 2e-5 + (state.education - 30) * 5e-6 - (1 - e.foodAccess) * 4e-3 + healthShare * 2e-5,
       -15e-4,
       32e-4
     );
@@ -5743,7 +5792,7 @@
       const representation = (prePowers[k] - popShare) * 0.18;
       const taxMult2 = rules.tax.groupMult[k] ?? 1;
       const welfareBias = WELFARE_BIAS[k] ?? 0;
-      let target = 50 + growth * 2.4 + level + preference + representation - Math.max(0, state.policies.tax - 15) * 0.35 * taxMult2 + welfareLevel * welfareBias * rules.welfare.mult + healthShare * 0.18 - Math.max(0, orderShare - 6) * 0.7;
+      let target = 50 + growth * 2.4 + level + preference + representation - Math.max(0, state.policies.tax - 15) * 0.35 * taxMult2 + welfareLevel * welfareBias * rules.welfare.mult + healthShare * 0.18 + healthBeyondBasic * 0.35 - Math.max(0, orderShare - 6) * 0.7;
       target -= (1 - e.foodAccess) * 50 + (1 - e.goodsAccess) * 22 + e.unemployment[k] * 55;
       if (k === "workers" || k === "farmLaborers") target -= rules.labor.approvalPenalty;
       if (k === "capitalists" || k === "landlords") {
@@ -5754,7 +5803,7 @@
       group.approval = clamp(group.approval + (clamp(target, 0, 100) - group.approval) * 0.16, 0, 100);
       const repressionRad = rules.regime.repression * 2.5 + (k === "workers" || k === "farmLaborers" ? rules.regime.repression * 2 : 0);
       const radTarget = clamp(
-        Math.max(0, 50 - group.approval) * 1.7 + Math.max(0, -preference) * 0.22 + e.unemployment[k] * 55 + (1 - e.foodAccess) * 35 - welfareLevel * (k === "farmLaborers" || k === "workers" ? 1.8 : 0.2) * rules.welfare.mult - healthShare * 0.16 - orderShare * 0.55 + Math.max(0, orderShare - 6) * 1.2 + rules.expression.radicalMod + repressionRad,
+        Math.max(0, 50 - group.approval) * 1.7 + Math.max(0, -preference) * 0.22 + e.unemployment[k] * 55 + (1 - e.foodAccess) * 35 - welfareLevel * (k === "farmLaborers" || k === "workers" ? 1.8 : 0.2) * rules.welfare.mult - healthShare * 0.16 + healthBeyondBasic * 0.3 - orderShare * 0.55 + Math.max(0, orderShare - 6) * 1.2 + rules.expression.radicalMod + repressionRad,
         0,
         100
       );
@@ -5849,7 +5898,7 @@
     const mismatch = (1 - e.fitA.value) * 28 + (1 - e.fitI.value) * 32;
     const coupPenalty = rules.regime.coupRisk * Math.max(0, 50 - eliteApprovalAvg) * 0.45;
     const repressionBonus = rules.regime.repression * 3.5;
-    const targetStability = 47 + weightedApproval * 0.35 - weightedRad * 0.25 - popUnrestAvg * 16 - (1 - e.foodAccess) * 25 - (1 - e.goodsAccess) * 12 - fiscalStrain - mismatch - coupPenalty + welfareLevel * 0.3 * rules.welfare.mult + healthShare * 0.12 + orderShare * 0.18 + rules.welfare.stabilityBonus + rules.admin.stabilityBonus + rules.expression.stabilityBonus + rules.regime.stabilityBonus + repressionBonus;
+    const targetStability = 47 + weightedApproval * 0.35 - weightedRad * 0.25 - popUnrestAvg * 16 - (1 - e.foodAccess) * 25 - (1 - e.goodsAccess) * 12 - fiscalStrain - mismatch - coupPenalty - Math.max(0, 30 - state.admin) * 0.22 + welfareLevel * 0.3 * rules.welfare.mult + healthShare * 0.12 + healthBeyondBasic * 0.25 + orderShare * 0.18 + rules.welfare.stabilityBonus + rules.admin.stabilityBonus + rules.expression.stabilityBonus + rules.regime.stabilityBonus + repressionBonus;
     state.stability = clamp(state.stability + (clamp(targetStability, 0, 100) - state.stability) * 0.18, 0, 100);
     state.legitimacy = clamp((weightedApproval * 0.65 + state.stability * 0.35) * rules.regime.legitimacyMult, 0, 100);
     const pcGain = 1.4 + state.admin / 50 + state.legitimacy / 80;
@@ -6446,16 +6495,16 @@
           { label: "税收与国营上缴", value: P2(e.taxRevenue + e.stateProfit) },
           { label: "财政支出", value: P2(e.expenses) },
           { label: "本季净额", value: P2(e.treasuryNet) },
-          { label: "债务余额", value: P2(state.debt), note: `占名义生产总值 ${P2(state.debt / Math.max(m.gdpNom, 1) * 100)}%` }
-        ]);
+          { label: "债务余额", value: P2(state.debt), note: `占名义生产总值 ${P2(state.debt / Math.max(m.gdpNom, 1) * 100)}%；超过 250% 触发财政崩溃提前终止` }
+        ], ["国库不足时自动转为债务；债务超过名义生产总值 250% 触发财政崩溃提前终止。"]);
       case "kpi:stability":
-        return make(key, "全国稳定", P2(m.stability, 0), "0—100", "向目标收敛：47 + 权力加权支持 ×0.35 − 权力加权激进 ×0.25 − 大众激进 ×0.36 − 短缺 − 财政压力 − 结构失配 − 政变风险 + 福利/行政/言论/政体/压制加成", "稳定是支持、激进、供给、财政与制度承载的合成结果。", [
+        return make(key, "全国稳定", P2(m.stability, 0), "0—100", "向目标收敛：47 + 权力加权支持 ×0.35 − 权力加权激进 ×0.25 − 大众激进 ×0.36 − 短缺 − 财政压力 − 结构失配 − 政变风险 − 行政薄弱缺口 + 福利/行政/言论/政体/压制加成", "稳定是支持、激进、供给、财政与制度承载的合成结果。", [
           { label: "当前稳定", value: P2(m.stability, 0), note: `环比 ${m.stabilityDelta >= 0 ? "+" : ""}${P2(m.stabilityDelta, 1)}` },
           { label: "政体稳定加成", value: P2(rules.regime.stabilityBonus, 1) },
           { label: "压制稳定加成", value: P2(rules.regime.repression * 3.5, 1) },
           { label: "福利/行政/言论加成", value: P2(rules.welfare.stabilityBonus + rules.admin.stabilityBonus + rules.expression.stabilityBonus, 1) },
           { label: "合法性", value: P2(state.legitimacy, 1), note: "合法性 =（权力加权支持×0.65 + 稳定×0.35）× 政体合法性倍率" }
-        ], ["稳定 ≤ 12 触发秩序危机提前终止；每季以 18% 速度向目标值调整。"]);
+        ], ["稳定 ≤ 12 触发秩序危机提前终止；行政低于 30 时按缺口扣减稳定目标（每点 0.22）；每季以 18% 速度向目标值调整。"]);
       case "kpi:politicalCapital":
         return make(key, "政治资本", P2(state.politicalCapital, 0), "0—100", "每季 += 1.4 + 行政 ÷ 50 + 合法性 ÷ 80；改革与政策工具消耗资本", "政治资本是推动改革与启用工具箱的通用资源。", [
           { label: "当前政治资本", value: P2(state.politicalCapital, 0) },
@@ -6714,7 +6763,7 @@
           ],
           health: [
             { label: "预算占比", value: `${val}%`, note: `支出 ${P2(e.spending.health)} 百万元` },
-            { label: "联动", value: "提高人口自然增长、支持率并压低激进主义" }
+            { label: "联动", value: "提高健康质量、生活水平、支持率与稳定；超过 3% 预算后人口边际增长不再增加，更多转为生活与稳定收益" }
           ],
           welfare: [
             { label: "预算占比", value: `${val}%`, note: `支出 ${P2(e.spending.welfare)} 百万元` },

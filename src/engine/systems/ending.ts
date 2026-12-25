@@ -27,7 +27,7 @@ export function finishGame(state: GameState, content: ContentRegistry, forcedKey
     key = forcedKey;
   } else if (years >= 24 && annualGrowth >= 1.8 && living >= 150 && stab >= 60 && gini <= 0.38 && pf >= 70) {
     key = 'cooperative';
-  } else if (annualGrowth >= 1.5 && living >= 125 && stab >= 50 && (gini > 0.34 || living < 150 || pf < 70)) {
+  } else if (annualGrowth >= 1.5 && living >= 125 && stab >= 50) {
     key = 'growthDivergence';
   } else if (stab >= 58 && living >= 112) {
     key = 'gradualReform';

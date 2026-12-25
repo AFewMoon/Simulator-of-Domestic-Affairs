@@ -79,6 +79,9 @@ export function computeEconomy(
   const groupDefs = content.groupMap;
   const rail = clamp(state.railLevel ?? 0, 0, 5);
   const agLand = clamp(state.agLand ?? 100, 60, 180);
+  // 公共卫生提高健康质量与生活水平；超过基础覆盖（3% 预算）后质量收益进一步增强，人口扩张的边际效应递减。
+  const healthShare = Math.max(0, state.policies.health ?? 0);
+  const healthLivingFactor = 1 + healthShare * 0.0075 + Math.max(0, healthShare - 3) * 0.0075;
 
   const agLaborPool = (g.farmLaborers?.pop ?? 0) + (g.peasants?.pop ?? 0) * 0.75;
   const laborA = Math.min(agLaborPool, caps[agId]);
@@ -232,7 +235,7 @@ export function computeEconomy(
     const publicI = spending.industrialInvestment;
     const totalDisposable = Object.values(disposable).reduce((a, b) => a + b, 0);
     const preAccessReal: Record<string, number> = {};
-    Object.keys(g).forEach((k) => { preAccessReal[k] = Math.max(perCap[k], 0) / cpi; });
+    Object.keys(g).forEach((k) => { preAccessReal[k] = Math.max(perCap[k], 0) / cpi * healthLivingFactor; });
     const livingEst = weightedLiving(g, preAccessReal);
     // 粮食需求：人口 × 0.20 × 收入改善系数（百万单位，大体与粮价 1.0 时农业产出可比）。
     const foodDemand = popTotal * clamp(0.20 * (0.75 + 0.25 * livingEst / 100), 0.12, 0.38);
@@ -280,7 +283,7 @@ export function computeEconomy(
   const access = Math.min(foodAccess, goodsAccess);
   const realIncome: Record<string, number> = {};
   Object.keys(g).forEach((k) => {
-    realIncome[k] = Math.max(0, ev.perCap[k] / Math.max(cpi, 0.2)) * (0.65 + 0.35 * access);
+    realIncome[k] = Math.max(0, ev.perCap[k] / Math.max(cpi, 0.2)) * (0.65 + 0.35 * access) * healthLivingFactor;
   });
   const living = weightedLiving(g, realIncome);
   const investmentRealization = clamp((ev.indOutput + ind.stock) / Math.max(ev.goodsDemand, 0.1), 0, 1);

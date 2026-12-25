@@ -222,16 +222,30 @@ function evaluatePromise(def: PromiseDef, state: GameState, content: ContentRegi
 }
 
 export function recommendedPromises(state: GameState, snapshot: WorldSnapshot, content: ContentRegistry): PromiseDef[] {
-  const m = snapshot.metrics;
   const metrics = buildReportMetrics(state, snapshot, content);
-  const score: Record<string, number> = {
-    livingFirst: Math.max(0, 112 - m.living) * 1.8,
-    industryLeap: Math.max(0, 0.18 - (m.economy.indOutput / Math.max(m.gdp, 1))) * 100,
-    educationDrive: Math.max(0, 55 - state.education),
-    fiscalAnchor: Math.max(0, metrics.debtRatio - 0.35) * 120 + 12,
-    orderShield: Math.max(0, 70 - state.stability),
-    openPublishing: Math.max(0, 4 - metrics.expressionStage) * 18
+  const base = state.reportBaseline ?? metrics;
+  const livingDelta = metrics.living - base.living;
+  const eduDelta = metrics.education - base.education;
+  const stabDelta = metrics.stability - base.stability;
+  const debtDelta = metrics.debtRatio - base.debtRatio;
+  const indPct = base.industrialOutput > 0 ? metrics.industrialOutput / base.industrialOutput - 1 : 0;
+  // 推荐目标按最近四年的实际进度判断可行性：近期进度明显高于目标才给正分，刚踩线或已经轻松达标给低分。
+  let score: Record<string, number> = {
+    livingFirst: (livingDelta - 6.2) * 1.5,
+    industryLeap: (indPct - 0.19) * 45,
+    educationDrive: (eduDelta - 5.3) * 1.5,
+    fiscalAnchor: metrics.debtRatio <= 0.15 ? -5 : (debtDelta <= 0.005 ? 4 : 4 - (debtDelta - 0.005) * 200),
+    orderShield: metrics.stability >= 64 ? -5 : (metrics.stability >= 57 ? 1 - Math.max(0, -stabDelta) : (metrics.stability - 55) * 1.5),
+    openPublishing: metrics.expressionStage >= 3 ? -6 : (metrics.expressionStage === 2 ? 4.5 : -8)
   };
+  const recent = (state.promiseHistory ?? []).slice(0, 3);
+  for (const outcome of recent) {
+    if (!outcome.fulfilled) score[outcome.promiseId] = (score[outcome.promiseId] ?? 0) - 5;
+  }
+  const lastOutcome = recent[0];
+  if (lastOutcome && !lastOutcome.fulfilled) {
+    score[lastOutcome.promiseId] = (score[lastOutcome.promiseId] ?? 0) - 3;
+  }
   return [...content.promises]
     .sort((a, b) => (score[b.id] ?? 0) - (score[a.id] ?? 0))
     .slice(0, 3);

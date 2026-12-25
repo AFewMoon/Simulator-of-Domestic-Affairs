@@ -10,9 +10,9 @@ export const SCHOOLS_EVENT: EventDef = {
       { kind: 'group', group: 'intellectuals', field: 'approval', delta: 3 },
       { kind: 'group', group: 'pettyBourgeois', field: 'approval', delta: 3 }
     ] },
-    { id: 'private', label: '交由民间自办', effectText: '资本家/地主支持 +3 · 教育 +1', effects: [
-      { kind: 'group', group: 'capitalists', field: 'approval', delta: 3 },
-      { kind: 'group', group: 'landlords', field: 'approval', delta: 3 },
+    { id: 'private', label: '交由民间自办', effectText: '资本家/地主支持 +4 · 教育 +1', effects: [
+      { kind: 'group', group: 'capitalists', field: 'approval', delta: 4 },
+      { kind: 'group', group: 'landlords', field: 'approval', delta: 4 },
       { kind: 'resource', target: 'education', delta: 1 }
     ] }
   ]
@@ -45,10 +45,11 @@ export const INTELLECTUALS_EVENT: EventDef = {
       { kind: 'group', group: 'intellectuals', field: 'organization', delta: 2 },
       { kind: 'resource', target: 'stability', delta: -1 }
     ] },
-    { id: 'censor', label: '加强查禁', effectText: '知识分子支持 −5 · 激进 +3 · 稳定 +1', effects: [
-      { kind: 'group', group: 'intellectuals', field: 'approval', delta: -5 },
-      { kind: 'group', group: 'intellectuals', field: 'radicalism', delta: 3 },
-      { kind: 'resource', target: 'stability', delta: 1 }
+    { id: 'censor', label: '加强查禁', effectText: '稳定 +2 · 地主支持 +2 · 知识分子支持 −4 · 激进 +2', effects: [
+      { kind: 'resource', target: 'stability', delta: 2 },
+      { kind: 'group', group: 'landlords', field: 'approval', delta: 2 },
+      { kind: 'group', group: 'intellectuals', field: 'approval', delta: -4 },
+      { kind: 'group', group: 'intellectuals', field: 'radicalism', delta: 2 }
     ] }
   ]
 };
@@ -81,7 +82,8 @@ export const UNIVERSITIES_EVENT: EventDef = {
       { kind: 'group', group: 'intellectuals', field: 'approval', delta: 3 },
       { kind: 'popShift', from: 'pettyBourgeois', to: 'intellectuals', share: 0.03 }
     ] },
-    { id: 'tuition', label: '提高学费自筹', effectText: '教育 +1 · 工人/雇农支持 −3', effects: [
+    { id: 'tuition', label: '提高学费自筹', effectText: '国库 +8 · 教育 +1 · 工人/雇农支持 −3', effects: [
+      { kind: 'resource', target: 'treasury', delta: 8 },
       { kind: 'resource', target: 'education', delta: 1 },
       { kind: 'group', group: 'workers', field: 'approval', delta: -3 },
       { kind: 'group', group: 'farmLaborers', field: 'approval', delta: -3 }
@@ -99,10 +101,10 @@ export const SCIENCE_EVENT: EventDef = {
       { kind: 'sectorTech', sector: 'agriculture', delta: 1 },
       { kind: 'sectorTech', sector: 'industry', delta: 1 }
     ] },
-    { id: 'mobilize', label: '开展群众科普', effectText: '教育 +2 · 工人/自耕农支持 +3', effects: [
-      { kind: 'resource', target: 'education', delta: 2 },
-      { kind: 'group', group: 'workers', field: 'approval', delta: 3 },
-      { kind: 'group', group: 'peasants', field: 'approval', delta: 3 }
+    { id: 'mobilize', label: '开展群众科普', effectText: '教育 +3 · 工人/自耕农支持 +4', effects: [
+      { kind: 'resource', target: 'education', delta: 3 },
+      { kind: 'group', group: 'workers', field: 'approval', delta: 4 },
+      { kind: 'group', group: 'peasants', field: 'approval', delta: 4 }
     ] }
   ]
 };
@@ -117,10 +119,12 @@ export const MEDIA_EVENT: EventDef = {
       { kind: 'group', group: 'workers', field: 'approval', delta: 4 },
       { kind: 'group', group: 'intellectuals', field: 'approval', delta: 2 }
     ] },
-    { id: 'control', label: '纳入审查体系', effectText: '稳定 +2 · 小市民/知识分子支持 −4 · 激进 +2', effects: [
-      { kind: 'resource', target: 'stability', delta: 2 },
+    { id: 'control', label: '纳入审查体系', effectText: '稳定 +3 · 地主支持 +3 · 资本家支持 +2 · 小市民支持 −4 · 知识分子支持 −3 · 激进 +2', effects: [
+      { kind: 'resource', target: 'stability', delta: 3 },
+      { kind: 'group', group: 'landlords', field: 'approval', delta: 3 },
+      { kind: 'group', group: 'capitalists', field: 'approval', delta: 2 },
       { kind: 'group', group: 'pettyBourgeois', field: 'approval', delta: -4 },
-      { kind: 'group', group: 'intellectuals', field: 'approval', delta: -4 },
+      { kind: 'group', group: 'intellectuals', field: 'approval', delta: -3 },
       { kind: 'group', group: 'intellectuals', field: 'radicalism', delta: 2 }
     ] }
   ]

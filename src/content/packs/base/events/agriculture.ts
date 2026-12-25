@@ -9,10 +9,11 @@ export const MACHINES_EVENT: EventDef = {
       { kind: 'group', group: 'peasants', field: 'approval', delta: 5 },
       { kind: 'sectorTech', sector: 'agriculture', delta: 1 }
     ] },
-    { id: 'let', label: '任由市场推广', effectText: '雇农支持 −4 · 资本家支持 +3 · 技术进步', effects: [
+    { id: 'let', label: '任由市场推广', effectText: '雇农支持 −4 · 资本家支持 +3 · 农业技术 +1 · 农业投入产出率 +2%（4 季）', effects: [
       { kind: 'group', group: 'farmLaborers', field: 'approval', delta: -4 },
       { kind: 'group', group: 'capitalists', field: 'approval', delta: 3 },
-      { kind: 'sectorTech', sector: 'agriculture', delta: 1 }
+      { kind: 'sectorTech', sector: 'agriculture', delta: 1 },
+      { kind: 'modifierAdd', modifier: { key: 'tech.effA', op: 'add', value: 0.02 }, duration: 4, label: '机械推广' }
     ] }
   ]
 };
@@ -26,8 +27,8 @@ export const GRAIN_EVENT: EventDef = {
       { kind: 'group', group: 'peasants', field: 'approval', delta: 4 },
       { kind: 'group', group: 'landlords', field: 'approval', delta: 4 }
     ] },
-    { id: 'export', label: '鼓励粮食外销', effectText: '出口需求上升 · 消费者承压', effects: [
-      { kind: 'modifierAdd', modifier: { key: 'trade.exportBoost', op: 'add', value: 0.15 }, duration: 4, label: '粮食外销' },
+    { id: 'export', label: '鼓励粮食外销', effectText: '出口需求 +20%（6 季） · 雇农支持 −2', effects: [
+      { kind: 'modifierAdd', modifier: { key: 'trade.exportBoost', op: 'add', value: 0.20 }, duration: 6, label: '粮食外销' },
       { kind: 'group', group: 'farmLaborers', field: 'approval', delta: -2 }
     ] }
   ]
@@ -42,10 +43,12 @@ export const TENANCY_EVENT: EventDef = {
       { kind: 'group', group: 'peasants', field: 'approval', delta: 2 },
       { kind: 'group', group: 'landlords', field: 'approval', delta: -4 }
     ] },
-    { id: 'suppress', label: '支持地主收租', effectText: '地主支持 +5 · 雇农支持 −6 · 激进 +3', effects: [
-      { kind: 'group', group: 'landlords', field: 'approval', delta: 5 },
-      { kind: 'group', group: 'farmLaborers', field: 'approval', delta: -6 },
-      { kind: 'group', group: 'farmLaborers', field: 'radicalism', delta: 3 }
+    { id: 'suppress', label: '支持地主收租', effectText: '地主支持 +6 · 资本家支持 +2 · 稳定 +1 · 雇农支持 −5 · 雇农激进 +2', effects: [
+      { kind: 'group', group: 'landlords', field: 'approval', delta: 6 },
+      { kind: 'group', group: 'capitalists', field: 'approval', delta: 2 },
+      { kind: 'resource', target: 'stability', delta: 1 },
+      { kind: 'group', group: 'farmLaborers', field: 'approval', delta: -5 },
+      { kind: 'group', group: 'farmLaborers', field: 'radicalism', delta: 2 }
     ] }
   ]
 };
@@ -60,9 +63,10 @@ export const FAMINE_EVENT: EventDef = {
       { kind: 'group', group: 'workers', field: 'approval', delta: 5 },
       { kind: 'resource', target: 'stability', delta: 2 }
     ] },
-    { id: 'import', label: '举债进口粮食', effectText: '债务 +12 · 粮食供给缓解', effects: [
+    { id: 'import', label: '举债进口粮食', effectText: '债务 +12 · 农业投入产出率 +4%（4 季） · 出口需求短期承压', effects: [
       { kind: 'resource', target: 'treasury', delta: 12 },
-      { kind: 'modifierAdd', modifier: { key: 'trade.exportBoost', op: 'add', value: -0.25 }, duration: 2, label: '进口粮食' }
+      { kind: 'modifierAdd', modifier: { key: 'trade.exportBoost', op: 'add', value: -0.15 }, duration: 3, label: '进口粮食' },
+      { kind: 'modifierAdd', modifier: { key: 'tech.effA', op: 'add', value: 0.04 }, duration: 4, label: '粮食进口缓解' }
     ] }
   ]
 };
@@ -76,9 +80,11 @@ export const RECLAIM_EVENT: EventDef = {
       { kind: 'agLand', delta: 2 },
       { kind: 'group', group: 'farmLaborers', field: 'approval', delta: 3 }
     ] },
-    { id: 'tax', label: '向新垦地征税', effectText: '国库 +8 · 自耕农支持 −3', effects: [
-      { kind: 'resource', target: 'treasury', delta: 8 },
-      { kind: 'group', group: 'peasants', field: 'approval', delta: -3 }
+    { id: 'tax', label: '向新垦地征税', effectText: '国库 +12 · 行政 +1 · 地主支持 +2 · 自耕农支持 −2', effects: [
+      { kind: 'resource', target: 'treasury', delta: 12 },
+      { kind: 'resource', target: 'admin', delta: 1 },
+      { kind: 'group', group: 'landlords', field: 'approval', delta: 2 },
+      { kind: 'group', group: 'peasants', field: 'approval', delta: -2 }
     ] }
   ]
 };

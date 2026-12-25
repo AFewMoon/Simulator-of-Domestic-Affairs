@@ -53,6 +53,7 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
   const eduShare = Math.max(0, state.policies.education ?? 0);
   const researchShare = Math.max(0, state.policies.research ?? 0);
   const healthShare = Math.max(0, state.policies.health ?? 0);
+  const healthBeyondBasic = Math.max(0, healthShare - 3);
   const orderShare = Math.max(0, state.policies.order ?? 0);
   const welfareLevel = Math.max(0, state.policies.welfare ?? 0) * 0.22;
   const startYear = state.year;
@@ -119,7 +120,7 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
   // 人口自然增长：受民生、粮食、教育影响，各群体生育率不同；迁移前先做自然增长。
   const naturalRate = clamp(
     0.0007 + (e.living - 100) * 0.00002 + (state.education - 30) * 0.000005 - (1 - e.foodAccess) * 0.004 +
-    healthShare * 0.00012,
+    healthShare * 0.00002,
     -0.0015, 0.0032
   );
   const popBefore = Object.values(state.groups).reduce((s, g) => s + g.pop, 0);
@@ -159,7 +160,7 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
     let target = 50 + growth * 2.4 + level + preference + representation
       - Math.max(0, state.policies.tax - 15) * 0.35 * taxMult
       + welfareLevel * welfareBias * rules.welfare.mult
-      + healthShare * 0.18
+      + healthShare * 0.18 + healthBeyondBasic * 0.35
       - Math.max(0, orderShare - 6) * 0.7;
     target -= (1 - e.foodAccess) * 50 + (1 - e.goodsAccess) * 22 + e.unemployment[k] * 55;
     if (k === 'workers' || k === 'farmLaborers') target -= rules.labor.approvalPenalty;
@@ -173,7 +174,7 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
     const radTarget = clamp(
       Math.max(0, 50 - group.approval) * 1.7 + Math.max(0, -preference) * 0.22 + e.unemployment[k] * 55 +
       (1 - e.foodAccess) * 35 - welfareLevel * (k === 'farmLaborers' || k === 'workers' ? 1.8 : 0.2) * rules.welfare.mult -
-      healthShare * 0.16 - orderShare * 0.55 + Math.max(0, orderShare - 6) * 1.2 +
+      healthShare * 0.16 + healthBeyondBasic * 0.30 - orderShare * 0.55 + Math.max(0, orderShare - 6) * 1.2 +
       rules.expression.radicalMod + repressionRad,
       0, 100
     );
@@ -282,8 +283,9 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
   const repressionBonus = rules.regime.repression * 3.5;
   const targetStability =
     47 + weightedApproval * 0.35 - weightedRad * 0.25 - popUnrestAvg * 16 -
-    (1 - e.foodAccess) * 25 - (1 - e.goodsAccess) * 12 - fiscalStrain - mismatch - coupPenalty +
-    welfareLevel * 0.30 * rules.welfare.mult + healthShare * 0.12 + orderShare * 0.18 + rules.welfare.stabilityBonus +
+    (1 - e.foodAccess) * 25 - (1 - e.goodsAccess) * 12 - fiscalStrain - mismatch - coupPenalty -
+    Math.max(0, 30 - state.admin) * 0.22 +
+    welfareLevel * 0.30 * rules.welfare.mult + healthShare * 0.12 + healthBeyondBasic * 0.25 + orderShare * 0.18 + rules.welfare.stabilityBonus +
     rules.admin.stabilityBonus + rules.expression.stabilityBonus +
     rules.regime.stabilityBonus + repressionBonus;
   state.stability = clamp(state.stability + (clamp(targetStability, 0, 100) - state.stability) * 0.18, 0, 100);

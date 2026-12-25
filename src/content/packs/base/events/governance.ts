@@ -9,11 +9,11 @@ export const TAX_FARM_EVENT: EventDef = {
       { kind: 'resource', target: 'admin', delta: 1 },
       { kind: 'group', group: 'pettyBourgeois', field: 'approval', delta: 2 }
     ] },
-    { id: 'tolerate', label: '默许缓缴', effectText: '地主支持 +3 · 工人/雇农支持 −3 · 稳定 −1', effects: [
-      { kind: 'group', group: 'landlords', field: 'approval', delta: 3 },
-      { kind: 'group', group: 'workers', field: 'approval', delta: -3 },
-      { kind: 'group', group: 'farmLaborers', field: 'approval', delta: -3 },
-      { kind: 'resource', target: 'stability', delta: -1 }
+    { id: 'tolerate', label: '默许缓缴', effectText: '地主支持 +4 · 资本家支持 +3 · 工人/雇农支持 −2', effects: [
+      { kind: 'group', group: 'landlords', field: 'approval', delta: 4 },
+      { kind: 'group', group: 'capitalists', field: 'approval', delta: 3 },
+      { kind: 'group', group: 'workers', field: 'approval', delta: -2 },
+      { kind: 'group', group: 'farmLaborers', field: 'approval', delta: -2 }
     ] }
   ]
 };
@@ -28,11 +28,13 @@ export const LOCAL_GOV_EVENT: EventDef = {
       { kind: 'resource', target: 'stability', delta: 1 },
       { kind: 'resource', target: 'admin', delta: 1 }
     ] },
-    { id: 'reject', label: '以训政为由搁置', effectText: '地主支持 +3 · 小市民/知识分子支持 −3 · 激进 +2', effects: [
-      { kind: 'group', group: 'landlords', field: 'approval', delta: 3 },
-      { kind: 'group', group: 'pettyBourgeois', field: 'approval', delta: -3 },
-      { kind: 'group', group: 'intellectuals', field: 'approval', delta: -3 },
-      { kind: 'group', group: 'intellectuals', field: 'radicalism', delta: 2 }
+    { id: 'reject', label: '以训政为由搁置', effectText: '地主支持 +4 · 资本家支持 +2 · 稳定 +1 · 小市民/知识分子支持 −2 · 激进 +1', effects: [
+      { kind: 'group', group: 'landlords', field: 'approval', delta: 4 },
+      { kind: 'group', group: 'capitalists', field: 'approval', delta: 2 },
+      { kind: 'resource', target: 'stability', delta: 1 },
+      { kind: 'group', group: 'pettyBourgeois', field: 'approval', delta: -2 },
+      { kind: 'group', group: 'intellectuals', field: 'approval', delta: -2 },
+      { kind: 'group', group: 'intellectuals', field: 'radicalism', delta: 1 }
     ] }
   ]
 };
@@ -64,11 +66,12 @@ export const CONSTITUTION_EVENT: EventDef = {
       { kind: 'group', group: 'workers', field: 'approval', delta: 5 },
       { kind: 'resource', target: 'stability', delta: 2 }
     ] },
-    { id: 'refuse', label: '以秩序优先拒绝', effectText: '地主支持 +3 · 小市民/知识分子支持 −5 · 激进 +3', effects: [
-      { kind: 'group', group: 'landlords', field: 'approval', delta: 3 },
-      { kind: 'group', group: 'pettyBourgeois', field: 'approval', delta: -5 },
-      { kind: 'group', group: 'intellectuals', field: 'approval', delta: -5 },
-      { kind: 'group', group: 'intellectuals', field: 'radicalism', delta: 3 }
+    { id: 'refuse', label: '以秩序优先拒绝', effectText: '地主支持 +6 · 资本家支持 +4 · 小市民/知识分子支持 −4 · 激进 +2', effects: [
+      { kind: 'group', group: 'landlords', field: 'approval', delta: 6 },
+      { kind: 'group', group: 'capitalists', field: 'approval', delta: 4 },
+      { kind: 'group', group: 'pettyBourgeois', field: 'approval', delta: -4 },
+      { kind: 'group', group: 'intellectuals', field: 'approval', delta: -4 },
+      { kind: 'group', group: 'intellectuals', field: 'radicalism', delta: 2 }
     ] }
   ]
 };
@@ -84,11 +87,11 @@ export const CORRUPTION_EVENT: EventDef = {
       { kind: 'group', group: 'workers', field: 'approval', delta: 4 },
       { kind: 'group', group: 'landlords', field: 'approval', delta: -3 }
     ] },
-    { id: 'cover', label: '内部整顿', effectText: '稳定 +1 · 地主/资本家支持 +2 · 小市民支持 −3', effects: [
-      { kind: 'resource', target: 'stability', delta: 1 },
-      { kind: 'group', group: 'landlords', field: 'approval', delta: 2 },
-      { kind: 'group', group: 'capitalists', field: 'approval', delta: 2 },
-      { kind: 'group', group: 'pettyBourgeois', field: 'approval', delta: -3 }
+    { id: 'cover', label: '内部整顿', effectText: '稳定 +2 · 地主/资本家支持 +3 · 小市民支持 −1', effects: [
+      { kind: 'resource', target: 'stability', delta: 2 },
+      { kind: 'group', group: 'landlords', field: 'approval', delta: 3 },
+      { kind: 'group', group: 'capitalists', field: 'approval', delta: 3 },
+      { kind: 'group', group: 'pettyBourgeois', field: 'approval', delta: -1 }
     ] }
   ]
 };
@@ -97,10 +100,12 @@ export const COUP_EVENT: EventDef = {
   id: 'coupPlot', title: '兵变密谋', text: '情报显示部分军官与失意政客串联，政局流言四起。',
   condition: { all: [{ path: 'turn', op: 'gte', value: 60 }, { path: 'stability', op: 'lt', value: 42 }] },
   choices: [
-    { id: 'purge', label: '清洗军中将校', effectText: '稳定 +4 · 政治资本 −8 · 激进 +3', effects: [
-      { kind: 'resource', target: 'stability', delta: 4 },
-      { kind: 'resource', target: 'politicalCapital', delta: -8 },
-      { kind: 'group', group: 'workers', field: 'radicalism', delta: 3 }
+    { id: 'purge', label: '清洗军中将校', effectText: '稳定 +5 · 政治资本 −7 · 地主/资本家支持 +2 · 工人激进 +2', effects: [
+      { kind: 'resource', target: 'stability', delta: 5 },
+      { kind: 'resource', target: 'politicalCapital', delta: -7 },
+      { kind: 'group', group: 'landlords', field: 'approval', delta: 2 },
+      { kind: 'group', group: 'capitalists', field: 'approval', delta: 2 },
+      { kind: 'group', group: 'workers', field: 'radicalism', delta: 2 }
     ] },
     { id: 'reform', label: '宣布改革让步', effectText: '政治资本 −6 · 工人/小市民/知识分子支持 +4 · 稳定 +2', effects: [
       { kind: 'resource', target: 'politicalCapital', delta: -6 },
@@ -140,8 +145,9 @@ export const DECADE_EVENT: EventDef = {
       { kind: 'group', group: 'intellectuals', field: 'approval', delta: 2 },
       { kind: 'group', group: 'workers', field: 'approval', delta: 2 }
     ] },
-    { id: 'stability', label: '优先整顿秩序', effectText: '稳定 +2 · 地主/资本家支持 +2 · 知识分子支持 −2', effects: [
+    { id: 'stability', label: '优先整顿秩序', effectText: '稳定 +2 · 行政 +1 · 地主/资本家支持 +2 · 知识分子支持 −2', effects: [
       { kind: 'resource', target: 'stability', delta: 2 },
+      { kind: 'resource', target: 'admin', delta: 1 },
       { kind: 'group', group: 'landlords', field: 'approval', delta: 2 },
       { kind: 'group', group: 'capitalists', field: 'approval', delta: 2 },
       { kind: 'group', group: 'intellectuals', field: 'approval', delta: -2 }

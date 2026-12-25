@@ -381,16 +381,16 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
         { label: '税收与国营上缴', value: P(e.taxRevenue + e.stateProfit) },
         { label: '财政支出', value: P(e.expenses) },
         { label: '本季净额', value: P(e.treasuryNet) },
-        { label: '债务余额', value: P(state.debt), note: `占名义生产总值 ${P(state.debt / Math.max(m.gdpNom, 1) * 100)}%` }
-      ]);
+        { label: '债务余额', value: P(state.debt), note: `占名义生产总值 ${P(state.debt / Math.max(m.gdpNom, 1) * 100)}%；超过 250% 触发财政崩溃提前终止` }
+      ], ['国库不足时自动转为债务；债务超过名义生产总值 250% 触发财政崩溃提前终止。']);
     case 'kpi:stability':
-      return make(key, '全国稳定', P(m.stability, 0), '0—100', '向目标收敛：47 + 权力加权支持 ×0.35 − 权力加权激进 ×0.25 − 大众激进 ×0.36 − 短缺 − 财政压力 − 结构失配 − 政变风险 + 福利/行政/言论/政体/压制加成', '稳定是支持、激进、供给、财政与制度承载的合成结果。', [
+      return make(key, '全国稳定', P(m.stability, 0), '0—100', '向目标收敛：47 + 权力加权支持 ×0.35 − 权力加权激进 ×0.25 − 大众激进 ×0.36 − 短缺 − 财政压力 − 结构失配 − 政变风险 − 行政薄弱缺口 + 福利/行政/言论/政体/压制加成', '稳定是支持、激进、供给、财政与制度承载的合成结果。', [
         { label: '当前稳定', value: P(m.stability, 0), note: `环比 ${m.stabilityDelta >= 0 ? '+' : ''}${P(m.stabilityDelta, 1)}` },
         { label: '政体稳定加成', value: P(rules.regime.stabilityBonus, 1) },
         { label: '压制稳定加成', value: P(rules.regime.repression * 3.5, 1) },
         { label: '福利/行政/言论加成', value: P(rules.welfare.stabilityBonus + rules.admin.stabilityBonus + rules.expression.stabilityBonus, 1) },
         { label: '合法性', value: P(state.legitimacy, 1), note: '合法性 =（权力加权支持×0.65 + 稳定×0.35）× 政体合法性倍率' }
-      ], ['稳定 ≤ 12 触发秩序危机提前终止；每季以 18% 速度向目标值调整。']);
+      ], ['稳定 ≤ 12 触发秩序危机提前终止；行政低于 30 时按缺口扣减稳定目标（每点 0.22）；每季以 18% 速度向目标值调整。']);
     case 'kpi:politicalCapital':
       return make(key, '政治资本', P(state.politicalCapital, 0), '0—100', '每季 += 1.4 + 行政 ÷ 50 + 合法性 ÷ 80；改革与政策工具消耗资本', '政治资本是推动改革与启用工具箱的通用资源。', [
         { label: '当前政治资本', value: P(state.politicalCapital, 0) },
@@ -651,7 +651,7 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
         ],
         health: [
           { label: '预算占比', value: `${val}%`, note: `支出 ${P(e.spending.health)} 百万元` },
-          { label: '联动', value: '提高人口自然增长、支持率并压低激进主义' }
+          { label: '联动', value: '提高健康质量、生活水平、支持率与稳定；超过 3% 预算后人口边际增长不再增加，更多转为生活与稳定收益' }
         ],
         welfare: [
           { label: '预算占比', value: `${val}%`, note: `支出 ${P(e.spending.welfare)} 百万元` },

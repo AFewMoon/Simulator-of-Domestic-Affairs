@@ -9,10 +9,11 @@ export const WAGES_EVENT: EventDef = {
       { kind: 'group', group: 'workers', field: 'radicalism', delta: -2 },
       { kind: 'group', group: 'capitalists', field: 'approval', delta: -3 }
     ] },
-    { id: 'police', label: '派警维持厂规', effectText: '资本家支持 +4 · 工人支持 −5 · 激进 +3', effects: [
-      { kind: 'group', group: 'capitalists', field: 'approval', delta: 4 },
+    { id: 'police', label: '派警维持厂规', effectText: '资本家支持 +6 · 工人支持 −5 · 工人激进 +2 · 稳定 +1', effects: [
+      { kind: 'group', group: 'capitalists', field: 'approval', delta: 6 },
       { kind: 'group', group: 'workers', field: 'approval', delta: -5 },
-      { kind: 'group', group: 'workers', field: 'radicalism', delta: 3 }
+      { kind: 'group', group: 'workers', field: 'radicalism', delta: 2 },
+      { kind: 'resource', target: 'stability', delta: 1 }
     ] }
   ]
 };
@@ -26,10 +27,10 @@ export const FACTORY_EVENT: EventDef = {
       { kind: 'group', group: 'capitalists', field: 'approval', delta: 5 },
       { kind: 'modifierAdd', modifier: { key: 'tech.effI', op: 'add', value: 0.02 }, duration: 6, label: '新厂投产' }
     ] },
-    { id: 'conditions', label: '附带用工与安全条件', effectText: '工人支持 +4 · 资本家支持 −2 · 工业技术 +1', effects: [
-      { kind: 'group', group: 'workers', field: 'approval', delta: 4 },
+    { id: 'conditions', label: '附带用工与安全条件', effectText: '工人支持 +5 · 资本家支持 −2 · 工业技术 +2', effects: [
+      { kind: 'group', group: 'workers', field: 'approval', delta: 5 },
       { kind: 'group', group: 'capitalists', field: 'approval', delta: -2 },
-      { kind: 'sectorTech', sector: 'industry', delta: 1 }
+      { kind: 'sectorTech', sector: 'industry', delta: 2 }
     ] }
   ]
 };
@@ -43,10 +44,11 @@ export const STRIKE_EVENT: EventDef = {
       { kind: 'group', group: 'capitalists', field: 'approval', delta: -4 },
       { kind: 'resource', target: 'stability', delta: 1 }
     ] },
-    { id: 'break', label: '招募工贼复工', effectText: '资本家支持 +5 · 工人支持 −6 · 激进 +4', effects: [
-      { kind: 'group', group: 'capitalists', field: 'approval', delta: 5 },
-      { kind: 'group', group: 'workers', field: 'approval', delta: -6 },
-      { kind: 'group', group: 'workers', field: 'radicalism', delta: 4 }
+    { id: 'break', label: '招募工贼复工', effectText: '资本家支持 +6 · 工人支持 −4 · 工人激进 +3 · 工业投入产出率 +2%（4 季）', effects: [
+      { kind: 'group', group: 'capitalists', field: 'approval', delta: 6 },
+      { kind: 'group', group: 'workers', field: 'approval', delta: -4 },
+      { kind: 'group', group: 'workers', field: 'radicalism', delta: 3 },
+      { kind: 'modifierAdd', modifier: { key: 'tech.effI', op: 'add', value: 0.02 }, duration: 4, label: '强行复工' }
     ] }
   ]
 };
@@ -61,11 +63,13 @@ export const RAIL_EVENT: EventDef = {
       { kind: 'group', group: 'pettyBourgeois', field: 'approval', delta: 4 },
       { kind: 'railLevel', delta: 1 }
     ] },
-    { id: 'regulate', label: '严管投机与土地征用', effectText: '工人/自耕农支持 +3 · 资本家支持 −3 · 稳定 +1', effects: [
-      { kind: 'group', group: 'workers', field: 'approval', delta: 3 },
-      { kind: 'group', group: 'peasants', field: 'approval', delta: 3 },
+    { id: 'regulate', label: '严管投机与土地征用', effectText: '铁路等级 +1 · 工人/自耕农支持 +4 · 资本家支持 −3 · 稳定 +2 · 行政 +1', effects: [
+      { kind: 'group', group: 'workers', field: 'approval', delta: 4 },
+      { kind: 'group', group: 'peasants', field: 'approval', delta: 4 },
       { kind: 'group', group: 'capitalists', field: 'approval', delta: -3 },
-      { kind: 'resource', target: 'stability', delta: 1 }
+      { kind: 'resource', target: 'stability', delta: 2 },
+      { kind: 'resource', target: 'admin', delta: 1 },
+      { kind: 'railLevel', delta: 1 }
     ] }
   ]
 };
@@ -97,10 +101,11 @@ export const UNION_EVENT: EventDef = {
       { kind: 'group', group: 'workers', field: 'organization', delta: 4 },
       { kind: 'group', group: 'capitalists', field: 'approval', delta: -4 }
     ] },
-    { id: 'delay', label: '拖延并分化工会', effectText: '资本家支持 +3 · 工人支持 −4 · 激进 +3', effects: [
-      { kind: 'group', group: 'capitalists', field: 'approval', delta: 3 },
+    { id: 'delay', label: '拖延并分化工会', effectText: '资本家支持 +5 · 稳定 +1 · 工人支持 −4 · 工人激进 +2', effects: [
+      { kind: 'group', group: 'capitalists', field: 'approval', delta: 5 },
+      { kind: 'resource', target: 'stability', delta: 1 },
       { kind: 'group', group: 'workers', field: 'approval', delta: -4 },
-      { kind: 'group', group: 'workers', field: 'radicalism', delta: 3 }
+      { kind: 'group', group: 'workers', field: 'radicalism', delta: 2 }
     ] }
   ]
 };
