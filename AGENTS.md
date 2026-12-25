@@ -11,7 +11,7 @@
 - `游戏设计说明.md`：机制、数值口径、法律/科技/工具/施政报告/三档国号官制表、结局条件与设计原则。
 - `tests/`：v2.7 数值口径的 22 场景黄金基线（日志含 v7 格式/v2.3 文案）、内容校验、引擎机制、数值平衡（`balance.test.ts`）、生产关系权力倍率（`relationPower.test.ts`）、君主专制税收权力算法（`monarchyPower.test.ts`）、选举制度（`elections.test.ts`）、预算联动（`budget.test.ts`）、科技节奏（`techPacing.test.ts`）、持久化测试（共 87 项）。有效 fixture 仅 `tests/fixtures/golden-v5.json`（`golden.test.ts` 使用）与 `tests/fixtures/v3-save.json`（旧档迁移测试使用）；旧 `golden-v4.json` 已清理，不要恢复引用。
 - `scripts/`：build（esbuild 打包 + 内联模板）、test（递归运行 `tests/**/*.test.ts`）、validate-content。
-- Git：仓库已初始化 `main` 分支，`.gitignore` 排除 `node_modules/`、`dist/`、`.cache/`、`coverage/`、`*.log`、`*.tsbuildinfo` 与系统文件；每个可验证检查点提交一次，临时脚本/截图不入库。当前无 remote。
+- Git：仓库已初始化 `main` 分支并配置 `origin` 指向 `https://github.com/AFewMoon/Simulator-of-Domestic-Affairs.git`（GitHub 仓库为 SHA-256 对象格式，本地 `core.autocrlf=false`；Actions 中 `actions/checkout` 必须用 v6.0.3+ 才支持 SHA-256）。推送到 `main` 由 `.github/workflows/deploy-pages.yml` 自动运行 `npm run check`，把 `生产与秩序.html` 复制为 `_site/index.html` 部署到 GitHub Pages（`https://afewmoon.github.io/Simulator-of-Domestic-Affairs/`）。`.gitignore` 排除 `node_modules/`、`dist/`、`.cache/`、`coverage/`、`*.log`、`*.tsbuildinfo` 与系统文件；每个可验证检查点提交一次，临时脚本/截图不入库。
 
 运行方式：浏览器直接打开 `生产与秩序.html`。不要引入前端框架、打包器以外的运行时依赖、外部字体、CDN 资源，除非用户明确要求改变交付形态。人物立绘是唯一允许的远程图片：只通过 `portraits.ts` 中的托管 URL 以 `<img src>` 引用，离线/失败时回退到组件内联 SVG 剪影；禁止 Base64 内嵌或把本地相对路径写进发布产物。
 

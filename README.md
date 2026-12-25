@@ -8,12 +8,12 @@
 
 ## 快速开始
 
-直接用浏览器打开根目录的 `生产与秩序.html` 即可游玩。它是构建产物，页面、样式、脚本与内联 SVG 全部包含在单个 HTML 文件中，不需要联网，也不需要运行环境。
+直接用浏览器打开根目录的 `生产与秩序.html` 即可游玩，也可以访问 GitHub Pages 在线游玩：<https://afewmoon.github.io/Simulator-of-Domestic-Affairs/>（每次推送到 `main` 由 GitHub Actions 自动构建并部署）。`生产与秩序.html` 是构建产物，页面、样式、脚本与内联 SVG 全部包含在单个 HTML 文件中，不需要联网，也不需要运行环境。
 
 - 进度自动保存在浏览器 `localStorage`：当前使用 `production-order-save-v7`（带格式与内容包版本的外层信封）；首次加载会自动迁移旧版 v6（`production-order-save-v6`）、v5（`production-order-save-v5`）、v4（`production-order-save-v4`）与 v3（`production-order-save-v3`）存档，并保留旧键不删除。
 - 顶栏“重新开局”开始新一局；“玩法与法则”查看核心口径。
 - 建议在桌面浏览器体验，页面同时适配窄屏与手机。
-- 仓库使用本地 Git 保存每次变动的检查点（`main` 分支，无 remote）；`.gitignore` 排除依赖、构建缓存与临时文件，每个检查点提交前运行 `npm run check`。
+- 仓库 `main` 分支已关联 GitHub 远端 `AFewMoon/Simulator-of-Domestic-Affairs`（对象格式为 SHA-256）；推送后 GitHub Actions 会运行 `npm run check` 并将 `生产与秩序.html` 部署到 GitHub Pages。`.gitignore` 排除依赖、构建缓存与临时文件，每个检查点提交前运行 `npm run check`。
 
 ## 核心玩法
 
