@@ -16,7 +16,12 @@ import {
   computeEconomy,
   createInitialState,
   currentMacro,
-  resolveRules
+  resolveRules,
+  policyChangeCost,
+  policyPassChance,
+  policyKind,
+  policyPhaseQuarters,
+  policyReviewQuarters
 } from '../engine';
 import { fmt } from '../shared/format';
 import { budgetPreviewHTML, esc } from './components/primitives';
@@ -39,6 +44,10 @@ function failText(reason?: CommandFailReason): string {
     case 'pending_event': return '请先处理本季事件';
     case 'pending_report': return '请先查阅本季施政报告';
     case 'pending_reform': return '已有改革正在推行';
+    case 'pending_policy': return '该政策已有待决调整，请等待审议或过渡完成';
+    case 'same_as_target': return '目标值与当前目标相同';
+    case 'budget_exceeded': return '预算占比合计超过 100%';
+    case 'policy_locked': return '该政策已锁定，请先解锁';
     case 'not_found': return '未找到对应内容';
     case 'same_as_current': return '已是现行制度';
     case 'requirement_unmet': return '承载条件不足';
@@ -51,7 +60,6 @@ function failText(reason?: CommandFailReason): string {
     case 'already_researched': return '已完成研究';
     case 'invalid_choice': return '无效选择';
     case 'invalid_target': return '请选择有效目标群体';
-    case 'policy_locked': return '该政策已锁定，请先解锁';
     case 'cooldown': return '仍在冷却中';
     case 'tool_unavailable': return '当前不可用（可能已达上限）';
     default: return '操作未完成';
@@ -125,17 +133,31 @@ export function bindActions(store: AppStore, content: ContentRegistry): () => vo
     }
   };
 
-  const refreshBudgetPreview = (): void => {
+  const refreshBudgetPreview = (overrides: Record<string, number> = {}): void => {
     const preview = document.getElementById('budget-preview');
     if (!preview) return;
     const { state } = store.get();
     try {
       const rules = resolveRules(state, content);
-      const e = computeEconomy(state, content, rules, currentMacro(state, content).gdp);
+      const previewState = { ...state, policies: { ...state.policies, ...overrides } };
+      const e = computeEconomy(previewState, content, rules, currentMacro(state, content).gdp);
       preview.innerHTML = budgetPreviewHTML(e);
     } catch {
       /* 输入过程可能短暂为空，保留下一次刷新 */
     }
+  };
+
+  const collectEnabledDrafts = (): Record<string, number> => {
+    const out: Record<string, number> = {};
+    document.querySelectorAll<HTMLInputElement>('input[type="range"][data-policy]').forEach((el) => {
+      if (el.disabled) return;
+      const def = content.getPolicy(el.dataset.policy || '');
+      const raw = Number(el.value);
+      if (!def || !Number.isFinite(raw)) return;
+      const clamped = Math.max(def.min, Math.min(def.max, raw));
+      out[def.key] = Number((def.min + Math.round((clamped - def.min) / def.step) * def.step).toFixed(4));
+    });
+    return out;
   };
 
   const onClick = (ev: Event): void => {
@@ -272,6 +294,19 @@ export function bindActions(store: AppStore, content: ContentRegistry): () => vo
         toast(failText(res.reason));
         store.refresh();
       }
+    } else if (action === 'submit-policy') {
+      const key = btn.dataset.policy || '';
+      const range = document.querySelector(`input[type="range"][data-policy="${key}"]`) as HTMLInputElement | null;
+      const num = document.querySelector(`input[data-policy-num="${key}"]`) as HTMLInputElement | null;
+      const raw = range?.value ?? num?.value ?? '';
+      const res = commandSetPolicy(state, key, Number(raw), content);
+      if (res.ok) {
+        store.refresh({ persist: true });
+        toast(res.notifications?.[0] ?? '政策调整已提交审议');
+      } else {
+        toast(failText(res.reason));
+        store.refresh();
+      }
     } else if (action === 'toggle-policy-lock') {
       const key = btn.dataset.policy || '';
       const locked = !state.policyLocks?.[key];
@@ -299,36 +334,59 @@ export function bindActions(store: AppStore, content: ContentRegistry): () => vo
     }
   };
 
-  const applyPolicyValue = (key: string, raw: string, inputEl: HTMLInputElement | null): void => {
+  const updatePolicyDraft = (key: string, raw: string): void => {
     const { state } = store.get();
-    const res = commandSetPolicy(state, key, Number(raw), content);
-    if (!res.ok) {
-      toast(failText(res.reason));
-      if (inputEl) inputEl.value = String(state.policies[key]);
-      return;
-    }
     const def = content.getPolicy(key);
-    const step = def && def.step < 1 ? 1 : 0;
-    const value = state.policies[key];
+    if (!def) return;
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return;
+    const clamped = Math.max(def.min, Math.min(def.max, n));
+    const value = Number((def.min + Math.round((clamped - def.min) / def.step) * def.step).toFixed(4));
     const range = document.querySelector(`input[type="range"][data-policy="${key}"]`) as HTMLInputElement | null;
-    if (range) range.value = String(value);
     const num = document.querySelector(`input[data-policy-num="${key}"]`) as HTMLInputElement | null;
+    if (range) range.value = String(value);
     if (num && document.activeElement !== num) num.value = String(value);
-    const valueEl = document.getElementById(`policy-value-${key}`);
-    if (valueEl) valueEl.textContent = `${fmt(value, step)}${def?.unit ?? '%'}`;
-    refreshBudgetPreview();
+    const current = state.policies[key] ?? def.defaultValue;
+    const target = state.policyTargets?.[key] ?? current;
+    const rules = resolveRules(state, content);
+    const drafts = collectEnabledDrafts();
+    let budgetSum = 0;
+    for (const p of content.policies) {
+      if (policyKind(p) !== 'budget') continue;
+      const el = document.querySelector(`input[type="range"][data-policy="${p.key}"]`) as HTMLInputElement | null;
+      budgetSum += el ? Number(el.value) : (state.policyTargets?.[p.key] ?? state.policies[p.key] ?? p.defaultValue);
+    }
+    const overBudget = policyKind(def) === 'budget' && budgetSum > 100 + 1e-6;
+    const changed = Math.abs(value - target) > 1e-9;
+    const cost = policyChangeCost(def, target, value, rules);
+    const chance = policyPassChance(state, def, target, value);
+    const review = policyReviewQuarters(def, rules);
+    const phase = policyPhaseQuarters(def, target, value);
+    const hint = document.getElementById(`policy-hint-${key}`);
+    if (hint) {
+      hint.textContent = overBudget
+        ? `预算占比合计 ${fmt(budgetSum, 1)}%，超过 100%，请先下调其他支出项。`
+        : !changed
+          ? `现行 ${fmt(current, 1)}${def.unit}，目标 ${fmt(target, 1)}${def.unit}；拖动后提交。`
+          : `草稿：${fmt(target, 1)}${def.unit} → ${fmt(value, 1)}${def.unit}；预计扣政治资本 ${cost}，通过率 ${Math.round(chance * 100)}%，审议 ${review} 季${chance > 0 ? `，通过后过渡 ${phase} 季` : ''}。提交前不生效。`;
+    }
+    const submit = document.querySelector(`button[data-action="submit-policy"][data-policy="${key}"]`) as HTMLButtonElement | null;
+    if (submit) submit.disabled = !changed || overBudget || !!state.policyLocks?.[key] || !!state.policyPlans?.[key];
+    refreshBudgetPreview(drafts);
+    const note = document.getElementById('budget-draft-note');
+    if (note) note.textContent = `预算预览为拟定草稿试算：预算占比合计 ${fmt(budgetSum, 1)}%${overBudget ? '（超额，无法提交）' : ''}；未提交前不改变引擎数值。`;
   };
 
   const onInput = (ev: Event): void => {
     const target = ev.target as HTMLInputElement | null;
     if (!target) return;
     if (target.dataset?.policy) {
-      applyPolicyValue(target.dataset.policy, target.value, target);
+      updatePolicyDraft(target.dataset.policy, target.value);
       return;
     }
     if (target.dataset?.policyNum) {
       if (target.value === '' || target.value === '-') return;
-      applyPolicyValue(target.dataset.policyNum, target.value, target);
+      updatePolicyDraft(target.dataset.policyNum, target.value);
       return;
     }
     if (target.dataset?.toolTarget) {
@@ -342,14 +400,9 @@ export function bindActions(store: AppStore, content: ContentRegistry): () => vo
     const target = ev.target as HTMLInputElement | null;
     if (!target) return;
     if (target.dataset?.policy) {
-      applyPolicyValue(target.dataset.policy, target.value, target);
-      store.refresh({ persist: true });
+      updatePolicyDraft(target.dataset.policy, target.value);
     } else if (target.dataset?.policyNum) {
-      const key = target.dataset.policyNum;
-      applyPolicyValue(key, target.value, target);
-      const num = document.querySelector(`input[data-policy-num="${key}"]`) as HTMLInputElement | null;
-      if (num) num.value = String(store.get().state.policies[key]);
-      store.refresh({ persist: true });
+      if (target.value !== '' && target.value !== '-') updatePolicyDraft(target.dataset.policyNum, target.value);
     } else if (target.dataset?.toolTarget) {
       const id = target.dataset.toolTarget;
       const { ui } = store.get();

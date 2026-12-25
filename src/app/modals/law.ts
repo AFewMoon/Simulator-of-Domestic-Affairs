@@ -1,5 +1,5 @@
 import type { ViewContext } from '../context';
-import { previewPowers, REFORM_SUPPORT_FLOOR, reformCost, reformDuration, reformPassChance, reformSupportFloor, supportFor } from '../../engine/systems/politics';
+import { previewPowers, effectiveRegimeLabel, REFORM_SUPPORT_FLOOR, reformCost, reformDuration, reformPassChance, reformSupportFloor, supportFor } from '../../engine/systems/politics';
 import { lawReqMet } from '../../engine/rules/requirements';
 import { iconSVG } from '../svg/icons';
 import { badge, bar, esc, explainBtn, pendingHTML, powerPreviewHTML } from '../components/primitives';
@@ -20,9 +20,14 @@ export function lawModal(ctx: ViewContext, groupId: string): string {
     ? `加权支持低于 ${floor}% 的选项无法启动，低于 45% 强推会损耗稳定。`
     : `政体变更可由强制力推动，不设支持门槛；加权支持低于 ${REFORM_SUPPORT_FLOOR}% 时其它改革无法启动。`;
   const electionNote = groupId === 'election'
-    ? ` 各选项下方预览七类人群权力份额的即时再分配。`
+    ? ` 各选项下方预览七类人群权力份额的即时再分配。君主专制下地主与资本家合计份额保障至少 50.1%：无选举即“纯粹君主专制”，有选举即“皇帝至上的二元制”。`
+    : '';
+  const regimeForm = effectiveRegimeLabel(state);
+  const electionStateNote = groupId === 'election' && regimeForm
+    ? `<div class="notice">当前实际政体形态：<strong>${esc(regimeForm)}</strong>（君主专制下地主与资本家合计权力始终为简单多数）。</div>`
     : '';
   return `<div class="modal-head"><div><div class="title-row"><span class="title-ico">${iconSVG(group.icon)}</span><h2>${esc(group.name)}改革</h2></div><p class="help-text">${esc(group.desc)} 共 ${group.options.length} 项，按由落后到先进分阶排列 · 推行约 ${duration} 季，改革后冷却 8 季；当前政体：${esc(regime?.name ?? '—')}；当前选举制度：${esc(electionName)}（无选举时权重仅按经济收入贡献前二分配，非前二群体各自份额≤5%）。政体、选举制度与现行农业/工业生产关系共同决定权力份额与精英否决，从而影响各选项的加权支持、通过概率、成本与时长；每次尝试先扣全额政治资本，并按加权支持率判定通过概率（下限 10%、上限 90%），未通过不退资本并进入 2 季冷却。${floorNote}${electionNote}</p></div><button class="close" data-action="close-modal" aria-label="关闭">×</button></div>
+    ${electionStateNote}
     <div class="law-stages" aria-label="制度演进阶段">${group.options.map((o, i) => `<span class="law-stage ${o.id === current ? 'active' : ''}"><em>${o.stage ?? i + 1}</em>${esc(o.name)}</span>`).join('<i class="law-stage-arrow">→</i>')}</div>
     ${pendingHTML(state)}${cd > 0 ? `<div class="notice warn">本组法律改革冷却中，剩余 ${cd} 季。</div>` : ''}<div class="option-grid">${group.options.map((r) => {
     const support = supportFor(state, 'law', groupId, r.id, content, snapshot.rules);

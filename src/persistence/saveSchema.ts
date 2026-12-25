@@ -1,7 +1,8 @@
 import type { GameState } from '../engine/types';
 
 export const SAVE_FORMAT = 'production-order-save' as const;
-export const SAVE_SCHEMA_VERSION = 6 as const;
+export const SAVE_SCHEMA_VERSION = 7 as const;
+export const SAVE_KEY_V7 = 'production-order-save-v7';
 export const SAVE_KEY_V6 = 'production-order-save-v6';
 export const SAVE_KEY_V5 = 'production-order-save-v5';
 export const SAVE_KEY_V4 = 'production-order-save-v4';
@@ -13,6 +14,14 @@ export interface SaveEnvelope {
   savedAt: string;
   content: { id: string; version: string };
   state: GameState;
+}
+
+export interface LegacyV6Envelope {
+  format: typeof SAVE_FORMAT;
+  schemaVersion: 6;
+  savedAt?: string;
+  content?: { id: string; version: string };
+  state: Record<string, unknown>;
 }
 
 export interface LegacyV5Envelope {
@@ -60,6 +69,13 @@ export function isSaveEnvelope(raw: unknown): raw is SaveEnvelope {
   if (!raw || typeof raw !== 'object') return false;
   const obj = raw as Record<string, unknown>;
   return obj.format === SAVE_FORMAT && obj.schemaVersion === SAVE_SCHEMA_VERSION && Boolean(obj.state) && typeof obj.state === 'object' && (obj.state as Record<string, unknown>).schemaVersion === SAVE_SCHEMA_VERSION;
+}
+
+/** v6 存档信封：结构同 v7，但 schemaVersion 为 6，仍使用旧的 GDP 比例政策口径。 */
+export function isLegacyV6Envelope(raw: unknown): raw is LegacyV6Envelope {
+  if (!raw || typeof raw !== 'object') return false;
+  const obj = raw as Record<string, unknown>;
+  return obj.format === SAVE_FORMAT && obj.schemaVersion === 6 && Boolean(obj.state) && typeof obj.state === 'object';
 }
 
 /** v5 存档信封：结构同 v6，但 schemaVersion 为 5。 */

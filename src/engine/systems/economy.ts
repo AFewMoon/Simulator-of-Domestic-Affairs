@@ -108,12 +108,19 @@ export function computeEconomy(
 
   const popTotal = Object.values(g).reduce((a, x) => a + x.pop, 0) || 1;
   const rates = state.policies;
+  const budgetWeights: Record<string, number> = {};
+  let budgetWeightTotal = 0;
+  for (const def of content.policies) {
+    if (def.key === 'tax') continue;
+    const value = Math.max(0, Number(rates[def.key]) || 0);
+    budgetWeights[def.key] = value;
+    budgetWeightTotal += value;
+  }
+  const budgetAllocScale = budgetWeightTotal > 100 ? 100 / budgetWeightTotal : 1;
   const distA = distributionFor(ar, agId, content, rules);
   const distI = distributionFor(ir, indId, content, rules);
   const wageShareA = effectiveWageShare(state, agId, ar.id, content, rules);
   const wageShareI = effectiveWageShare(state, indId, ir.id, content, rules);
-  let collection = clamp(0.75 + state.admin / 200 + rules.tax.collectionMod + rules.tech.collection, 0.45, 1.25);
-  collection *= rules.tax.collectionMul;
   const cpi = Math.max(0.3, ag.price * 0.52 + ind.price * 0.33 + 0.15);
 
   function evaluate(agOutput: number, indOutput: number): EconomyDetail {
@@ -164,16 +171,35 @@ export function computeEconomy(
       }
     }
 
-    const spending = {
-      education: gdpNom * rates.education / 100,
-      welfare: gdpNom * rates.welfare / 100,
-      infrastructure: gdpNom * rates.infrastructure / 100,
-      publicInvestment: gdpNom * rates.publicInvestment / 100,
-      admin: gdpNom * 0.05 * rules.admin.costMult,
-      interest: state.debt * 0.015
-    };
-    Object.keys(g).forEach((k) => { incomes[k] += spending.welfare * g[k].pop / popTotal; });
     stateProfit = Math.max(0, stateProfit);
+    // 总预算 = 名义 GDP × 税率 + 国营上缴（税率决定预算规模）；实际入库受征收效率约束，
+    // 两者差额体现为财政盈余或赤字。付息是法定优先项，其余按有效占比分配。
+    const totalBudget = gdpNom * rates.tax / 100 + stateProfit;
+    const interest = state.debt * 0.015;
+    const discretionaryBudget = Math.max(0, totalBudget - interest);
+    const alloc = (key: string): number => discretionaryBudget * (budgetWeights[key] ?? 0) * budgetAllocScale / 100;
+    const spending = {
+      admin: alloc('admin'),
+      education: alloc('education'),
+      research: alloc('research'),
+      health: alloc('health'),
+      welfare: alloc('welfare'),
+      infrastructure: alloc('infrastructure'),
+      agriInvestment: alloc('agriInvestment'),
+      industrialInvestment: alloc('industrialInvestment'),
+      order: alloc('order'),
+      interest
+    };
+    const allocatedBudget = spending.admin + spending.education + spending.research + spending.health +
+      spending.welfare + spending.infrastructure + spending.agriInvestment + spending.industrialInvestment + spending.order;
+    const unallocatedBudget = Math.max(0, discretionaryBudget - allocatedBudget);
+    const adminFundingPct = (spending.admin / Math.max(rules.admin.costMult, 0.2)) / Math.max(gdpNom, 0.01) * 100;
+    const collection = clamp(
+      0.70 + state.admin / 220 + adminFundingPct * 0.025 + rules.tax.collectionMod + rules.tech.collection,
+      0.45,
+      1.25
+    ) * rules.tax.collectionMul;
+    Object.keys(g).forEach((k) => { incomes[k] += spending.welfare * g[k].pop / popTotal; });
 
     const taxPaid: Record<string, number> = {};
     const wealthTaxPaid: Record<string, number> = {};
@@ -202,8 +228,8 @@ export function computeEconomy(
     });
     taxRevenue += wealthTaxRevenue;
 
-    const publicA = spending.publicInvestment * rates.investmentAg / 100;
-    const publicI = spending.publicInvestment - publicA;
+    const publicA = spending.agriInvestment;
+    const publicI = spending.industrialInvestment;
     const totalDisposable = Object.values(disposable).reduce((a, b) => a + b, 0);
     const preAccessReal: Record<string, number> = {};
     Object.keys(g).forEach((k) => { preAccessReal[k] = Math.max(perCap[k], 0) / cpi; });
@@ -219,15 +245,17 @@ export function computeEconomy(
       ag.capital * 0.10 * (1 - maintA) + ind.capital * 0.10 * (1 - maintI);
     const exports = indPotential * 0.045 * (1 + rules.trade.exportBoost) * (1 + rail * 0.03);
     const investmentGoods =
-      (privateA + privateI + spending.publicInvestment + spending.infrastructure * 0.55) / Math.max(ind.price, 0.25);
+      (privateA + privateI + spending.agriInvestment + spending.industrialInvestment +
+        spending.infrastructure * 0.55) / Math.max(ind.price, 0.25);
     const goodsDemand = householdGoods + maintenanceGoods + investmentGoods + exports;
     const expenses = Object.values(spending).reduce((a, b) => a + b, 0);
     return {
       agOutput, indOutput, agRevenue, indRevenue, gdp: agOutput + indOutput + serviceOutput, gdpNom,
-      wageA, wageI, profitA, profitI, privateA, privateI, publicA, publicI, stateProfit,
+      wageA, wageI, profitA, profitI, privateA, privateI, publicA, publicI,
+      totalBudget, unallocatedBudget, adminFundingPct, stateProfit,
       netRevenueA, netRevenueI, distributionA: distA, distributionI: distI,
       incomes, taxPaid, wealthTaxPaid, wealthTaxRevenue, luxuryTaxPaid, luxuryTaxRevenue, taxRevenue,
-      disposable, perCap, spending,
+      disposable, perCap, spending, collection,
       expenses, treasuryNet: taxRevenue + stateProfit - expenses, foodDemand, goodsDemand, householdGoods,
       maintenanceGoods, investmentGoods, exports, livingEst,
       serviceOutput, serviceKnowledge, servicePetty, agPotential, indPotential, agUtil: 0, indUtil: 0, fitA, fitI,

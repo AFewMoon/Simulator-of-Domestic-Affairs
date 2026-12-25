@@ -43,7 +43,7 @@ export function addLog(state: GameState, text: string, type: string = '', opts: 
 export function createInitialState(content: ContentRegistry): GameState {
   const init = content.initial;
   const state: GameState = {
-    schemaVersion: 6,
+    schemaVersion: 7,
     turn: init.turn,
     maxTurns: init.maxTurns,
     year: init.year,
@@ -69,6 +69,8 @@ export function createInitialState(content: ContentRegistry): GameState {
     gameOver: false,
     ending: null,
     policies: { ...content.defaultPolicies() },
+    policyTargets: { ...content.defaultPolicies() },
+    policyPlans: {},
     policyLocks: {},
     laws: { ...content.defaultLaws() },
     lawCooldowns: {},
@@ -201,7 +203,7 @@ function normalizeLogEntry(raw: unknown, index: number, state: GameState): LogEn
 }
 
 export function normalizeState(state: GameState, content: ContentRegistry): void {
-  state.schemaVersion = 6;
+  state.schemaVersion = 7;
   state.treasury = Math.max(-100, Number.isFinite(state.treasury) ? state.treasury : 0);
   state.debt = Math.max(0, Number.isFinite(state.debt) ? state.debt : 0);
   state.politicalCapital = clamp(state.politicalCapital, 0, 100);
@@ -238,6 +240,46 @@ export function normalizeState(state: GameState, content: ContentRegistry): void
   if (!state.policies) state.policies = {};
   for (const policy of content.policies) {
     if (!isFiniteNumber(state.policies[policy.key])) state.policies[policy.key] = policy.defaultValue;
+    state.policies[policy.key] = clamp(state.policies[policy.key], policy.min, policy.max);
+  }
+  for (const key of Object.keys(state.policies)) {
+    if (!content.policyMap[key]) delete state.policies[key];
+  }
+  if (!state.policyTargets || typeof state.policyTargets !== 'object') state.policyTargets = {};
+  for (const policy of content.policies) {
+    const target = state.policyTargets[policy.key];
+    state.policyTargets[policy.key] = isFiniteNumber(target)
+      ? clamp(target, policy.min, policy.max)
+      : state.policies[policy.key];
+  }
+  for (const key of Object.keys(state.policyTargets)) {
+    if (!content.policyMap[key]) delete state.policyTargets[key];
+  }
+  if (!state.policyPlans || typeof state.policyPlans !== 'object') state.policyPlans = {};
+  for (const [key, raw] of Object.entries(state.policyPlans)) {
+    const p = raw as unknown as Record<string, unknown> | null;
+    const def = content.policyMap[key];
+    const from = Number(p?.from);
+    const to = Number(p?.to);
+    const remaining = Number(p?.remaining);
+    const valid = !!def && p && (p.phase === 'review' || p.phase === 'phasein')
+      && Number.isFinite(from) && Number.isFinite(to) && Number.isFinite(remaining) && remaining > 0;
+    if (!valid) {
+      delete state.policyPlans[key];
+      state.policyTargets[key] = state.policies[key];
+      continue;
+    }
+    const plan = state.policyPlans[key];
+    plan.key = key;
+    plan.name = typeof plan.name === 'string' && plan.name ? plan.name : def.title;
+    plan.from = clamp(from, def.min, def.max);
+    plan.to = clamp(to, def.min, def.max);
+    plan.remaining = Math.floor(remaining);
+    plan.reviewTotal = Math.max(1, Math.floor(Number(plan.reviewTotal) || 1));
+    plan.phaseTotal = Math.max(1, Math.floor(Number(plan.phaseTotal) || 1));
+    plan.cost = Math.max(0, Number(plan.cost) || 0);
+    plan.passChance = clamp(Number(plan.passChance) || 0.5, 0, 1);
+    plan.submittedTurn = Number.isFinite(plan.submittedTurn) ? plan.submittedTurn : state.turn;
   }
   if (!state.policyLocks || typeof state.policyLocks !== 'object') state.policyLocks = {};
   for (const key of Object.keys(state.policyLocks)) {

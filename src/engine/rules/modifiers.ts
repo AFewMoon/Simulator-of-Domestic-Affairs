@@ -18,7 +18,7 @@ export function createBaseRules(state: GameState, content: ContentRegistry): Rul
     },
     regime: {
       legitimacyMult: 1, reformCostMult: 1, reformDurationMod: 0, toolCostMult: 1,
-      stabilityBonus: 0, repression: 0, eliteVeto: 0, consensus: 0, coupRisk: 0
+      stabilityBonus: 0, repression: 0, eliteVeto: 0, consensus: 0, coupRisk: 0, eliteMajorityFloor: 0
     },
     labor: { wageMod: 0, orgGrowth: 0, approvalPenalty: 0, migrationBoost: 0 },
     tax: { groupMult, collectionMod: 0, collectionMul: 1, wealthTax: 0, luxuryRate: 0 },

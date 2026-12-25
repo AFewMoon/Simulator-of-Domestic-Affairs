@@ -5,7 +5,7 @@ import {
   canUseTool, commandAdvanceTurn, commandChoosePromise, commandDismissReport, commandResearchTech, commandResolveEvent,
   commandSetPolicy, commandSetPolicyLock, commandSettle, commandStartReform, commandUseTool, completeReform, computeEconomy,
   createInitialState, effectiveWageShare, evaluateCondition, explainMetric, finishGame, maybeGenerateReport, recalculateSnapshot, reformCost,
-  reformPassChance, reformRoll, REFORM_PASS_CHANCE_MAX, REFORM_PASS_CHANCE_MIN,
+  reformPassChance, reformRoll, processPolicyPlans, policyRoll, REFORM_PASS_CHANCE_MAX, REFORM_PASS_CHANCE_MIN,
   REFORM_SUPPORT_FLOOR, reformSupportFloor, resolveIdentity, diffIdentity, resolveRules, selectSnapshot, supportFor, techPointGain, toolCost, type GameState
 } from '../../src/engine/index';
 import { describeEventChoice } from '../../src/content/format';
@@ -237,7 +237,7 @@ test('technology tree: 24 nodes, prerequisites, costs, effects and maintenance',
     assert.ok(ec.maintenanceGoods < eb.maintenanceGoods, 'chem reduces maintenance goods demand');
     const base = fresh({ admin: 60, education: 60 }); recalc(base);
     const wtp = fresh({ admin: 60, education: 60 }); wtp.techs = ['publicEdu', 'lab', 'academy', 'extension', 'electric']; recalc(wtp);
-    assert.ok(tp(wtp) > tp(base) + 1.0, 'tpRate nodes raise tech point gain');
+    assert.ok(tp(wtp) > tp(base) + 0.15, 'tpRate nodes raise tech point gain');
   }
 });
 
@@ -400,27 +400,76 @@ test('policy toolbox: six tools, costs, cooldown, target group and special limit
   }
 });
 
-test('fiscal policy input, clamping and anti-misclick locks', () => {
-  const s = fresh();
+test('fiscal policy proposals: deduct capital, wait for review, then phase in', () => {
+  const s = fresh({ politicalCapital: 80 });
+  const pc0 = s.politicalCapital;
   assert.equal(commandSetPolicy(s, 'tax', 25, registry).ok, true);
-  assert.equal(s.policies.tax, 25);
-  assert.equal(commandSetPolicy(s, 'tax', 999, registry).ok, true);
-  assert.equal(s.policies.tax, 45, 'clamped to max');
-  assert.equal(commandSetPolicy(s, 'tax', -10, registry).ok, true);
-  assert.equal(s.policies.tax, 5, 'clamped to min');
-  assert.equal(commandSetPolicy(s, 'education', 2.37, registry).ok, true);
-  assert.equal(s.policies.education, 2.5, 'snapped to declared policy step');
+  assert.equal(s.policies.tax, 18, 'effective rate does not change immediately');
+  assert.equal(s.policyTargets.tax, 25, 'target is recorded');
+  assert.ok(s.politicalCapital < pc0, 'political capital deducted on submission');
+  assert.equal(s.policyPlans.tax.phase, 'review');
+  assert.equal(s.policyPlans.tax.remaining, 2);
+  assert.equal(commandSetPolicy(s, 'tax', 28, registry).reason, 'pending_policy');
+  assert.equal(commandSetPolicy(s, 'tax', 25, registry).reason, 'pending_policy');
   assert.equal(commandSetPolicy(s, 'education', Number.NaN, registry).ok, false);
   assert.equal(commandSetPolicy(s, 'unknown', 1, registry).ok, false);
   assert.equal(commandSetPolicyLock(s, 'tax', true, registry).ok, true);
   assert.equal(s.policyLocks.tax, true);
+
+  // 强制通过并走完审议与过渡。
+  s.policyPlans.tax.passChance = 1;
+  processPolicyPlans(s, registry);
+  assert.equal(s.policies.tax, 18, 'review still pending after one quarter');
+  processPolicyPlans(s, registry);
+  assert.equal(s.policyPlans.tax.phase, 'phasein', 'review passed');
+  assert.equal(s.policies.tax, 18, 'phase-in starts next quarter');
+  const totalSteps = s.policyPlans.tax.phaseTotal;
+  for (let i = 0; i < totalSteps; i++) processPolicyPlans(s, registry);
+  assert.equal(s.policies.tax, 25);
+  assert.equal(s.policyTargets.tax, 25);
+  assert.equal(s.policyPlans.tax, undefined);
   const locked = commandSetPolicy(s, 'tax', 20, registry);
   assert.equal(locked.ok, false);
   assert.equal(locked.reason, 'policy_locked');
-  assert.equal(s.policies.tax, 5, 'locked policy unchanged');
+  assert.equal(s.policies.tax, 25, 'locked policy unchanged');
   assert.equal(commandSetPolicyLock(s, 'tax', false, registry).ok, true);
+  const pc1 = s.politicalCapital;
   assert.equal(commandSetPolicy(s, 'tax', 20, registry).ok, true);
-  assert.equal(s.policies.tax, 20);
+  assert.ok(s.politicalCapital < pc1);
+});
+
+test('fiscal policy proposals: failure keeps the old level and consumes the capital', () => {
+  const s = fresh({ politicalCapital: 80 });
+  const eduBefore = s.policies.education;
+  assert.equal(commandSetPolicy(s, 'education', 12, registry).ok, true);
+  const cost = s.policyPlans.education.cost;
+  const pcAfterSubmit = s.politicalCapital;
+  s.policyPlans.education.passChance = 0;
+  processPolicyPlans(s, registry);
+  processPolicyPlans(s, registry);
+  assert.equal(s.policyPlans.education, undefined);
+  assert.equal(s.policies.education, eduBefore, 'rejected change leaves effective policy unchanged');
+  assert.equal(s.policyTargets.education, eduBefore, 'target rolls back');
+  assert.equal(s.politicalCapital, pcAfterSubmit, 'capital is not refunded on failure');
+  assert.ok(cost > 0);
+  assert.ok(s.logs.some((l) => l.title.includes('政策调整未通过')), 'rejection logged');
+});
+
+test('fiscal policy proposals: budget cap, lock and deterministic roll', () => {
+  const s = fresh();
+  s.policyTargets = {
+    ...s.policyTargets,
+    admin: 41, education: 25, research: 5, health: 5, welfare: 5, infrastructure: 5,
+    agriInvestment: 4, industrialInvestment: 4, order: 2
+  };
+  s.policies = { ...s.policyTargets };
+  assert.equal(commandSetPolicy(s, 'education', 30, registry).reason, 'budget_exceeded');
+  assert.equal(s.policyTargets.education, 25, 'over-budget target is not stored');
+  const a = policyRoll(123, 40, 'tax', 25);
+  const b = policyRoll(123, 40, 'tax', 25);
+  assert.equal(a, b);
+  assert.ok(a >= 0 && a < 1);
+  assert.notEqual(policyRoll(123, 41, 'tax', 25), a);
 });
 
 test('reforms, cooldowns, wage share and quarter-end snapshot consistency', () => {
@@ -509,6 +558,7 @@ test('reform support floor: low weighted support blocks non-polity reforms, poli
 
   // 选举制度影响门槛：普选制下禁止结社低于 25%，不扣资本、不改稳定。
   const universalBan = mk();
+  universalBan.laws.polity = 'constitutional';
   universalBan.laws.election = 'universal';
   const supportUniversalBan = supportFor(universalBan, 'law', 'labor', 'ban', registry, resolveRules(universalBan, registry));
   assert.ok(supportUniversalBan < REFORM_SUPPORT_FLOOR, `universal ban support ${supportUniversalBan}`);
@@ -522,8 +572,8 @@ test('reform support floor: low weighted support blocks non-polity reforms, poli
   assert.equal(universalBan.stability, stabBefore, 'no stability loss when below floor');
 
   // 选举制度影响：同一改革在地产选举制可启动，在普选制下低于门槛。
-  const landed = mk(); landed.laws.election = 'landed';
-  const universal = mk(); universal.laws.election = 'universal';
+  const landed = mk(); landed.laws.polity = 'constitutional'; landed.laws.election = 'landed';
+  const universal = mk(); universal.laws.polity = 'constitutional'; universal.laws.election = 'universal';
   const supportLanded = supportFor(landed, 'law', 'labor', 'ban', registry, resolveRules(landed, registry));
   const supportUniversal = supportFor(universal, 'law', 'labor', 'ban', registry, resolveRules(universal, registry));
   assert.ok(supportLanded >= REFORM_SUPPORT_FLOOR && supportUniversal < REFORM_SUPPORT_FLOOR, `landed ${supportLanded}, universal ${supportUniversal}`);
@@ -539,6 +589,7 @@ test('reform support floor: low weighted support blocks non-polity reforms, poli
 
   // 生产关系同样受门槛约束：地主占绝对权力时，工人合作社无法启动。
   const elite = mk();
+  elite.laws.polity = 'constitutional';
   elite.laws.election = 'landed';
   elite.groups.landlords.pop = 1_000_000;
   elite.groups.landlords.wealth = 1_000_000_000;
@@ -637,6 +688,7 @@ test('reform pass path: low-support pass still costs stability and logs chance; 
 
   // 支持率门槛先于掷值：低于 25% 不扣资本、不冷却、不写日志。
   const blocked = fresh({ politicalCapital: 100, admin: 100, education: 100, stability: 70 });
+  blocked.laws.polity = 'constitutional';
   blocked.laws.election = 'universal';
   const blockedSupport = supportFor(blocked, 'law', 'labor', 'ban', registry, resolveRules(blocked, registry));
   assert.ok(blockedSupport < REFORM_SUPPORT_FLOOR);
@@ -731,7 +783,7 @@ test('endings, early settlement and 80-year tenure', () => {
 
 test('v6 governance reports: every 4 years, pending gate, archive cap, group voices and baseline deltas', () => {
   const s = fresh();
-  assert.equal(s.schemaVersion, 6);
+  assert.equal(s.schemaVersion, 7);
   assert.equal(s.reports.length, 0);
   assert.ok(s.reportBaseline && s.reportBaseline.population > 6000, 'initial report baseline exists');
   for (let i = 0; i < 16; i++) {

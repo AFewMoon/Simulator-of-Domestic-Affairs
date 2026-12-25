@@ -16,7 +16,7 @@ test('base content pack counts and static validation', () => {
   assert.equal(registry.counts.techBranches, 3);
   assert.equal(registry.counts.techs, 24);
   assert.equal(registry.counts.events, 27);
-  assert.equal(registry.counts.policies, 6);
+  assert.equal(registry.counts.policies, 10);
   assert.equal(registry.counts.tools, 6);
   assert.equal(registry.counts.promises, 6);
   const errors = validateRegistry(registry).filter((i) => i.level === 'error');
@@ -190,6 +190,7 @@ test('law and relation modals show current election and 25% support floor; low-s
 
   const universal = createInitialState(content);
   universal.admin = 100; universal.education = 100; universal.politicalCapital = 100;
+  universal.laws.polity = 'constitutional';
   universal.laws.election = 'universal';
   const uniCtx = { state: universal, snapshot: selectSnapshot(universal, content), content };
   const html = renderModal({ type: 'law', groupId: 'labor' }, uniCtx)?.html ?? '';
@@ -272,4 +273,33 @@ test('relation modal previews superstructure power shifts; cards, group modal an
   assert.match(page, /上层建筑倍率/);
   const lawHtml = renderModal({ type: 'law', groupId: 'labor' }, ctx)?.html ?? '';
   assert.match(lawHtml, /现行农业\/工业生产关系/);
+});
+test('v2.7 finance view exposes budget shares and policy review status; monarchy regime label distinguishes none and elections', async () => {
+  const { commandSetPolicy, createInitialState, selectSnapshot } = await import('../../src/engine/index');
+  const { financeView } = await import('../../src/app/views/finance');
+  const { politicsView } = await import('../../src/app/views/politics');
+  const content = createBaseRegistry();
+  const state = createInitialState(content);
+  state.politicalCapital = 80;
+  const ctx = { state, snapshot: selectSnapshot(state, content), content, ui: { logFilter: 'all', toolTargets: {} } } as any;
+  const page = financeView(ctx);
+  assert.match(page, /税率决定总预算规模/);
+  assert.equal((page.match(/占总预算/g) ?? []).length >= 9, true, 'nine budget items labelled as share of total budget');
+  assert.match(page, /data-policy="agriInvestment"/);
+  assert.match(page, /data-policy="industrialInvestment"/);
+  assert.doesNotMatch(page, /publicInvestment|investmentAg/);
+  assert.match(page, /提交调整/);
+
+  assert.equal(commandSetPolicy(state, 'education', 12, content).ok, true);
+  const after = financeView({ ...ctx, snapshot: selectSnapshot(state, content) });
+  assert.match(after, /审议中/);
+  assert.match(after, /已付政治资本 \d+/);
+  assert.match(after, /data-policy="education"[^>]*disabled/);
+  assert.match(after, /未通过则维持原值且不退政治资本/);
+
+  const politics = politicsView(ctx);
+  assert.match(politics, /纯粹君主专制/);
+  state.laws.election = 'landed';
+  const dual = politicsView({ ...ctx, snapshot: selectSnapshot(state, content) });
+  assert.match(dual, /皇帝至上的二元制/);
 });

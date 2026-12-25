@@ -127,7 +127,27 @@ export function computePowers(
   } else {
     groupIds.forEach((k) => { shares[k] = rawShares[k]; });
   }
+  // 君主专制等政体可设置地主与资本家合计份额下限；最后执行，覆盖选举与无选举分配。
+  const eliteFloor = clamp(rules.regime.eliteMajorityFloor ?? 0, 0, 100);
+  if (eliteFloor > 0) {
+    const eliteIds = ['landlords', 'capitalists'].filter((k) => groupIds.includes(k));
+    const eliteSum = eliteIds.reduce((sum, k) => sum + (shares[k] ?? 0), 0);
+    const nonEliteIds = groupIds.filter((k) => !eliteIds.includes(k));
+    const nonSum = nonEliteIds.reduce((sum, k) => sum + (shares[k] ?? 0), 0);
+    if (eliteSum < eliteFloor && eliteSum > 0 && nonSum > 0) {
+      const nonTarget = 100 - eliteFloor;
+      eliteIds.forEach((k) => { shares[k] = (shares[k] ?? 0) / eliteSum * eliteFloor; });
+      nonEliteIds.forEach((k) => { shares[k] = (shares[k] ?? 0) / nonSum * nonTarget; });
+    }
+  }
   return { raw, shares, total, incomes, incomeShares, topTwo, incomeTopTwoRule: applyTopTwo };
+}
+
+/** 实际政体形态标签：君主专制下无选举为纯粹君主专制，有选举为皇帝至上的二元制。 */
+export function effectiveRegimeLabel(state: GameState): string {
+  if (state.laws?.polity !== 'monarchyAbs') return '';
+  const election = state.laws?.election ?? 'none';
+  return election === 'none' ? '纯粹君主专制' : '皇帝至上的二元制';
 }
 
 /** 纯预览：不改动 state，返回目标生产关系推行前后各人群权力份额（%）。 */

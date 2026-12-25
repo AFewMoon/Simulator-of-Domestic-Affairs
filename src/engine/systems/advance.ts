@@ -14,6 +14,7 @@ import { triggerEvent } from './events';
 import { finishGame } from './ending';
 import { maybeGenerateReport } from './report';
 import { diffIdentity, resolveIdentity } from '../identity';
+import { processPolicyPlans } from './policies';
 
 const WELFARE_BIAS: Record<string, number> = {
   farmLaborers: 1.0, peasants: 0.85, workers: 1.0, pettyBourgeois: 0.35,
@@ -50,6 +51,11 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
   const ind = state.sectors[indId];
   const agRel = getActiveRelation(state, agId, content);
   const indRel = getActiveRelation(state, indId, content);
+  const eduShare = Math.max(0, state.policies.education ?? 0);
+  const researchShare = Math.max(0, state.policies.research ?? 0);
+  const healthShare = Math.max(0, state.policies.health ?? 0);
+  const orderShare = Math.max(0, state.policies.order ?? 0);
+  const welfareLevel = Math.max(0, state.policies.welfare ?? 0) * 0.22;
   const startYear = state.year;
   const startQuarter = state.quarter;
 
@@ -67,13 +73,13 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
 
   ag.tech = clamp(
     ag.tech + (
-      0.015 + state.policies.education * 0.0045 + state.education * 0.0006 + Math.max(0, e.fitA.value - 0.78) * 0.05
+      0.015 + eduShare * 0.0010 + researchShare * 0.0020 + state.education * 0.0006 + Math.max(0, e.fitA.value - 0.78) * 0.05
     ) * agRel.innovation * clamp(e.fitA.value, 0.45, 1) * rules.research.techGainA,
     1, 130
   );
   ind.tech = clamp(
     ind.tech + (
-      0.019 + state.policies.education * 0.005 + state.education * 0.0006 + Math.max(0, e.fitI.value - 0.78) * 0.055
+      0.019 + eduShare * 0.0012 + researchShare * 0.0025 + state.education * 0.0006 + Math.max(0, e.fitI.value - 0.78) * 0.055
     ) * indRel.innovation * clamp(e.fitI.value, 0.45, 1) * rules.research.techGainI,
     1, 130
   );
@@ -81,18 +87,20 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
   const intelPop = state.groups.intellectuals?.pop ?? 0;
   state.education = clamp(
     state.education + clamp(
-      ((state.policies.education - 1.2) * 0.07 + (intelPop / 200) * 0.035) * rules.education.growthMult -
+      ((eduShare * 0.25 - 1.2) * 0.07 + (intelPop / 200) * 0.035) * rules.education.growthMult -
       state.education * 0.0008,
       -0.25, 0.45
     ),
     0, 100
   );
   state.infrastructure = clamp(
-    state.infrastructure + state.policies.infrastructure * 0.06 + state.policies.publicInvestment * 0.01 +
+    state.infrastructure + state.policies.infrastructure * 0.011 +
+    (state.policies.agriInvestment + state.policies.industrialInvestment) * 0.0014 +
     (state.railLevel ?? 0) * 0.004 - state.infrastructure * 0.0015,
     0, 100
   );
-  const adminTarget = 20 + state.education * 0.6 + state.policies.education * 4;
+  const adminFundingFactor = Math.min(1, e.adminFundingPct / 3.5);
+  const adminTarget = 8 + (12 + state.education * 0.6 + eduShare * 1.0) * adminFundingFactor + e.adminFundingPct * 1.0;
   state.admin = clamp(
     state.admin + (adminTarget - state.admin) * 0.015 * rules.admin.growth - (indRel.adminDrag ?? 0),
     0, 100
@@ -111,8 +119,9 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
 
   // 人口自然增长：受民生、粮食、教育影响，各群体生育率不同；迁移前先做自然增长。
   const naturalRate = clamp(
-    0.0007 + (e.living - 100) * 0.00002 + (state.education - 30) * 0.000005 - (1 - e.foodAccess) * 0.004,
-    -0.0015, 0.0024
+    0.0007 + (e.living - 100) * 0.00002 + (state.education - 30) * 0.000005 - (1 - e.foodAccess) * 0.004 +
+    healthShare * 0.00012,
+    -0.0015, 0.0032
   );
   const popBefore = Object.values(state.groups).reduce((s, g) => s + g.pop, 0);
   Object.keys(state.groups).forEach((k) => {
@@ -150,7 +159,9 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
     const welfareBias = WELFARE_BIAS[k] ?? 0;
     let target = 50 + growth * 2.4 + level + preference + representation
       - Math.max(0, state.policies.tax - 15) * 0.35 * taxMult
-      + state.policies.welfare * welfareBias * rules.welfare.mult;
+      + welfareLevel * welfareBias * rules.welfare.mult
+      + healthShare * 0.18
+      - Math.max(0, orderShare - 6) * 0.7;
     target -= (1 - e.foodAccess) * 50 + (1 - e.goodsAccess) * 22 + e.unemployment[k] * 55;
     if (k === 'workers' || k === 'farmLaborers') target -= rules.labor.approvalPenalty;
     if (k === 'capitalists' || k === 'landlords') {
@@ -162,7 +173,8 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
     const repressionRad = rules.regime.repression * 2.5 + (k === 'workers' || k === 'farmLaborers' ? rules.regime.repression * 2 : 0);
     const radTarget = clamp(
       Math.max(0, 50 - group.approval) * 1.7 + Math.max(0, -preference) * 0.22 + e.unemployment[k] * 55 +
-      (1 - e.foodAccess) * 35 - state.policies.welfare * (k === 'farmLaborers' || k === 'workers' ? 1.8 : 0.2) * rules.welfare.mult +
+      (1 - e.foodAccess) * 35 - welfareLevel * (k === 'farmLaborers' || k === 'workers' ? 1.8 : 0.2) * rules.welfare.mult -
+      healthShare * 0.16 - orderShare * 0.55 + Math.max(0, orderShare - 6) * 1.2 +
       rules.expression.radicalMod + repressionRad,
       0, 100
     );
@@ -229,7 +241,7 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
     backMigration = b1 + b2;
   }
   let toPetty = 0;
-  if (state.education >= 30 && state.groups.workers.pop > newCaps[indId] * 0.9 && state.policies.infrastructure >= 1.5) {
+  if (state.education >= 30 && state.groups.workers.pop > newCaps[indId] * 0.9 && state.policies.infrastructure >= 6) {
     toPetty = move('workers', 'pettyBourgeois', state.groups.workers.pop * 0.0008);
   } else if (state.groups.pettyBourgeois.radicalism > 30 && rawVacancy > 10) {
     const back = move('pettyBourgeois', 'workers', state.groups.pettyBourgeois.pop * 0.0008);
@@ -272,7 +284,7 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
   const targetStability =
     47 + weightedApproval * 0.35 - weightedRad * 0.25 - popUnrestAvg * 16 -
     (1 - e.foodAccess) * 25 - (1 - e.goodsAccess) * 12 - fiscalStrain - mismatch - coupPenalty +
-    state.policies.welfare * 0.30 * rules.welfare.mult + rules.welfare.stabilityBonus +
+    welfareLevel * 0.30 * rules.welfare.mult + healthShare * 0.12 + orderShare * 0.18 + rules.welfare.stabilityBonus +
     rules.admin.stabilityBonus + rules.expression.stabilityBonus +
     rules.regime.stabilityBonus + repressionBonus;
   state.stability = clamp(state.stability + (clamp(targetStability, 0, 100) - state.stability) * 0.18, 0, 100);
@@ -289,7 +301,7 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
       `人均 GDP ${fmt(e.gdp * 100 / Math.max(totalPopForRep, 1), 1)} 元/年；CPI ${fmt(e.cpi, 2)}；民生指数 ${fmt(e.living)}`,
       `粮价 ${fmt(ag.price, 2)}、库存 ${fmt(ag.stock)}；工业品价格 ${fmt(ind.price, 2)}、库存 ${fmt(ind.stock)}`,
       `粮食满足率 ${Math.round(e.foodAccess * 100)}%；工业品满足率 ${Math.round(e.goodsAccess * 100)}%；投资落地 ${Math.round(e.investmentRealization * 100)}%`,
-      `税收 ${fmt(e.taxRevenue)}（含财产税 ${fmt(e.wealthTaxRevenue)}、奢侈税 ${fmt(e.luxuryTaxRevenue)}）+ 国营上缴 ${fmt(e.stateProfit)}；支出 ${fmt(e.expenses)}（行政 ${fmt(e.spending.admin)}、教育 ${fmt(e.spending.education)}、福利 ${fmt(e.spending.welfare)}、基建 ${fmt(e.spending.infrastructure)}、公共投资 ${fmt(e.spending.publicInvestment)}、利息 ${fmt(e.spending.interest)}）`,
+      `税收 ${fmt(e.taxRevenue)}（含财产税 ${fmt(e.wealthTaxRevenue)}、奢侈税 ${fmt(e.luxuryTaxRevenue)}）+ 国营上缴 ${fmt(e.stateProfit)}；总预算 ${fmt(e.totalBudget)}，支出 ${fmt(e.expenses)}（付息 ${fmt(e.spending.interest)}、行政 ${fmt(e.spending.admin)}、教育 ${fmt(e.spending.education)}、科研 ${fmt(e.spending.research)}、卫生 ${fmt(e.spending.health)}、福利 ${fmt(e.spending.welfare)}、基建 ${fmt(e.spending.infrastructure)}、农业投资 ${fmt(e.spending.agriInvestment)}、工业投资 ${fmt(e.spending.industrialInvestment)}、公共秩序 ${fmt(e.spending.order)}），结余 ${fmt(e.unallocatedBudget)}`,
       `出口需求 ${fmt(e.exports)}；家庭工业品需求 ${fmt(e.householdGoods)}；投资品需求 ${fmt(e.investmentGoods)}`,
       `国库 ${fmt(state.treasury)}；债务 ${fmt(state.debt)}；政治资本 +${fmt(pcGain, 1)}；合法性与稳定已更新`
     ],
@@ -326,6 +338,8 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
     state.pendingReform.remaining--;
     if (state.pendingReform.remaining <= 0) completeReform(state, content);
   }
+  // 政策审议与过渡也在季度末推进；过渡中的有效值从下一季经济演算开始生效。
+  processPolicyPlans(state, content);
 
   const settled = settleSnapshot(state, content, prev, prev.gdp);
   const endE = settled.economy;

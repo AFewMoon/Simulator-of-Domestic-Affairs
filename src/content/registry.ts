@@ -73,6 +73,17 @@ export function buildContentRegistry(packs: ContentPack[]): ContentRegistry {
     if (bucket[r.id]) issues.push({ level: 'error', message: `生产关系重复：${r.sector}/${r.id}` });
     bucket[r.id] = r;
   });
+  // 部门内生产关系按 stage 升序稳定排序；未声明 stage 时沿用声明顺序。
+  Object.keys(relationsBySector).forEach((sectorId) => {
+    const bucket = relationsBySector[sectorId];
+    const sorted = Object.values(bucket)
+      .map((rel, index) => ({ rel, index, stage: rel.stage ?? index + 1 }))
+      .sort((a, b) => a.stage - b.stage || a.index - b.index)
+      .map((x) => x.rel);
+    const rebuilt: Record<string, RelationDef> = {};
+    sorted.forEach((rel) => { rebuilt[rel.id] = rel; });
+    relationsBySector[sectorId] = rebuilt;
+  });
 
   const lawGroupMap: ContentRegistry['lawGroupMap'] = {};
   const lawMap: ContentRegistry['lawMap'] = {};

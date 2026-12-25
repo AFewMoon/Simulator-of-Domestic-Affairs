@@ -10,7 +10,7 @@ import { normalizeState } from '../engine/state';
  */
 export function reconcileState(state: GameState, content: ContentRegistry): string[] {
   const warnings: string[] = [];
-  if (state.schemaVersion !== 6) state.schemaVersion = 6;
+  if (state.schemaVersion !== 7) state.schemaVersion = 7;
 
   if (!Array.isArray(state.techs)) state.techs = [];
   const keptTechs = state.techs.filter((id) => Boolean(content.getTech(id)));
@@ -88,6 +88,16 @@ export function reconcileState(state: GameState, content: ContentRegistry): stri
     }
   }
 
+  if (state.policyPlans && typeof state.policyPlans === 'object') {
+    for (const key of Object.keys(state.policyPlans)) {
+      if (!content.getPolicy(key)) {
+        delete state.policyPlans[key];
+        warnings.push(`已取消引用未知预算项的待决政策：${key}`);
+      }
+    }
+  } else {
+    state.policyPlans = {};
+  }
   if (state.policyLocks && typeof state.policyLocks === 'object') {
     for (const key of Object.keys(state.policyLocks)) {
       if (!content.getPolicy(key)) delete state.policyLocks[key];

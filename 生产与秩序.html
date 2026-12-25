@@ -455,6 +455,15 @@
       if (bucket[r.id]) issues.push({ level: "error", message: `生产关系重复：${r.sector}/${r.id}` });
       bucket[r.id] = r;
     });
+    Object.keys(relationsBySector).forEach((sectorId) => {
+      const bucket = relationsBySector[sectorId];
+      const sorted = Object.values(bucket).map((rel, index) => ({ rel, index, stage: rel.stage ?? index + 1 })).sort((a, b) => a.stage - b.stage || a.index - b.index).map((x) => x.rel);
+      const rebuilt = {};
+      sorted.forEach((rel) => {
+        rebuilt[rel.id] = rel;
+      });
+      relationsBySector[sectorId] = rebuilt;
+    });
     const lawGroupMap = {};
     const lawMap = {};
     lawGroups.forEach((g) => {
@@ -721,6 +730,7 @@
       id: "estate",
       sector: "agriculture",
       name: "地主租佃庄园",
+      stage: 1,
       owner: "landlords",
       desc: "土地集中于地主，雇农与佃农以劳役和地租换取耕种权。",
       ideal: 30,
@@ -744,6 +754,7 @@
       id: "smallholder",
       sector: "agriculture",
       name: "自耕农小农制",
+      stage: 2,
       owner: "peasants",
       desc: "土地归农户所有或永佃，家庭经营，生产积极性高但抗风险弱。",
       ideal: 38,
@@ -765,16 +776,17 @@
       id: "coop",
       sector: "agriculture",
       name: "农业合作社",
+      stage: 4,
       owner: "peasants",
-      desc: "土地与农机折股联合，按劳与按股分配，统一采购和销售。",
-      ideal: 52,
-      min: 34,
-      max: 76,
-      laborShare: 0.78,
+      desc: "土地与农机折股联合，按劳与按股分配，统一采购、科研与销售；需要更高行政与教育能力。",
+      ideal: 76,
+      min: 56,
+      max: 96,
+      laborShare: 0.8,
       investment: 0.24,
-      innovation: 1.08,
+      innovation: 1.55,
       distribution: { farmLaborers: 0.33, peasants: 0.45, state: 0.08, retained: 0.14 },
-      requirements: { admin: 42, education: 32 },
+      requirements: { admin: 52, education: 44 },
       prefs: P(28, 26, -40, 20, 8, 14, -22),
       power: { peasants: 1.15, farmLaborers: 1.1 },
       orgGrowth: { peasants: 0.7, farmLaborers: 0.9 },
@@ -787,6 +799,7 @@
       id: "agriCorp",
       sector: "agriculture",
       name: "农产公司",
+      stage: 3,
       owner: "capitalists",
       desc: "资本租购连片土地，雇工经营，采用机械、化肥与商业化销售。",
       ideal: 68,
@@ -810,6 +823,7 @@
       id: "workshop",
       sector: "industry",
       name: "手工业作坊",
+      stage: 1,
       owner: "capitalists",
       desc: "行会师傅带徒工，手工工具与家族经营，规模有限。",
       ideal: 24,
@@ -827,6 +841,7 @@
       id: "corporate",
       sector: "industry",
       name: "股份公司",
+      stage: 2,
       owner: "capitalists",
       desc: "有限责任与职业经理人，利润再投资驱动规模扩张。",
       ideal: 48,
@@ -845,6 +860,7 @@
       id: "coopInd",
       sector: "industry",
       name: "工人合作社",
+      stage: 3,
       owner: "workers",
       desc: "工人共同持有并民主管理工厂，工资与利润共享。",
       ideal: 52,
@@ -864,6 +880,7 @@
       id: "stateInd",
       sector: "industry",
       name: "国营工业",
+      stage: 4,
       owner: "state",
       desc: "工厂归公共所有，剩余上缴国库，按计划与市场结合经营。",
       ideal: 60,
@@ -882,7 +899,7 @@
   ];
 
   // src/content/packs/base/laws/suffrage.ts
-  var regime = (pop, wealth, org, legitimacyMult, reformCostMult, reformDurationMod, toolCostMult, stabilityBonus, repression, eliteVeto, consensus, coupRisk) => [
+  var regime = (pop, wealth, org, legitimacyMult, reformCostMult, reformDurationMod, toolCostMult, stabilityBonus, repression, eliteVeto, consensus, coupRisk, eliteMajorityFloor = 0) => [
     { key: "elections.popWeight", op: "set", value: pop },
     { key: "elections.wealthWeight", op: "set", value: wealth },
     { key: "elections.orgWeight", op: "set", value: org },
@@ -894,7 +911,8 @@
     { key: "regime.repression", op: "set", value: repression },
     { key: "regime.eliteVeto", op: "set", value: eliteVeto },
     { key: "regime.consensus", op: "set", value: consensus },
-    { key: "regime.coupRisk", op: "set", value: coupRisk }
+    { key: "regime.coupRisk", op: "set", value: coupRisk },
+    ...eliteMajorityFloor > 0 ? [{ key: "regime.eliteMajorityFloor", op: "set", value: eliteMajorityFloor }] : []
   ];
   var law = (id, name, desc, effect, prefs, modifiers, extra = {}) => ({ id, name, desc, effect, prefs, modifiers, ...extra });
   var POLITY = {
@@ -919,7 +937,7 @@
         "君主掌握立法、行政与军队，依赖官僚与乡绅治理。",
         "默认政体 · 地主与资本权重高 · 合法性 ×0.75 · 精英否决强",
         P(0, 8, 40, -8, -2, -6, 18),
-        regime(0.1, 1.3, 0.4, 0.75, 1, 0, 1, 0, 0.6, 0.5, 0.2, 0.04),
+        regime(0.1, 1.3, 0.4, 0.75, 1, 0, 1, 0, 0.6, 0.5, 0.2, 0.04, 50.1),
         { stage: 2 }
       ),
       law(
@@ -2154,12 +2172,146 @@
 
   // src/content/packs/base/policies.ts
   var POLICIES = [
-    { key: "tax", title: "综合税率", min: 5, max: 45, step: 1, unit: "%", defaultValue: 18, help: "受税制与征收效率影响" },
-    { key: "education", title: "教育支出", min: 0, max: 8, step: 0.5, unit: "%", defaultValue: 2, help: "提升教育、技术与行政" },
-    { key: "welfare", title: "社会福利", min: 0, max: 8, step: 0.5, unit: "%", defaultValue: 1.5, help: "按人口转移，缓冲不满" },
-    { key: "infrastructure", title: "基础设施", min: 0, max: 6, step: 0.5, unit: "%", defaultValue: 1.5, help: "提高生产力，消耗工业品" },
-    { key: "publicInvestment", title: "公共产业投资", min: 0, max: 8, step: 0.5, unit: "%", defaultValue: 1.5, help: "形成产业资本，受供给约束" },
-    { key: "investmentAg", title: "公共投资投向农业", min: 0, max: 100, step: 5, unit: "%", defaultValue: 45, help: "余额投向工业" }
+    {
+      key: "tax",
+      title: "综合税率",
+      category: "tax",
+      min: 5,
+      max: 45,
+      step: 1,
+      unit: "%",
+      defaultValue: 18,
+      help: "决定总预算规模，实际收入受税制、征收效率与经济水平影响",
+      linkage: "总预算 = 税收（含财产税、奢侈税）+ 国营上缴",
+      reviewQuarters: 2,
+      phaseQuarters: 3
+    },
+    {
+      key: "admin",
+      title: "行政与治理",
+      category: "budget",
+      min: 0,
+      max: 45,
+      step: 1,
+      unit: "%",
+      defaultValue: 24,
+      help: "维持行政体系、征收能力与治理",
+      linkage: "征收效率、行政能力目标；行政成本倍率降低资金效率",
+      reviewQuarters: 2,
+      phaseQuarters: 3
+    },
+    {
+      key: "education",
+      title: "教育",
+      category: "budget",
+      min: 0,
+      max: 30,
+      step: 0.5,
+      unit: "%",
+      defaultValue: 8,
+      help: "普及教育、培养知识分子与基础科研能力",
+      linkage: "教育存量、知识分子、科技点、行政目标",
+      reviewQuarters: 2,
+      phaseQuarters: 3
+    },
+    {
+      key: "research",
+      title: "科研",
+      category: "budget",
+      min: 0,
+      max: 20,
+      step: 0.5,
+      unit: "%",
+      defaultValue: 2,
+      help: "资助实验室、技术推广与产业研发",
+      linkage: "科技点、农业与工业技术扩散",
+      reviewQuarters: 2,
+      phaseQuarters: 3
+    },
+    {
+      key: "health",
+      title: "公共卫生",
+      category: "budget",
+      min: 0,
+      max: 20,
+      step: 0.5,
+      unit: "%",
+      defaultValue: 2,
+      help: "防疫、妇幼保健与基础医疗",
+      linkage: "人口自然增长、健康与稳定",
+      reviewQuarters: 2,
+      phaseQuarters: 3
+    },
+    {
+      key: "welfare",
+      title: "社会福利",
+      category: "budget",
+      min: 0,
+      max: 30,
+      step: 0.5,
+      unit: "%",
+      defaultValue: 8,
+      help: "按人口转移，缓冲贫困与不满",
+      linkage: "支持率、激进主义、稳定",
+      reviewQuarters: 2,
+      phaseQuarters: 3
+    },
+    {
+      key: "infrastructure",
+      title: "基础设施",
+      category: "budget",
+      min: 0,
+      max: 30,
+      step: 0.5,
+      unit: "%",
+      defaultValue: 8,
+      help: "交通、水利、市政与铁路配套",
+      linkage: "基础设施存量、市场整合、投资品需求",
+      reviewQuarters: 2,
+      phaseQuarters: 3
+    },
+    {
+      key: "agriInvestment",
+      title: "农业投资",
+      category: "budget",
+      min: 0,
+      max: 25,
+      step: 0.5,
+      unit: "%",
+      defaultValue: 4,
+      help: "农田水利、农技推广与农业公共资本",
+      linkage: "农业公共资本、农地改良、粮食供给",
+      reviewQuarters: 2,
+      phaseQuarters: 3
+    },
+    {
+      key: "industrialInvestment",
+      title: "工业投资",
+      category: "budget",
+      min: 0,
+      max: 30,
+      step: 0.5,
+      unit: "%",
+      defaultValue: 5,
+      help: "工厂、矿业、能源与工业公共资本",
+      linkage: "工业公共资本、工业技术、就业与出口",
+      reviewQuarters: 2,
+      phaseQuarters: 3
+    },
+    {
+      key: "order",
+      title: "公共秩序",
+      category: "budget",
+      min: 0,
+      max: 15,
+      step: 0.5,
+      unit: "%",
+      defaultValue: 2,
+      help: "治安、司法与秩序维护",
+      linkage: "压低激进主义、提高稳定；占比过高损伤合法性与支持率",
+      reviewQuarters: 2,
+      phaseQuarters: 3
+    }
   ];
 
   // src/content/packs/base/promises.ts
@@ -2364,7 +2516,7 @@
       title: "五步上手",
       lines: [
         "① 读结构：看闭环、主要矛盾与七类人群的权力分布。",
-        "② 调预算：税率与支出下一季生效；可直接输入数字，也可锁定防止误触。",
+        "② 调预算：综合税率决定总预算规模，其余九项支出均为“占总预算的百分比”；提交调整先扣政治资本并进入审议，通过后再分季从现行水平过渡到目标，未通过则维持原水平。支持滑杆与数字输入，也可锁定防止误触。",
         "③ 用工具箱：奢侈税、鼓动群体、促进出口、鼓励工厂就业、开垦荒地、发展铁路，各有成本与冷却。",
         "④ 推改革：法律 {lawGroups} 组（含七种政体与五档选举制度）、生产关系 {sectors} 类，同时只能推一项；支持率按政治权力加权，政体、选举制度与现行农业/工业生产关系通过权力份额与精英否决影响支持力度与通过概率；加权支持低于 25% 的选项无法启动（政体变更除外）。每次尝试先扣全额政治资本，按通过概率（= 加权支持率，下限 10%、上限 90%）判定；未通过不退资本并进入 2 季冷却。",
         "⑤ 看反作用：产权与分配表改变收入、财富与组织；科技推高生产力，也让旧关系滞后；SVG 场景随年代与制度演化。"
@@ -2375,9 +2527,9 @@
       lines: [
         "人口：以 6,480 万为基准（雇农、自耕农、地主、工人、小市民、知识分子、资本家）；人口随民生自然增长并因岗位迁移。",
         "生产力：技术、资本密集度、教育、基建与铁路；适配度按适配区间、最适点、承载条件直接作用于产出与创新。",
-        "科技点：教育、支出、知识分子与科研制度；可研究 {techs} 个节点，提高投入产出率并降低维护。",
-        "政治权力：人口、财富、组织经政体权重、选举制度（人群选举倍率与权重覆盖）与生产关系倍率修正；无选举（世袭任命）按各群体税前总收入贡献排名，权重只在经济收入前二群体中分配，其余群体各自最终份额至多 5%；农业/工业生产关系通过“上层建筑倍率”放大或压缩特定阶层（如地主租佃庄园放大地主、工人合作社放大工人），并进一步改变改革支持与通过概率；七种政体改变改革成本、合法性、共识与政变风险；五档选举制度（无选举、地产、资产、普选、民主集中制）决定不同人群谁更有话语权。",
-        "财政：比例税制叠加所得税、财产与遗产税、奢侈税；征收效率受行政与税制影响；债务按名义产值计，超 60% 拖累稳定。"
+        "科技点：教育、科研预算、知识分子与科研制度；增长节奏平缓，可研究 {techs} 个节点，提高投入产出率并降低维护。",
+        "政治权力：人口、财富、组织经政体权重、选举制度（人群选举倍率与权重覆盖）与生产关系倍率修正；无选举（世袭任命）按各群体税前总收入贡献排名，权重只在经济收入前二群体中分配，其余群体各自最终份额至多 5%；君主专制下无论实行何种选举制度，地主与资本家合计份额保障在 50.1% 以上（无选举称“纯粹君主专制”，有选举称“皇帝至上的二元制”）；农业/工业生产关系通过“上层建筑倍率”放大或压缩特定阶层（如地主租佃庄园放大地主、工人合作社放大工人），并进一步改变改革支持与通过概率；农业合作社在阶段上晚于且高于农产公司，门槛更高、长期创新更强；七种政体改变改革成本、合法性、共识与政变风险；五档选举制度（无选举、地产、资产、普选、民主集中制）决定不同人群谁更有话语权。",
+        "财政：总预算 = 名义 GDP × 综合税率 + 国营上缴；付息优先，其余按行政、教育、科研、卫生、福利、基建、农业投资、工业投资、公共秩序九项占比分配，结余留国库。实际入库受行政、税制与征收效率影响；财产与遗产税、奢侈税叠加征收。债务按名义产值计，超 60% 拖累稳定。"
       ]
     },
     warning: "国库盈余买不到不存在的工业品；压制能短期稳住秩序，却会压低独立组织的缓冲并积累长期不满。",
@@ -2387,7 +2539,7 @@
   // src/content/packs/base/index.ts
   var BASE_PACK = {
     id: "base",
-    version: "2.6.0",
+    version: "2.7.0",
     initial: INITIAL,
     groups: GROUPS,
     sectors: SECTORS,
@@ -2409,7 +2561,8 @@
 
   // src/persistence/saveSchema.ts
   var SAVE_FORMAT = "production-order-save";
-  var SAVE_SCHEMA_VERSION = 6;
+  var SAVE_SCHEMA_VERSION = 7;
+  var SAVE_KEY_V7 = "production-order-save-v7";
   var SAVE_KEY_V6 = "production-order-save-v6";
   var SAVE_KEY_V5 = "production-order-save-v5";
   var SAVE_KEY_V4 = "production-order-save-v4";
@@ -2439,6 +2592,11 @@
     if (!raw || typeof raw !== "object") return false;
     const obj = raw;
     return obj.format === SAVE_FORMAT && obj.schemaVersion === SAVE_SCHEMA_VERSION && Boolean(obj.state) && typeof obj.state === "object" && obj.state.schemaVersion === SAVE_SCHEMA_VERSION;
+  }
+  function isLegacyV6Envelope(raw) {
+    if (!raw || typeof raw !== "object") return false;
+    const obj = raw;
+    return obj.format === SAVE_FORMAT && obj.schemaVersion === 6 && Boolean(obj.state) && typeof obj.state === "object";
   }
   function isLegacyV5Envelope(raw) {
     if (!raw || typeof raw !== "object") return false;
@@ -2538,7 +2696,8 @@
         repression: 0,
         eliteVeto: 0,
         consensus: 0,
-        coupRisk: 0
+        coupRisk: 0,
+        eliteMajorityFloor: 0
       },
       labor: { wageMod: 0, orgGrowth: 0, approvalPenalty: 0, migrationBoost: 0 },
       tax: { groupMult: groupMult2, collectionMod: 0, collectionMul: 1, wealthTax: 0, luxuryRate: 0 },
@@ -2823,12 +2982,19 @@
     const servicePetty = serviceOutput * 0.44;
     const popTotal = Object.values(g).reduce((a, x) => a + x.pop, 0) || 1;
     const rates = state.policies;
+    const budgetWeights = {};
+    let budgetWeightTotal = 0;
+    for (const def of content.policies) {
+      if (def.key === "tax") continue;
+      const value = Math.max(0, Number(rates[def.key]) || 0);
+      budgetWeights[def.key] = value;
+      budgetWeightTotal += value;
+    }
+    const budgetAllocScale = budgetWeightTotal > 100 ? 100 / budgetWeightTotal : 1;
     const distA = distributionFor(ar, agId, content, rules);
     const distI = distributionFor(ir, indId, content, rules);
     const wageShareA = effectiveWageShare(state, agId, ar.id, content, rules);
     const wageShareI = effectiveWageShare(state, indId, ir.id, content, rules);
-    let collection = clamp(0.75 + state.admin / 200 + rules.tax.collectionMod + rules.tech.collection, 0.45, 1.25);
-    collection *= rules.tax.collectionMul;
     const cpi = Math.max(0.3, ag.price * 0.52 + ind.price * 0.33 + 0.15);
     function evaluate(agOutput2, indOutput2) {
       const agRevenue = agOutput2 * ag.price;
@@ -2875,18 +3041,34 @@
           incomes.landlords = (incomes.landlords ?? 0) + landAnnuityPaid;
         }
       }
+      stateProfit = Math.max(0, stateProfit);
+      const totalBudget = gdpNom * rates.tax / 100 + stateProfit;
+      const interest = state.debt * 0.015;
+      const discretionaryBudget = Math.max(0, totalBudget - interest);
+      const alloc = (key) => discretionaryBudget * (budgetWeights[key] ?? 0) * budgetAllocScale / 100;
       const spending = {
-        education: gdpNom * rates.education / 100,
-        welfare: gdpNom * rates.welfare / 100,
-        infrastructure: gdpNom * rates.infrastructure / 100,
-        publicInvestment: gdpNom * rates.publicInvestment / 100,
-        admin: gdpNom * 0.05 * rules.admin.costMult,
-        interest: state.debt * 0.015
+        admin: alloc("admin"),
+        education: alloc("education"),
+        research: alloc("research"),
+        health: alloc("health"),
+        welfare: alloc("welfare"),
+        infrastructure: alloc("infrastructure"),
+        agriInvestment: alloc("agriInvestment"),
+        industrialInvestment: alloc("industrialInvestment"),
+        order: alloc("order"),
+        interest
       };
+      const allocatedBudget = spending.admin + spending.education + spending.research + spending.health + spending.welfare + spending.infrastructure + spending.agriInvestment + spending.industrialInvestment + spending.order;
+      const unallocatedBudget = Math.max(0, discretionaryBudget - allocatedBudget);
+      const adminFundingPct = spending.admin / Math.max(rules.admin.costMult, 0.2) / Math.max(gdpNom, 0.01) * 100;
+      const collection = clamp(
+        0.7 + state.admin / 220 + adminFundingPct * 0.025 + rules.tax.collectionMod + rules.tech.collection,
+        0.45,
+        1.25
+      ) * rules.tax.collectionMul;
       Object.keys(g).forEach((k) => {
         incomes[k] += spending.welfare * g[k].pop / popTotal;
       });
-      stateProfit = Math.max(0, stateProfit);
       const taxPaid = {};
       const wealthTaxPaid = {};
       const luxuryTaxPaid = {};
@@ -2908,8 +3090,8 @@
         perCap[k] = disposable[k] * PER_CAPITA_FACTOR / Math.max(g[k].pop, 0.1);
       });
       taxRevenue += wealthTaxRevenue;
-      const publicA = spending.publicInvestment * rates.investmentAg / 100;
-      const publicI = spending.publicInvestment - publicA;
+      const publicA = spending.agriInvestment;
+      const publicI = spending.industrialInvestment;
       const totalDisposable = Object.values(disposable).reduce((a, b) => a + b, 0);
       const preAccessReal = {};
       Object.keys(g).forEach((k) => {
@@ -2924,7 +3106,7 @@
       });
       const maintenanceGoods = ag.capital * 0.1 * (1 - maintA) + ind.capital * 0.1 * (1 - maintI);
       const exports = indPotential * 0.045 * (1 + rules.trade.exportBoost) * (1 + rail * 0.03);
-      const investmentGoods = (privateA + privateI + spending.publicInvestment + spending.infrastructure * 0.55) / Math.max(ind.price, 0.25);
+      const investmentGoods = (privateA + privateI + spending.agriInvestment + spending.industrialInvestment + spending.infrastructure * 0.55) / Math.max(ind.price, 0.25);
       const goodsDemand = householdGoods + maintenanceGoods + investmentGoods + exports;
       const expenses = Object.values(spending).reduce((a, b) => a + b, 0);
       return {
@@ -2942,6 +3124,9 @@
         privateI,
         publicA,
         publicI,
+        totalBudget,
+        unallocatedBudget,
+        adminFundingPct,
         stateProfit,
         netRevenueA,
         netRevenueI,
@@ -2957,6 +3142,7 @@
         disposable,
         perCap,
         spending,
+        collection,
         expenses,
         treasuryNet: taxRevenue + stateProfit - expenses,
         foodDemand,
@@ -3192,7 +3378,28 @@
         shares[k] = rawShares[k];
       });
     }
+    const eliteFloor = clamp(rules.regime.eliteMajorityFloor ?? 0, 0, 100);
+    if (eliteFloor > 0) {
+      const eliteIds = ["landlords", "capitalists"].filter((k) => groupIds.includes(k));
+      const eliteSum = eliteIds.reduce((sum, k) => sum + (shares[k] ?? 0), 0);
+      const nonEliteIds = groupIds.filter((k) => !eliteIds.includes(k));
+      const nonSum = nonEliteIds.reduce((sum, k) => sum + (shares[k] ?? 0), 0);
+      if (eliteSum < eliteFloor && eliteSum > 0 && nonSum > 0) {
+        const nonTarget = 100 - eliteFloor;
+        eliteIds.forEach((k) => {
+          shares[k] = (shares[k] ?? 0) / eliteSum * eliteFloor;
+        });
+        nonEliteIds.forEach((k) => {
+          shares[k] = (shares[k] ?? 0) / nonSum * nonTarget;
+        });
+      }
+    }
     return { raw, shares, total, incomes, incomeShares, topTwo, incomeTopTwoRule: applyTopTwo };
+  }
+  function effectiveRegimeLabel(state) {
+    if (state.laws?.polity !== "monarchyAbs") return "";
+    const election = state.laws?.election ?? "none";
+    return election === "none" ? "纯粹君主专制" : "皇帝至上的二元制";
   }
   function previewRelationPowers(state, content, sectorId, relationId) {
     const sector = content.sectorMap[sectorId];
@@ -3433,7 +3640,7 @@
   function createInitialState(content) {
     const init = content.initial;
     const state = {
-      schemaVersion: 6,
+      schemaVersion: 7,
       turn: init.turn,
       maxTurns: init.maxTurns,
       year: init.year,
@@ -3459,6 +3666,8 @@
       gameOver: false,
       ending: null,
       policies: { ...content.defaultPolicies() },
+      policyTargets: { ...content.defaultPolicies() },
+      policyPlans: {},
       policyLocks: {},
       laws: { ...content.defaultLaws() },
       lawCooldowns: {},
@@ -3585,7 +3794,7 @@
     };
   }
   function normalizeState(state, content) {
-    state.schemaVersion = 6;
+    state.schemaVersion = 7;
     state.treasury = Math.max(-100, Number.isFinite(state.treasury) ? state.treasury : 0);
     state.debt = Math.max(0, Number.isFinite(state.debt) ? state.debt : 0);
     state.politicalCapital = clamp(state.politicalCapital, 0, 100);
@@ -3616,6 +3825,43 @@
     if (!state.policies) state.policies = {};
     for (const policy of content.policies) {
       if (!isFiniteNumber(state.policies[policy.key])) state.policies[policy.key] = policy.defaultValue;
+      state.policies[policy.key] = clamp(state.policies[policy.key], policy.min, policy.max);
+    }
+    for (const key of Object.keys(state.policies)) {
+      if (!content.policyMap[key]) delete state.policies[key];
+    }
+    if (!state.policyTargets || typeof state.policyTargets !== "object") state.policyTargets = {};
+    for (const policy of content.policies) {
+      const target = state.policyTargets[policy.key];
+      state.policyTargets[policy.key] = isFiniteNumber(target) ? clamp(target, policy.min, policy.max) : state.policies[policy.key];
+    }
+    for (const key of Object.keys(state.policyTargets)) {
+      if (!content.policyMap[key]) delete state.policyTargets[key];
+    }
+    if (!state.policyPlans || typeof state.policyPlans !== "object") state.policyPlans = {};
+    for (const [key, raw] of Object.entries(state.policyPlans)) {
+      const p = raw;
+      const def = content.policyMap[key];
+      const from = Number(p?.from);
+      const to = Number(p?.to);
+      const remaining = Number(p?.remaining);
+      const valid = !!def && p && (p.phase === "review" || p.phase === "phasein") && Number.isFinite(from) && Number.isFinite(to) && Number.isFinite(remaining) && remaining > 0;
+      if (!valid) {
+        delete state.policyPlans[key];
+        state.policyTargets[key] = state.policies[key];
+        continue;
+      }
+      const plan = state.policyPlans[key];
+      plan.key = key;
+      plan.name = typeof plan.name === "string" && plan.name ? plan.name : def.title;
+      plan.from = clamp(from, def.min, def.max);
+      plan.to = clamp(to, def.min, def.max);
+      plan.remaining = Math.floor(remaining);
+      plan.reviewTotal = Math.max(1, Math.floor(Number(plan.reviewTotal) || 1));
+      plan.phaseTotal = Math.max(1, Math.floor(Number(plan.phaseTotal) || 1));
+      plan.cost = Math.max(0, Number(plan.cost) || 0);
+      plan.passChance = clamp(Number(plan.passChance) || 0.5, 0, 1);
+      plan.submittedTurn = Number.isFinite(plan.submittedTurn) ? plan.submittedTurn : state.turn;
     }
     if (!state.policyLocks || typeof state.policyLocks !== "object") state.policyLocks = {};
     for (const key of Object.keys(state.policyLocks)) {
@@ -3887,8 +4133,7 @@
     legacy.logs = legacyLogs;
     legacy.logSeq = legacyLogs.length;
     const migratedV5 = legacy;
-    normalizeState(migratedV5, content);
-    const finalState = migrateV5ToV6(migratedV5, content);
+    const finalState = migrateV5ToV6(legacy, content);
     try {
       const snap = selectSnapshot(finalState, content);
       for (const k of Object.keys(finalState.groups)) {
@@ -3916,9 +4161,54 @@
     }
     return finalState;
   }
-  function migrateV5ToV6(rawV5State, content) {
-    const legacy = cloneRecord(rawV5State);
-    legacy.schemaVersion = 6;
+  function convertPoliciesToV7(legacy, content) {
+    const old = legacy.policies && typeof legacy.policies === "object" ? legacy.policies : {};
+    const num = (v, fallback) => isFiniteNumber2(v) ? v : fallback;
+    const clamp2 = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const tax = clamp2(num(old.tax, 18), 5, 45);
+    const denom = Math.max(tax + 5, 5);
+    const pctOfBudget = (v) => Math.max(0, v) / denom * 100;
+    const pub = Math.max(0, num(old.publicInvestment, 1.5));
+    const agRatio = clamp2(num(old.investmentAg, 45), 0, 100) / 100;
+    const policies = {
+      tax,
+      admin: pctOfBudget(3.6),
+      education: pctOfBudget(Math.max(0, num(old.education, 2))),
+      research: pctOfBudget(0.6),
+      health: pctOfBudget(0.5),
+      welfare: pctOfBudget(Math.max(0, num(old.welfare, 1.5))),
+      infrastructure: pctOfBudget(Math.max(0, num(old.infrastructure, 1.5))),
+      agriInvestment: pctOfBudget(pub * agRatio),
+      industrialInvestment: pctOfBudget(pub * (1 - agRatio)),
+      order: pctOfBudget(0.3)
+    };
+    for (let pass = 0; pass < 3; pass++) {
+      let total = 0;
+      for (const def of content.policies) {
+        if (def.key === "tax") continue;
+        const safe = clamp2(Number(policies[def.key] ?? def.defaultValue) || 0, def.min, def.max);
+        policies[def.key] = safe;
+        total += safe;
+      }
+      if (total <= 100 + 1e-6) break;
+      const scale = 100 / total;
+      for (const def of content.policies) {
+        if (def.key === "tax") continue;
+        policies[def.key] = Math.max(0, (policies[def.key] ?? 0) * scale);
+      }
+    }
+    for (const def of content.policies) {
+      const value = clamp2(Number(policies[def.key] ?? def.defaultValue) || 0, def.min, def.max);
+      policies[def.key] = Number(value.toFixed(4));
+    }
+    legacy.policies = policies;
+    legacy.policyTargets = { ...policies };
+    legacy.policyPlans = {};
+  }
+  function migrateV6ToV7(rawV6State, content) {
+    const legacy = cloneRecord(rawV6State);
+    legacy.schemaVersion = 7;
+    convertPoliciesToV7(legacy, content);
     if (!Array.isArray(legacy.reports)) legacy.reports = [];
     if (!("pendingReport" in legacy)) legacy.pendingReport = null;
     if (!("reportBaseline" in legacy)) legacy.reportBaseline = null;
@@ -3927,6 +4217,16 @@
     const state = legacy;
     normalizeState(state, content);
     return state;
+  }
+  function migrateV5ToV6(rawV5State, content) {
+    const legacy = cloneRecord(rawV5State);
+    legacy.schemaVersion = 6;
+    if (!Array.isArray(legacy.reports)) legacy.reports = [];
+    if (!("pendingReport" in legacy)) legacy.pendingReport = null;
+    if (!("reportBaseline" in legacy)) legacy.reportBaseline = null;
+    if (!("activePromise" in legacy)) legacy.activePromise = null;
+    if (!Array.isArray(legacy.promiseHistory)) legacy.promiseHistory = [];
+    return migrateV6ToV7(legacy, content);
   }
   function migrateV4ToV5(rawV4State, content) {
     return upgradeLegacyState(rawV4State, content);
@@ -3940,7 +4240,7 @@
   // src/persistence/reconcile.ts
   function reconcileState(state, content) {
     const warnings = [];
-    if (state.schemaVersion !== 6) state.schemaVersion = 6;
+    if (state.schemaVersion !== 7) state.schemaVersion = 7;
     if (!Array.isArray(state.techs)) state.techs = [];
     const keptTechs = state.techs.filter((id) => Boolean(content.getTech(id)));
     if (keptTechs.length !== state.techs.length) {
@@ -4009,6 +4309,16 @@
         warnings.push("未完成的改革引用了已不存在的内容，已取消。");
         state.pendingReform = null;
       }
+    }
+    if (state.policyPlans && typeof state.policyPlans === "object") {
+      for (const key of Object.keys(state.policyPlans)) {
+        if (!content.getPolicy(key)) {
+          delete state.policyPlans[key];
+          warnings.push(`已取消引用未知预算项的待决政策：${key}`);
+        }
+      }
+    } else {
+      state.policyPlans = {};
     }
     if (state.policyLocks && typeof state.policyLocks === "object") {
       for (const key of Object.keys(state.policyLocks)) {
@@ -4084,23 +4394,33 @@
     return first ? { id: first.id, version: first.version } : { id: "unknown", version: "0.0.0" };
   }
   function createSaveRepository(storage, content) {
-    const writeV6 = (state) => {
-      storage.setItem(SAVE_KEY_V6, JSON.stringify(buildEnvelope(state, contentRef(content))));
+    const writeV7 = (state) => {
+      storage.setItem(SAVE_KEY_V7, JSON.stringify(buildEnvelope(state, contentRef(content))));
     };
     return {
       load() {
-        const v6 = parseJson(storage.getItem(SAVE_KEY_V6));
-        if (isSaveEnvelope(v6)) {
-          const state = JSON.parse(JSON.stringify(v6.state));
+        const v7 = parseJson(storage.getItem(SAVE_KEY_V7));
+        if (isSaveEnvelope(v7)) {
+          const state = JSON.parse(JSON.stringify(v7.state));
           const warnings = reconcileState(state, content);
           return { state, warnings };
+        }
+        const v6 = parseJson(storage.getItem(SAVE_KEY_V6));
+        if (isLegacyV6Envelope(v6)) {
+          const migrated = migrateV6ToV7(v6.state, content);
+          const warnings = reconcileState(migrated, content);
+          try {
+            writeV7(migrated);
+          } catch {
+          }
+          return { state: migrated, migratedFrom: "v6", warnings };
         }
         const v5 = parseJson(storage.getItem(SAVE_KEY_V5));
         if (isLegacyV5Envelope(v5)) {
           const migrated = migrateV5ToV6(v5.state, content);
           const warnings = reconcileState(migrated, content);
           try {
-            writeV6(migrated);
+            writeV7(migrated);
           } catch {
           }
           return { state: migrated, migratedFrom: "v5", warnings };
@@ -4110,7 +4430,7 @@
           const migrated = migrateV4ToV6(v4.state, content);
           const warnings = reconcileState(migrated, content);
           try {
-            writeV6(migrated);
+            writeV7(migrated);
           } catch {
           }
           return { state: migrated, migratedFrom: "v4", warnings };
@@ -4120,7 +4440,7 @@
           const migrated = migrateV3ToV6(v3, content);
           const warnings = reconcileState(migrated, content);
           try {
-            writeV6(migrated);
+            writeV7(migrated);
           } catch {
           }
           return { state: migrated, migratedFrom: "v3", warnings };
@@ -4128,10 +4448,10 @@
         return null;
       },
       save(state) {
-        writeV6(state);
+        writeV7(state);
       },
       clear() {
-        storage.removeItem(SAVE_KEY_V6);
+        storage.removeItem(SAVE_KEY_V7);
       }
     };
   }
@@ -4159,6 +4479,7 @@
     return hash >>> 0;
   };
   var reformRoll = (seed, turn, kind, key, target) => nextSeed(fnv1a(`${seed}|${turn}|${kind}|${key}|${target}`)) / 4294967296;
+  var policyRoll = (seed, turn, key, target) => nextSeed(fnv1a(`${seed}|${turn}|policy|${key}|${target.toFixed(4)}`)) / 4294967296;
 
   // src/engine/rules/requirements.ts
   function checkRequirements(state, requirements) {
@@ -4225,7 +4546,7 @@
     }
     const debtRatio = state.debt / Math.max(m.gdpNom || m.gdp, 1);
     if (debtRatio > 0.6) {
-      push(debtRatio > 0.9 ? 95 : 84, debtRatio > 0.9 ? "bad" : "warn", "债务压力上升", `债务已达产值 ${fmt(debtRatio * 100, 0)}%，利息挤占公共投资并侵蚀稳定。`, "finance", "调整预算");
+      push(debtRatio > 0.9 ? 95 : 84, debtRatio > 0.9 ? "bad" : "warn", "债务压力上升", `债务已达产值 ${fmt(debtRatio * 100, 0)}%，利息挤占可选预算支出并侵蚀稳定。`, "finance", "调整预算");
     } else if (e.treasuryNet < 0 && state.treasury < 40) {
       push(70, "warn", "财政余量不足", `本季净额 ${fmt(e.treasuryNet)}，国库 ${fmt(state.treasury)}；持续赤字将转入债务并抬高利息。`, "finance", "调整预算");
     }
@@ -4281,6 +4602,7 @@
     "regime.eliteVeto": { label: "精英否决强度" },
     "regime.consensus": { label: "共识门槛" },
     "regime.coupRisk": { label: "政变风险" },
+    "regime.eliteMajorityFloor": { label: "地主与资本家权力下限（%）" },
     "labor.wageMod": { label: "工资份额修正" },
     "labor.orgGrowth": { label: "组织成长修正" },
     "labor.approvalPenalty": { label: "劳动者支持惩罚" },
@@ -4547,9 +4869,12 @@
 
   // src/engine/systems/tech.ts
   function techPointGain(state, rules) {
-    const eduPart = (state.education / 14 + state.policies.education * 0.5) * rules.education.tpMult;
-    const raw = 2.2 + eduPart + (state.groups.intellectuals?.pop ?? 0) / 25 + rules.tech.tpRate;
-    return Math.max(0.5, raw * rules.research.tpMult + rules.research.tpFlat);
+    const eduShare = Math.max(0, state.policies.education ?? 0);
+    const researchShare = Math.max(0, state.policies.research ?? 0);
+    const eduPart = (state.education / 70 + eduShare * 0.034) * rules.education.tpMult;
+    const intelPart = 0.77 * Math.sqrt(Math.max(0, state.groups.intellectuals?.pop ?? 0) / 200);
+    const raw = 0.34 + eduPart + intelPart + researchShare * 0.1 + rules.tech.tpRate * 0.17;
+    return Math.max(0.2, raw * rules.research.tpMult + rules.research.tpFlat);
   }
   function researchTech(state, techId, content) {
     const def = content.getTech(techId);
@@ -5176,6 +5501,90 @@
     return { ok: true };
   }
 
+  // src/engine/systems/policies.ts
+  function policyKind(def) {
+    return def.category ?? (def.key === "tax" ? "tax" : "budget");
+  }
+  function policyChangeCost(def, from, to, rules) {
+    const span = Math.max(def.max - def.min, 1);
+    const ratio = Math.min(1, Math.abs(to - from) / span);
+    return Math.max(1, Math.round((2 + 9 * ratio) * rules.regime.reformCostMult));
+  }
+  function policyPassChance(state, def, from, to) {
+    const span = Math.max(def.max - def.min, 1);
+    const ratio = Math.min(1, Math.abs(to - from) / span);
+    return clamp(0.25 + state.admin / 250 + state.legitimacy / 300 + state.stability / 600 - 0.35 * ratio, 0.1, 0.9);
+  }
+  function policyReviewQuarters(def, rules) {
+    return clamp(Math.round((def.reviewQuarters ?? 2) + rules.regime.reformDurationMod), 1, 4);
+  }
+  function policyPhaseQuarters(def, from, to) {
+    const span = Math.max(def.max - def.min, 1);
+    const ratio = Math.min(1, Math.abs(to - from) / span);
+    return clamp(Math.round((def.phaseQuarters ?? 3) + 4 * ratio), 2, 6);
+  }
+  function budgetTargetSum(state, content, overrides = {}) {
+    return content.policies.reduce((sum, def) => {
+      if (policyKind(def) !== "budget") return sum;
+      const value = overrides[def.key] ?? state.policyTargets?.[def.key] ?? state.policies[def.key] ?? def.defaultValue;
+      return sum + Math.max(0, Number(value) || 0);
+    }, 0);
+  }
+  function processPolicyPlans(state, content) {
+    if (!state.policyPlans) return;
+    for (const key of Object.keys(state.policyPlans)) {
+      const plan = state.policyPlans[key];
+      const def = content.getPolicy(key);
+      if (!def) {
+        delete state.policyPlans[key];
+        continue;
+      }
+      plan.remaining -= 1;
+      if (plan.phase === "review") {
+        if (plan.remaining > 0) continue;
+        const roll = policyRoll(state.seed, state.turn, key, plan.to);
+        if (roll < plan.passChance) {
+          plan.phase = "phasein";
+          plan.remaining = plan.phaseTotal;
+          addLog(state, `《${plan.name}》调整通过审议，将用 ${plan.phaseTotal} 季逐步生效。`, "good", {
+            title: `政策审议通过 · ${plan.name}`,
+            category: "fiscal",
+            details: [
+              `现行 ${fmt(plan.from, 1)} → 目标 ${fmt(plan.to, 1)}${def.unit}`,
+              `通过概率 ${Math.round(plan.passChance * 100)}%，判定值 ${fmt(roll, 2)}`,
+              `已耗政治资本 ${plan.cost}；过渡期间政策从原值向目标值平滑移动`
+            ]
+          });
+        } else {
+          addLog(state, `《${plan.name}》调整未获通过，政策维持 ${fmt(plan.from, 1)}${def.unit}。`, "important", {
+            title: `政策调整未通过 · ${plan.name}`,
+            category: "fiscal",
+            details: [
+              `拟调至 ${fmt(plan.to, 1)}${def.unit}；通过概率 ${Math.round(plan.passChance * 100)}%，判定值 ${fmt(roll, 2)}`,
+              `已扣政治资本 ${plan.cost} 不退还；本季起可重新提交`
+            ]
+          });
+          delete state.policyPlans[key];
+          state.policyTargets[key] = state.policies[key];
+        }
+      } else {
+        const total = Math.max(1, plan.phaseTotal);
+        const progress = clamp((total - plan.remaining) / total, 0, 1);
+        state.policies[key] = plan.remaining <= 0 ? plan.to : plan.from + (plan.to - plan.from) * progress;
+        if (plan.remaining <= 0) {
+          state.policies[key] = plan.to;
+          state.policyTargets[key] = plan.to;
+          delete state.policyPlans[key];
+          addLog(state, `《${plan.name}》调整已完全生效：${fmt(plan.to, 1)}${def.unit}。`, "good", {
+            title: `政策生效 · ${plan.name}`,
+            category: "fiscal",
+            details: [`过渡 ${plan.phaseTotal} 季完成；现行值 ${fmt(plan.to, 1)}${def.unit}`]
+          });
+        }
+      }
+    }
+  }
+
   // src/engine/systems/advance.ts
   var WELFARE_BIAS = {
     farmLaborers: 1,
@@ -5216,6 +5625,11 @@
     const ind = state.sectors[indId];
     const agRel = getActiveRelation(state, agId, content);
     const indRel = getActiveRelation(state, indId, content);
+    const eduShare = Math.max(0, state.policies.education ?? 0);
+    const researchShare = Math.max(0, state.policies.research ?? 0);
+    const healthShare = Math.max(0, state.policies.health ?? 0);
+    const orderShare = Math.max(0, state.policies.order ?? 0);
+    const welfareLevel = Math.max(0, state.policies.welfare ?? 0) * 0.22;
     const startYear = state.year;
     const startQuarter = state.quarter;
     ag.stock = clamp(ag.stock + e.agOutput - e.foodDemand, 0, 90);
@@ -5227,19 +5641,19 @@
     ag.capital += (e.privateA + e.publicA) * e.investmentRealization * 7e-3;
     ind.capital += (e.privateI + e.publicI) * e.investmentRealization * 9e-3;
     ag.tech = clamp(
-      ag.tech + (0.015 + state.policies.education * 45e-4 + state.education * 6e-4 + Math.max(0, e.fitA.value - 0.78) * 0.05) * agRel.innovation * clamp(e.fitA.value, 0.45, 1) * rules.research.techGainA,
+      ag.tech + (0.015 + eduShare * 1e-3 + researchShare * 2e-3 + state.education * 6e-4 + Math.max(0, e.fitA.value - 0.78) * 0.05) * agRel.innovation * clamp(e.fitA.value, 0.45, 1) * rules.research.techGainA,
       1,
       130
     );
     ind.tech = clamp(
-      ind.tech + (0.019 + state.policies.education * 5e-3 + state.education * 6e-4 + Math.max(0, e.fitI.value - 0.78) * 0.055) * indRel.innovation * clamp(e.fitI.value, 0.45, 1) * rules.research.techGainI,
+      ind.tech + (0.019 + eduShare * 12e-4 + researchShare * 25e-4 + state.education * 6e-4 + Math.max(0, e.fitI.value - 0.78) * 0.055) * indRel.innovation * clamp(e.fitI.value, 0.45, 1) * rules.research.techGainI,
       1,
       130
     );
     const intelPop = state.groups.intellectuals?.pop ?? 0;
     state.education = clamp(
       state.education + clamp(
-        ((state.policies.education - 1.2) * 0.07 + intelPop / 200 * 0.035) * rules.education.growthMult - state.education * 8e-4,
+        ((eduShare * 0.25 - 1.2) * 0.07 + intelPop / 200 * 0.035) * rules.education.growthMult - state.education * 8e-4,
         -0.25,
         0.45
       ),
@@ -5247,11 +5661,12 @@
       100
     );
     state.infrastructure = clamp(
-      state.infrastructure + state.policies.infrastructure * 0.06 + state.policies.publicInvestment * 0.01 + (state.railLevel ?? 0) * 4e-3 - state.infrastructure * 15e-4,
+      state.infrastructure + state.policies.infrastructure * 0.011 + (state.policies.agriInvestment + state.policies.industrialInvestment) * 14e-4 + (state.railLevel ?? 0) * 4e-3 - state.infrastructure * 15e-4,
       0,
       100
     );
-    const adminTarget = 20 + state.education * 0.6 + state.policies.education * 4;
+    const adminFundingFactor = Math.min(1, e.adminFundingPct / 3.5);
+    const adminTarget = 8 + (12 + state.education * 0.6 + eduShare * 1) * adminFundingFactor + e.adminFundingPct * 1;
     state.admin = clamp(
       state.admin + (adminTarget - state.admin) * 0.015 * rules.admin.growth - (indRel.adminDrag ?? 0),
       0,
@@ -5269,9 +5684,9 @@
       state.treasury -= repay;
     }
     const naturalRate = clamp(
-      7e-4 + (e.living - 100) * 2e-5 + (state.education - 30) * 5e-6 - (1 - e.foodAccess) * 4e-3,
+      7e-4 + (e.living - 100) * 2e-5 + (state.education - 30) * 5e-6 - (1 - e.foodAccess) * 4e-3 + healthShare * 12e-5,
       -15e-4,
-      24e-4
+      32e-4
     );
     const popBefore = Object.values(state.groups).reduce((s, g) => s + g.pop, 0);
     Object.keys(state.groups).forEach((k) => {
@@ -5303,7 +5718,7 @@
       const representation = (prePowers[k] - popShare) * 0.18;
       const taxMult2 = rules.tax.groupMult[k] ?? 1;
       const welfareBias = WELFARE_BIAS[k] ?? 0;
-      let target = 50 + growth * 2.4 + level + preference + representation - Math.max(0, state.policies.tax - 15) * 0.35 * taxMult2 + state.policies.welfare * welfareBias * rules.welfare.mult;
+      let target = 50 + growth * 2.4 + level + preference + representation - Math.max(0, state.policies.tax - 15) * 0.35 * taxMult2 + welfareLevel * welfareBias * rules.welfare.mult + healthShare * 0.18 - Math.max(0, orderShare - 6) * 0.7;
       target -= (1 - e.foodAccess) * 50 + (1 - e.goodsAccess) * 22 + e.unemployment[k] * 55;
       if (k === "workers" || k === "farmLaborers") target -= rules.labor.approvalPenalty;
       if (k === "capitalists" || k === "landlords") {
@@ -5314,7 +5729,7 @@
       group.approval = clamp(group.approval + (clamp(target, 0, 100) - group.approval) * 0.16, 0, 100);
       const repressionRad = rules.regime.repression * 2.5 + (k === "workers" || k === "farmLaborers" ? rules.regime.repression * 2 : 0);
       const radTarget = clamp(
-        Math.max(0, 50 - group.approval) * 1.7 + Math.max(0, -preference) * 0.22 + e.unemployment[k] * 55 + (1 - e.foodAccess) * 35 - state.policies.welfare * (k === "farmLaborers" || k === "workers" ? 1.8 : 0.2) * rules.welfare.mult + rules.expression.radicalMod + repressionRad,
+        Math.max(0, 50 - group.approval) * 1.7 + Math.max(0, -preference) * 0.22 + e.unemployment[k] * 55 + (1 - e.foodAccess) * 35 - welfareLevel * (k === "farmLaborers" || k === "workers" ? 1.8 : 0.2) * rules.welfare.mult - healthShare * 0.16 - orderShare * 0.55 + Math.max(0, orderShare - 6) * 1.2 + rules.expression.radicalMod + repressionRad,
         0,
         100
       );
@@ -5373,7 +5788,7 @@
       backMigration = b1 + b2;
     }
     let toPetty = 0;
-    if (state.education >= 30 && state.groups.workers.pop > newCaps[indId] * 0.9 && state.policies.infrastructure >= 1.5) {
+    if (state.education >= 30 && state.groups.workers.pop > newCaps[indId] * 0.9 && state.policies.infrastructure >= 6) {
       toPetty = move("workers", "pettyBourgeois", state.groups.workers.pop * 8e-4);
     } else if (state.groups.pettyBourgeois.radicalism > 30 && rawVacancy > 10) {
       const back = move("pettyBourgeois", "workers", state.groups.pettyBourgeois.pop * 8e-4);
@@ -5409,7 +5824,7 @@
     const mismatch = (1 - e.fitA.value) * 28 + (1 - e.fitI.value) * 32;
     const coupPenalty = rules.regime.coupRisk * Math.max(0, 50 - eliteApprovalAvg) * 0.45;
     const repressionBonus = rules.regime.repression * 3.5;
-    const targetStability = 47 + weightedApproval * 0.35 - weightedRad * 0.25 - popUnrestAvg * 16 - (1 - e.foodAccess) * 25 - (1 - e.goodsAccess) * 12 - fiscalStrain - mismatch - coupPenalty + state.policies.welfare * 0.3 * rules.welfare.mult + rules.welfare.stabilityBonus + rules.admin.stabilityBonus + rules.expression.stabilityBonus + rules.regime.stabilityBonus + repressionBonus;
+    const targetStability = 47 + weightedApproval * 0.35 - weightedRad * 0.25 - popUnrestAvg * 16 - (1 - e.foodAccess) * 25 - (1 - e.goodsAccess) * 12 - fiscalStrain - mismatch - coupPenalty + welfareLevel * 0.3 * rules.welfare.mult + healthShare * 0.12 + orderShare * 0.18 + rules.welfare.stabilityBonus + rules.admin.stabilityBonus + rules.expression.stabilityBonus + rules.regime.stabilityBonus + repressionBonus;
     state.stability = clamp(state.stability + (clamp(targetStability, 0, 100) - state.stability) * 0.18, 0, 100);
     state.legitimacy = clamp((weightedApproval * 0.65 + state.stability * 0.35) * rules.regime.legitimacyMult, 0, 100);
     const pcGain = 1.4 + state.admin / 50 + state.legitimacy / 80;
@@ -5422,7 +5837,7 @@
         `人均 GDP ${fmt(e.gdp * 100 / Math.max(totalPopForRep, 1), 1)} 元/年；CPI ${fmt(e.cpi, 2)}；民生指数 ${fmt(e.living)}`,
         `粮价 ${fmt(ag.price, 2)}、库存 ${fmt(ag.stock)}；工业品价格 ${fmt(ind.price, 2)}、库存 ${fmt(ind.stock)}`,
         `粮食满足率 ${Math.round(e.foodAccess * 100)}%；工业品满足率 ${Math.round(e.goodsAccess * 100)}%；投资落地 ${Math.round(e.investmentRealization * 100)}%`,
-        `税收 ${fmt(e.taxRevenue)}（含财产税 ${fmt(e.wealthTaxRevenue)}、奢侈税 ${fmt(e.luxuryTaxRevenue)}）+ 国营上缴 ${fmt(e.stateProfit)}；支出 ${fmt(e.expenses)}（行政 ${fmt(e.spending.admin)}、教育 ${fmt(e.spending.education)}、福利 ${fmt(e.spending.welfare)}、基建 ${fmt(e.spending.infrastructure)}、公共投资 ${fmt(e.spending.publicInvestment)}、利息 ${fmt(e.spending.interest)}）`,
+        `税收 ${fmt(e.taxRevenue)}（含财产税 ${fmt(e.wealthTaxRevenue)}、奢侈税 ${fmt(e.luxuryTaxRevenue)}）+ 国营上缴 ${fmt(e.stateProfit)}；总预算 ${fmt(e.totalBudget)}，支出 ${fmt(e.expenses)}（付息 ${fmt(e.spending.interest)}、行政 ${fmt(e.spending.admin)}、教育 ${fmt(e.spending.education)}、科研 ${fmt(e.spending.research)}、卫生 ${fmt(e.spending.health)}、福利 ${fmt(e.spending.welfare)}、基建 ${fmt(e.spending.infrastructure)}、农业投资 ${fmt(e.spending.agriInvestment)}、工业投资 ${fmt(e.spending.industrialInvestment)}、公共秩序 ${fmt(e.spending.order)}），结余 ${fmt(e.unallocatedBudget)}`,
         `出口需求 ${fmt(e.exports)}；家庭工业品需求 ${fmt(e.householdGoods)}；投资品需求 ${fmt(e.investmentGoods)}`,
         `国库 ${fmt(state.treasury)}；债务 ${fmt(state.debt)}；政治资本 +${fmt(pcGain, 1)}；合法性与稳定已更新`
       ],
@@ -5455,6 +5870,7 @@
       state.pendingReform.remaining--;
       if (state.pendingReform.remaining <= 0) completeReform(state, content);
     }
+    processPolicyPlans(state, content);
     const settled = settleSnapshot(state, content, prev, prev.gdp);
     const endE = settled.economy;
     const endMetrics = settled.metrics;
@@ -5600,12 +6016,39 @@
     const def = content.getPolicy(key);
     if (!def) return { ok: false, reason: "not_found" };
     if (state.policyLocks?.[key]) return { ok: false, reason: "policy_locked" };
+    if (state.policyPlans?.[key]) return { ok: false, reason: "pending_policy" };
     const raw = Number(value);
     if (!Number.isFinite(raw)) return { ok: false, reason: "not_found" };
     const clamped = Math.max(def.min, Math.min(def.max, raw));
-    const snapped = def.min + Math.round((clamped - def.min) / def.step) * def.step;
-    state.policies[key] = Number(snapped.toFixed(4));
-    return { ok: true };
+    const snapped = Number((def.min + Math.round((clamped - def.min) / def.step) * def.step).toFixed(4));
+    const current = state.policyTargets?.[key] ?? state.policies[key] ?? def.defaultValue;
+    if (Math.abs(snapped - current) < 1e-9) return { ok: false, reason: "same_as_target" };
+    if (policyKind(def) === "budget" && budgetTargetSum(state, content, { [key]: snapped }) > 100 + 1e-6) {
+      return { ok: false, reason: "budget_exceeded" };
+    }
+    const rules = resolveRules(state, content);
+    const cost = policyChangeCost(def, current, snapped, rules);
+    if (state.politicalCapital < cost) return { ok: false, reason: "insufficient_capital" };
+    state.politicalCapital = Math.max(0, state.politicalCapital - cost);
+    if (!state.policyTargets) state.policyTargets = {};
+    if (!state.policyPlans) state.policyPlans = {};
+    state.policyTargets[key] = snapped;
+    const reviewTotal = policyReviewQuarters(def, rules);
+    const phaseTotal = policyPhaseQuarters(def, current, snapped);
+    state.policyPlans[key] = {
+      key,
+      name: def.title,
+      from: state.policies[key] ?? def.defaultValue,
+      to: snapped,
+      phase: "review",
+      remaining: reviewTotal,
+      reviewTotal,
+      phaseTotal,
+      cost,
+      passChance: policyPassChance(state, def, current, snapped),
+      submittedTurn: state.turn
+    };
+    return { ok: true, notifications: [`已提交《${def.title}》调整，扣除政治资本 ${cost}`] };
   }
   function commandSetPolicyLock(state, key, locked, content) {
     const def = content.getPolicy(key);
@@ -5841,9 +6284,8 @@
     const map = { farmLaborers: 1.35, peasants: 1.25, landlords: 0.85, workers: 0.9, pettyBourgeois: 0.85, intellectuals: 0.7, capitalists: 0.7 };
     return map[id] ?? 1;
   }
-  function collectionRate(state, snapshot) {
-    const rules = snapshot.rules;
-    return Math.min(1.25, Math.max(0.45, 0.75 + state.admin / 200 + rules.tax.collectionMod + rules.tech.collection)) * rules.tax.collectionMul;
+  function collectionRate(_state, snapshot) {
+    return snapshot.economy.collection;
   }
   function agricultureShare(id, state, content, rules) {
     const { agId } = getCoreSectorIds(content);
@@ -5990,14 +6432,18 @@
           { label: "当前政治资本", value: P2(state.politicalCapital, 0) },
           { label: "每季增量", value: P2(1.4 + state.admin / 50 + state.legitimacy / 80, 2) },
           { label: "合法性", value: P2(state.legitimacy, 1) },
-          { label: "行政", value: P2(state.admin, 1), note: `行政每季趋向目标 ${P2(20 + state.education * 0.6 + state.policies.education * 4, 1)}` }
+          { label: "行政", value: P2(state.admin, 1), note: `行政每季趋向目标 ${P2(8 + (12 + state.education * 0.6 + (state.policies.education ?? 0) * 1) * Math.min(1, e.adminFundingPct / 3.5) + e.adminFundingPct, 1)}` }
         ]);
       case "kpi:techPoints":
         const gain = techPointGain(state, rules);
-        return make(key, "科技点", P2(state.techPoints, 0), "点", "每季 =（2.2 +（教育 ÷ 14 + 教育支出 × 0.5）× 教育倍率 + 知识分子 ÷ 25 + 节点加成）× 科研倍率 + 科研固定加成", "科技点由教育、知识分子与科研制度共同产生。", [
-          { label: "教育贡献", value: P2((state.education / 14 + state.policies.education * 0.5) * rules.education.tpMult, 2) },
-          { label: "知识分子贡献", value: P2((state.groups.intellectuals?.pop ?? 0) / 25, 2) },
-          { label: "科技/科研修正", value: P2(2.2 + rules.tech.tpRate, 2) },
+        const eduPart = (state.education / 70 + (state.policies.education ?? 0) * 0.034) * rules.education.tpMult;
+        const intelPart = 0.77 * Math.sqrt((state.groups.intellectuals?.pop ?? 0) / 200);
+        const researchPart = (state.policies.research ?? 0) * 0.1;
+        return make(key, "科技点", P2(state.techPoints, 0), "点", "每季 =（0.34 +（教育 ÷ 70 + 教育占比 × 0.034）× 教育倍率 + 0.77 × √（知识分子 ÷ 200）+ 科研占比 × 0.10 + 科技加成 × 0.17）× 科研倍率 + 科研固定加成", "科技产出随教育、科研预算和知识分子增长而边际递减；2.7 起整体放慢，高阶层科技成本更高。", [
+          { label: "教育贡献", value: P2(eduPart, 2), note: `教育 ${P2(state.education, 1)}，教育占总预算 ${P2(state.policies.education ?? 0, 1)}%` },
+          { label: "知识分子贡献", value: P2(intelPart, 2), note: `知识分子 ${P2(state.groups.intellectuals?.pop ?? 0, 0)} 万，按平方根递减` },
+          { label: "科研预算贡献", value: P2(researchPart, 2), note: `科研占总预算 ${P2(state.policies.research ?? 0, 1)}%` },
+          { label: "基础与科技加成", value: P2(0.34 + rules.tech.tpRate * 0.17, 2), note: `科技点修正 +${P2(rules.tech.tpRate, 2)}` },
           { label: "科研制度倍率", value: `×${P2(rules.research.tpMult, 2)}` },
           { label: "每季合计", value: P2(gain, 2) }
         ]);
@@ -6130,7 +6576,7 @@
         return make(key, "工业品市场", `满足率 ${pct(e.goodsAccess)}`, "", "总需求 = 家庭消费 + 维护 + 投资 + 出口；满足率 =（产出 + 库存）÷ 需求", "工业品需求来自家庭消费、设备维护、投资与出口；短缺让投资打折落地。", [
           { label: "家庭消费", value: P2(e.householdGoods), note: "Σ 税后可支配收入 × 消费倾向 ÷ 工业品价格" },
           { label: "维护需求", value: P2(e.maintenanceGoods) },
-          { label: "投资需求", value: P2(e.investmentGoods), note: "（私人投资 + 公共投资 + 基建×55%）÷ 工业品价格" },
+          { label: "投资需求", value: P2(e.investmentGoods), note: "（私人投资 + 农业/工业投资 + 基建×55%）÷ 工业品价格" },
           { label: "出口需求", value: P2(e.exports), note: "工业潜在产出 × 4.5% ×（1 + 出口加成）×（1 + 铁路×3%）" },
           { label: "总需求", value: P2(e.goodsDemand) },
           { label: "实际产出", value: P2(e.indOutput) },
@@ -6161,14 +6607,20 @@
           { label: "合计", value: P2(e.stateProfit) }
         ]);
       case "fin:expenses":
-        return make(key, "财政支出", P2(e.expenses), "百万元", "教育 + 福利 + 基建 + 公共投资（均占名义 GDP 比例）+ 行政固定成本 + 债务利息", "支出绝大部分随名义 GDP 自动浮动；债务利息按余额 1.5%/季计。", [
-          { label: "教育支出", value: P2(e.spending.education), note: `占 GDP ${state.policies.education}%` },
-          { label: "社会福利", value: P2(e.spending.welfare), note: `占 GDP ${state.policies.welfare}%` },
-          { label: "基础设施", value: P2(e.spending.infrastructure), note: `占 GDP ${state.policies.infrastructure}%` },
-          { label: "公共产业投资", value: P2(e.spending.publicInvestment), note: `占 GDP ${state.policies.publicInvestment}%，投向农业 ${state.policies.investmentAg}%` },
-          { label: "行政固定支出", value: P2(e.spending.admin), note: `名义 GDP × 5% × 行政成本乘数 ${P2(rules.admin.costMult, 2)}` },
-          { label: "债务利息", value: P2(e.spending.interest), note: "债务 × 1.5%/季" },
-          { label: "合计", value: P2(e.expenses) }
+        return make(key, "财政支出", P2(e.expenses), "百万元", "法定债务付息 + 各预算项支出；总预算 = 名义 GDP × 税率 + 国营上缴，各项占总预算比例之和不足 100% 时留存国库", "总预算先付息，再按九类支出占总预算比例分配；过渡期超额时按比例压缩。", [
+          { label: "法定总预算", value: P2(e.totalBudget), note: `名义 GDP × ${state.policies.tax}% + 国营上缴 ${P2(e.stateProfit)}` },
+          { label: "债务利息", value: P2(e.spending.interest), note: "法定优先项：债务 × 1.5%/季" },
+          { label: "行政与治理", value: P2(e.spending.admin), note: `占总预算 ${state.policies.admin}%` },
+          { label: "教育", value: P2(e.spending.education), note: `占总预算 ${state.policies.education}%` },
+          { label: "科研", value: P2(e.spending.research), note: `占总预算 ${state.policies.research}%` },
+          { label: "公共卫生", value: P2(e.spending.health), note: `占总预算 ${state.policies.health}%` },
+          { label: "社会福利", value: P2(e.spending.welfare), note: `占总预算 ${state.policies.welfare}%` },
+          { label: "基础设施", value: P2(e.spending.infrastructure), note: `占总预算 ${state.policies.infrastructure}%` },
+          { label: "农业投资", value: P2(e.spending.agriInvestment), note: `占总预算 ${state.policies.agriInvestment}%` },
+          { label: "工业投资", value: P2(e.spending.industrialInvestment), note: `占总预算 ${state.policies.industrialInvestment}%` },
+          { label: "公共秩序", value: P2(e.spending.order), note: `占总预算 ${state.policies.order}%` },
+          { label: "预算结余", value: P2(e.unallocatedBudget), note: "未分配预算留存国库" },
+          { label: "合计支出", value: P2(e.expenses) }
         ]);
       case "fin:treasuryNet":
         return make(key, "财政净额", P2(e.treasuryNet), "百万元", "税收收入 + 国营上缴 − 财政支出", "正数增加国库；负数先耗尽国库再自动转为债务。", [
@@ -6185,12 +6637,12 @@
           { label: "本季净额", value: P2(e.treasuryNet), note: state.treasury > 180 ? "国库超 180，优先偿债" : "暂不偿债" }
         ]);
       case "fin:collection":
-        return make(key, "税收征收效率", P2(collectionRate(state, snapshot), 2), "倍率", "clamp(0.75 + 行政 ÷ 200 + 税制修正 + 科技征收修正, 0.45, 1.25) × 税制征收乘数", "征收效率直接乘在所得税与财产税上；行政能力与制度决定漏损。", [
-          { label: "基础征收率", value: "0.75" },
-          { label: "行政加成", value: P2(state.admin / 200, 3), note: `行政 ${P2(state.admin, 1)}` },
+        return make(key, "税收征收效率", P2(collectionRate(state, snapshot), 2), "倍率", "clamp(0.70 + 行政 ÷ 220 + 行政资金占 GDP × 0.025 + 税制/科技修正, 0.45, 1.25) × 税制征收乘数", "征收效率直接乘在所得税与财产税上；行政能力、行政预算资金与制度决定漏损。", [
+          { label: "基础征收率", value: "0.70" },
+          { label: "行政加成", value: P2(state.admin / 220, 3), note: `行政 ${P2(state.admin, 1)}` },
+          { label: "行政资金加成", value: P2(e.adminFundingPct * 0.025, 3), note: `有效行政资金占名义 GDP ${P2(e.adminFundingPct, 2)}%` },
           { label: "税制修正", value: P2(rules.tax.collectionMod, 3), note: content.getLaw("tax", state.laws.tax)?.name ?? "—" },
           { label: "科技征收修正", value: P2(rules.tech.collection, 3) },
-          { label: "征收乘数", value: `×${P2(rules.tax.collectionMul, 2)}` },
           { label: "最终效率", value: P2(collectionRate(state, snapshot), 2) }
         ]);
       // 科技
@@ -6213,34 +6665,50 @@
         const val = state.policies[policyKey] ?? def.defaultValue;
         const eMap = {
           tax: [
-            { label: "所得税税率", value: `${val}%`, note: "按人群倍率与征收效率乘算" },
-            { label: "预计税收", value: P2(e.taxRevenue) },
-            { label: "当前征收效率", value: P2(collectionRate(state, snapshot), 2) }
+            { label: "所得税税率", value: `${val}%`, note: "按人群倍率与征收效率乘算；同时决定总预算规模" },
+            { label: "法定总预算", value: P2(e.totalBudget), note: "名义 GDP × 税率 + 国营上缴" },
+            { label: "预计税收", value: P2(e.taxRevenue), note: `当前征收效率 ${P2(collectionRate(state, snapshot), 2)}` }
+          ],
+          admin: [
+            { label: "预算占比", value: `${val}%`, note: `支出 ${P2(e.spending.admin)} 百万元` },
+            { label: "有效行政资金", value: `占名义 GDP ${P2(e.adminFundingPct, 2)}%`, note: `行政成本倍率 ×${P2(rules.admin.costMult, 2)}` },
+            { label: "联动", value: "征收效率、行政目标与稳定" }
           ],
           education: [
-            { label: "占名义 GDP", value: `${val}%`, note: `支出 ${P2(e.spending.education)} 百万元` },
-            { label: "教育成长", value: "（教育支出 − 1.2）× 0.07 × 教育制度倍率" },
+            { label: "预算占比", value: `${val}%`, note: `支出 ${P2(e.spending.education)} 百万元` },
+            { label: "联动", value: "教育存量增长、知识分子培养、科技点与行政目标", note: `教育制度倍率 ×${P2(rules.education.growthMult, 2)}` },
             { label: "当前教育", value: P2(state.education, 1) }
           ],
+          research: [
+            { label: "预算占比", value: `${val}%`, note: `支出 ${P2(e.spending.research)} 百万元` },
+            { label: "联动", value: "科技点每 1% 约 +0.10 基础点；提高农业与工业技术扩散", note: `科研制度倍率 ×${P2(rules.research.tpMult, 2)}` }
+          ],
+          health: [
+            { label: "预算占比", value: `${val}%`, note: `支出 ${P2(e.spending.health)} 百万元` },
+            { label: "联动", value: "提高人口自然增长、支持率并压低激进主义" }
+          ],
           welfare: [
-            { label: "占名义 GDP", value: `${val}%`, note: `支出 ${P2(e.spending.welfare)} 百万元` },
+            { label: "预算占比", value: `${val}%`, note: `支出 ${P2(e.spending.welfare)} 百万元` },
             { label: "按人口转移", value: "每群体获得 福利支出 × 人口 ÷ 总人口" },
             { label: "稳定/支持效果", value: `福利制度倍率 ×${P2(rules.welfare.mult, 2)}` }
           ],
           infrastructure: [
-            { label: "占名义 GDP", value: `${val}%`, note: `支出 ${P2(e.spending.infrastructure)} 百万元` },
-            { label: "基建目标", value: "每季 + 支出 × 6% + 公共投资 × 1% − 折旧 0.15%" },
-            { label: "当前基建", value: P2(state.infrastructure, 1), note: `含铁路等效 +${state.railLevel * 5}` }
+            { label: "预算占比", value: `${val}%`, note: `支出 ${P2(e.spending.infrastructure)} 百万元` },
+            { label: "联动", value: "提高基础设施存量与投资品需求，改善市场整合", note: `当前基建 ${P2(state.infrastructure, 1)}，含铁路等效 +${state.railLevel * 5}` }
           ],
-          publicInvestment: [
-            { label: "占名义 GDP", value: `${val}%`, note: `支出 ${P2(e.spending.publicInvestment)} 百万元` },
-            { label: "投向农业", value: `${state.policies.investmentAg}%`, note: `农业 ${P2(e.publicA)} / 工业 ${P2(e.publicI)}` },
-            { label: "资本形成", value: "× 投资落地率 × 部门资本转化率" }
+          agriInvestment: [
+            { label: "预算占比", value: `${val}%`, note: `支出 ${P2(e.spending.agriInvestment)} 百万元` },
+            { label: "农业公共资本", value: P2(e.publicA), note: "经投资落地率 × 农业资本转化率形成资本" },
+            { label: "联动", value: "粮食供给、农业岗位承载与农地维护" }
           ],
-          investmentAg: [
-            { label: "公共投资农业占比", value: `${val}%` },
-            { label: "农业公共投资", value: P2(e.publicA) },
-            { label: "工业公共投资", value: P2(e.publicI) }
+          industrialInvestment: [
+            { label: "预算占比", value: `${val}%`, note: `支出 ${P2(e.spending.industrialInvestment)} 百万元` },
+            { label: "工业公共资本", value: P2(e.publicI), note: "经投资落地率 × 工业资本转化率形成资本" },
+            { label: "联动", value: "工业产出、就业吸纳、出口供给" }
+          ],
+          order: [
+            { label: "预算占比", value: `${val}%`, note: `支出 ${P2(e.spending.order)} 百万元` },
+            { label: "联动", value: "压低激进主义并提高稳定；占比超过 6% 后损伤支持率与合法性" }
           ]
         };
         return make(
@@ -6248,8 +6716,8 @@
           `政策 · ${def.title}`,
           `${val}${def.unit}`,
           `范围 ${def.min}—${def.max}${def.unit}`,
-          `政策工具“${def.title}”：${def.help}`,
-          `调整后于下一季财政演算生效；可锁定防误触，也可直接输入数字。`,
+          policyKind(def) === "tax" ? "税率决定法定总预算规模，实际征收受税制与效率影响。" : `占总预算 ${val}%，${def.help}`,
+          `${def.linkage ?? def.help}。提交调整立即扣政治资本，先经审议判定，通过后再分季过渡；可锁定防误触。`,
           eMap[policyKey] ?? []
         );
       }
@@ -6706,7 +7174,7 @@
     return `<div class="log-filters">${Object.entries(LOG_CATEGORY_LABELS).map(([id, label]) => `<button class="chip ${active === id ? "active" : ""}" data-action="filter-log" data-filter="${id}">${label}</button>`).join("")}</div>`;
   }
   function budgetPreviewHTML(e) {
-    return `<div><span>预计税收及国营上缴 ${explainBtn("fin:taxRevenue")}</span><strong>${fmt(e.taxRevenue + e.stateProfit)}</strong></div><div><span>预计总支出 ${explainBtn("fin:expenses")}</span><strong>${fmt(e.expenses)}</strong></div><div><span>预计财政净额 ${explainBtn("fin:treasuryNet")}</span><strong class="${e.treasuryNet >= 0 ? "delta-up" : "delta-down"}">${e.treasuryNet >= 0 ? "+" : ""}${fmt(e.treasuryNet)}</strong></div>`;
+    return `<div><span>法定总预算 ${explainBtn("fin:expenses")}</span><strong>${fmt(e.totalBudget)}</strong></div><div><span>税收及国营上缴 ${explainBtn("fin:taxRevenue")}</span><strong>${fmt(e.taxRevenue + e.stateProfit)}</strong></div><div><span>预算支出（含付息）</span><strong>${fmt(e.expenses)}</strong></div><div><span>预算结余</span><strong>${fmt(e.unallocatedBudget)}</strong></div><div><span>预计财政净额 ${explainBtn("fin:treasuryNet")}</span><strong class="${e.treasuryNet >= 0 ? "delta-up" : "delta-down"}">${e.treasuryNet >= 0 ? "+" : ""}${fmt(e.treasuryNet)}</strong></div>`;
   }
   function relationCard(sectorId, ctx) {
     const { state, snapshot, content } = ctx;
@@ -6842,7 +7310,7 @@
         <div class="metric-row"><span>农地指数 / 开垦 ${explainBtn("prod:agriLand")}</span><strong>${fmt(state.agLand, 1)}</strong></div>
         <div class="metric-row"><span>经营净剩余 ${explainBtn("prod:agRel")}</span><strong>${fmt(e.netRevenueA)}</strong></div>
         <div class="relation-summary">${shareRow("雇农", e.distributionA.farmLaborers ?? 0)}${shareRow("自耕农", e.distributionA.peasants ?? 0)}${shareRow("地主", e.distributionA.landlords ?? 0)}${shareRow("留存再投资", e.distributionA.retained ?? 0)}</div>
-        <div class="split-mini"><span>私人留存投资<strong>${fmt(e.privateA)}</strong></span><span>公共投资<strong>${fmt(e.publicA)}</strong></span></div>
+        <div class="split-mini"><span>私人留存投资<strong>${fmt(e.privateA)}</strong></span><span>农业公共投资<strong>${fmt(e.publicA)}</strong></span></div>
       </div>
       <div class="card card-flat"><div class="card-head"><h3>工业产出拆解 ${explainBtn("prod:indOutput")}</h3>${badge(`创新 ×${indRel.innovation}`, "neutral")}</div>
         <div class="metric-row"><span>技术 / 资本 / 劳动 ${explainBtn("prod:laborI")}</span><strong>${fmt(ind.tech)} / ${fmt(ind.capital)} / ${fmt(e.laborI)}</strong></div>
@@ -6851,7 +7319,7 @@
         <div class="metric-row"><span>铁路等级 ${explainBtn("prod:railLevel")}</span><strong>${state.railLevel} / 5</strong></div>
         <div class="metric-row"><span>经营净剩余 ${explainBtn("prod:indRel")}</span><strong>${fmt(e.netRevenueI)}</strong></div>
         <div class="relation-summary">${shareRow("工人", e.distributionI.workers ?? 0)}${shareRow("资本家", e.distributionI.capitalists ?? 0)}${shareRow("国家", e.distributionI.state ?? 0)}${shareRow("留存再投资", e.distributionI.retained ?? 0)}</div>
-        <div class="split-mini"><span>私人留存投资<strong>${fmt(e.privateI)}</strong></span><span>公共投资<strong>${fmt(e.publicI)}</strong></span></div>
+        <div class="split-mini"><span>私人留存投资<strong>${fmt(e.privateI)}</strong></span><span>工业公共投资<strong>${fmt(e.publicI)}</strong></span></div>
       </div>
     </div>
     <div class="card card-flat" style="margin-top:16px"><div class="card-head"><h3>服务与出口</h3><span class="tiny muted">知识服务按 56% / 44% 分给知识分子与小市民</span></div><div class="metric-row"><span>服务产出 ${explainBtn("prod:service")}</span><strong>${fmt(e.serviceOutput)}</strong></div><div class="metric-row"><span>出口需求 ${explainBtn("market:goods")}</span><strong>${fmt(e.exports)}</strong></div><div class="metric-row"><span>工业品总投资需求</span><strong>${fmt(e.investmentGoods)}</strong></div></div>
@@ -6910,9 +7378,19 @@
     tool_unavailable: "已达上限",
     not_found: "不可用"
   };
-  function policyControlHTML(def, value, locked) {
+  function policyControlHTML(def, state) {
+    const key = def.key;
+    const current = state.policies[key] ?? def.defaultValue;
+    const target = state.policyTargets?.[key] ?? current;
+    const plan = state.policyPlans?.[key];
+    const locked = !!state.policyLocks?.[key];
+    const disabled = locked || !!plan;
     const step = def.step < 1 ? 1 : 0;
-    return `<div class="policy ${locked ? "locked" : ""}"><div class="policy-head"><div><strong>${esc(def.title)} ${explainBtn(`policy:${def.key}`)}</strong><div class="tiny muted">${esc(def.help)}</div></div><div class="policy-controls"><input class="policy-num" type="number" min="${def.min}" max="${def.max}" step="${def.step}" value="${value}" data-policy-num="${esc(def.key)}" aria-label="${esc(def.title)}数值" ${locked ? "disabled" : ""}><span class="small muted">${esc(def.unit)}</span><button type="button" class="lock-btn ${locked ? "locked" : ""}" data-action="toggle-policy-lock" data-policy="${esc(def.key)}" aria-pressed="${locked}" title="${locked ? "点击解锁" : "锁定防止误触"}">${locked ? "已锁定" : "锁定"}</button></div></div><input type="range" min="${def.min}" max="${def.max}" step="${def.step}" value="${value}" data-policy="${esc(def.key)}" aria-label="${esc(def.title)}" ${locked ? "disabled" : ""}><div class="range-labels"><span>${fmt(def.min, step)}${esc(def.unit)}</span><span id="policy-value-${esc(def.key)}" class="policy-value-inline">${fmt(value, step)}${esc(def.unit)}</span><span>${fmt(def.max, step)}${esc(def.unit)}</span></div></div>`;
+    const value = plan ? target : current;
+    const isBudget = (def.category ?? (key === "tax" ? "tax" : "budget")) === "budget";
+    const progress = plan ? plan.phase === "review" ? Math.max(0, (plan.reviewTotal - plan.remaining) / Math.max(plan.reviewTotal, 1) * 100) : Math.max(0, (plan.phaseTotal - plan.remaining) / Math.max(plan.phaseTotal, 1) * 100) : 0;
+    const status = plan ? `<div class="pending policy-status"><div style="display:flex;justify-content:space-between;gap:8px"><strong>${plan.phase === "review" ? "审议中" : "过渡生效中"} · ${esc(plan.name)}</strong><span class="small">${plan.phase === "review" ? `剩 ${plan.remaining} 季` : `剩 ${plan.remaining} 季 · ${Math.round(progress)}%`}</span></div>${bar(progress, plan.phase === "review" ? "amber" : "")}<div class="tiny muted" style="margin-top:4px">现行 ${fmt(current, step)}${esc(def.unit)} → 目标 ${fmt(plan.to, step)}${esc(def.unit)} · 通过率 ${Math.round(plan.passChance * 100)}% · 已付政治资本 ${plan.cost}${plan.phase === "review" ? " · 通过后再分季过渡" : ""}</div></div>` : "";
+    return `<div class="policy ${locked ? "locked" : ""}" data-policy-card="${esc(key)}"><div class="policy-head"><div><strong>${esc(def.title)} ${explainBtn(`policy:${def.key}`)}${isBudget ? ' <span class="tiny muted">占总预算</span>' : ' <span class="tiny muted">税率</span>'}</strong><div class="tiny muted">${esc(def.help)}</div></div><div class="policy-controls"><input class="policy-num" type="number" min="${def.min}" max="${def.max}" step="${def.step}" value="${value}" data-policy-num="${esc(def.key)}" aria-label="${esc(def.title)}数值" ${disabled ? "disabled" : ""}><span class="small muted">${esc(def.unit)}</span><button type="button" class="lock-btn ${locked ? "locked" : ""}" data-action="toggle-policy-lock" data-policy="${esc(def.key)}" aria-pressed="${locked}" title="${locked ? "点击解锁" : "锁定防止误触"}">${locked ? "已锁定" : "锁定"}</button></div></div><input type="range" min="${def.min}" max="${def.max}" step="${def.step}" value="${value}" data-policy="${esc(def.key)}" aria-label="${esc(def.title)}" ${disabled ? "disabled" : ""}><div class="range-labels"><span>${fmt(def.min, step)}${esc(def.unit)}</span><span id="policy-value-${esc(def.key)}" class="policy-value-inline">${fmt(current, step)}${esc(def.unit)}${plan ? `（目标 ${fmt(plan.to, step)}${esc(def.unit)}）` : ""}</span><span>${fmt(def.max, step)}${esc(def.unit)}</span></div><div class="tiny muted" id="policy-hint-${esc(def.key)}">${plan ? plan.phase === "review" ? "审议期间现行值不变；未通过则维持原值且不退政治资本。" : "过渡期每季向目标值移动一部分。" : `提交即扣政治资本；经审议判定通过后，再用数季从 ${fmt(current, step)}${esc(def.unit)} 过渡到目标值。`}</div><div class="policy-submit-row"><button type="button" class="btn btn-small ${disabled ? "" : "btn-dark"}" data-action="submit-policy" data-policy="${esc(def.key)}" ${disabled ? "disabled" : ""}>${plan ? plan.phase === "review" ? "审议中" : "过渡中" : "提交调整"}</button></div>${status}</div>`;
   }
   function toolCardHTML(tool, ctx) {
     const { state, snapshot, content, ui } = ctx;
@@ -6939,22 +7417,25 @@
     const taxLaw = content.getLaw("tax", state.laws.tax);
     const regimeLaw = content.getLaw("polity", state.laws.polity);
     const identity = resolveIdentity(state, content);
-    return `<div class="section-intro"><div><h2>财政、分配与人口</h2><p>${esc(identity.ministries.finance)}掌预算，${esc(identity.ministries.labor)}与${esc(identity.ministries.welfare)}分理劳工福利；调整于下一季生效，锁定后可防误触。</p></div>${badge(`按当前设置预计净额 ${e.treasuryNet >= 0 ? "+" : ""}${fmt(e.treasuryNet)}`, e.treasuryNet >= 0 ? "good" : "bad")}</div>
-    <div class="grid-2"><div class="card"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG("coin")}</span><h3>预算杠杆</h3></div><span class="small muted">可直接输入数字 · % 或占比</span></div><div class="policy-grid">
-      ${content.policies.map((p) => policyControlHTML(p, state.policies[p.key] ?? p.defaultValue, !!state.policyLocks?.[p.key])).join("")}
-    </div><div class="budget" id="budget-preview">${budgetPreviewHTML(e)}</div></div>
+    return `<div class="section-intro"><div><h2>财政、分配与人口</h2><p>${esc(identity.ministries.finance)}掌预算，${esc(identity.ministries.labor)}与${esc(identity.ministries.welfare)}分理劳工福利；税率决定总预算规模，其余支出项均为占总预算的比例。调整需提交：先扣政治资本，经审议判定通过后，再分季从现行值过渡到目标值。</p></div>${badge(`按当前生效设置预计净额 ${e.treasuryNet >= 0 ? "+" : ""}${fmt(e.treasuryNet)}`, e.treasuryNet >= 0 ? "good" : "bad")}</div>
+    <div class="grid-2"><div class="card"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG("coin")}</span><h3>预算杠杆</h3></div><span class="small muted">税率 + 支出占总预算比重</span></div><div class="policy-grid">
+      ${content.policies.map((p) => policyControlHTML(p, state)).join("")}
+    </div><div class="budget" id="budget-preview">${budgetPreviewHTML(e)}</div><div class="tiny muted" id="budget-draft-note" style="margin-top:6px">预算预览按当前生效值计算；拖动草稿会显示拟定预算的试算，提交并生效前不改变引擎数值。</div></div>
     <div class="card card-flat"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG("chart")}</span><h3>财政与分配</h3></div>${badge(`基尼 ${fmt(m.gini, 2)}`, m.gini > 0.42 ? "bad" : "neutral")}</div>
       <div class="metric-row"><span class="muted">人口 / 人均 GDP</span><strong>${fmt(m.population, 0)} 万 / ${fmt(m.gdp * 100 / Math.max(m.population, 1), 0)} 元 ${explainBtn("kpi:living")}</strong></div>
       <div class="metric-row"><span class="muted">国库 / 债务 ${explainBtn("fin:debt")}</span><strong>${fmt(state.treasury)} / ${fmt(state.debt)}</strong></div>
       <div class="metric-row"><span class="muted">税收收入 ${explainBtn("fin:taxRevenue")}</span><strong>${fmt(e.taxRevenue)}</strong></div>
-      <div class="metric-row"><span class="muted">征收效率 ${explainBtn("fin:collection")}</span><strong>${fmt(Math.min(1.25, Math.max(0.45, 0.75 + state.admin / 200 + snapshot.rules.tax.collectionMod + snapshot.rules.tech.collection)) * snapshot.rules.tax.collectionMul, 2)}</strong></div>
+      <div class="metric-row"><span class="muted">法定总预算 / 预算结余</span><strong>${fmt(e.totalBudget)} / ${fmt(e.unallocatedBudget)}</strong></div>
+      <div class="metric-row"><span class="muted">征收效率 ${explainBtn("fin:collection")}</span><strong>${fmt(e.collection, 2)}</strong></div>
       <div class="metric-row"><span class="muted">财产与遗产税 / 奢侈税</span><strong>${fmt(e.wealthTaxRevenue)} / ${fmt(e.luxuryTaxRevenue)}</strong></div>
       <div class="metric-row"><span class="muted">国营剩余上缴 ${explainBtn("fin:stateProfit")}</span><strong>${fmt(e.stateProfit)}</strong></div>
-      <div class="metric-row"><span class="muted">行政固定支出 ${explainBtn("fin:expenses")}</span><strong>${fmt(e.spending.admin)}</strong></div>
+      <div class="metric-row"><span class="muted">农业投资 / 工业投资</span><strong>${fmt(e.spending.agriInvestment)} / ${fmt(e.spending.industrialInvestment)}</strong></div>
+      <div class="metric-row"><span class="muted">科研 / 卫生 / 公共秩序</span><strong>${fmt(e.spending.research)} / ${fmt(e.spending.health)} / ${fmt(e.spending.order)}</strong></div>
+      <div class="metric-row"><span class="muted">法定债务付息 ${explainBtn("fin:expenses")}</span><strong>${fmt(e.spending.interest)}</strong></div>
       <div class="metric-row"><span class="muted">知识服务产出 ${explainBtn("prod:service")}</span><strong>${fmt(e.serviceOutput)}</strong></div>
       ${state.landAnnuity > 0 ? `<div class="metric-row"><span class="muted">土地赎买年金（年额 · 按季支付）</span><strong>${fmt(state.landAnnuity)}</strong></div>` : ""}
       <div class="tiny muted" style="margin-top:8px">政体：${esc(regimeLaw?.name ?? "—")} · 税制：${esc(taxLaw?.name ?? "—")} · 行政：${esc(adminLaw?.name ?? "—")}</div>
-      <details class="details-more"><summary>分配与风险口径</summary><div class="details-body">CPI ${fmt(m.economy.cpi, 2)}。民生指数以七类人群开局实际收入为基准、按人口加权；产权改革与比例税制会通过下一次分配改变它。财产税与奢侈税进入国库并放缓财富集中，土地年金按年额记录、按季支付四分之一。<br>国库耗尽后自动举债；债务按名义产值衡量，超过 60% 开始损害稳定，超过 250% 将导致财政危机。</div></details>
+      <details class="details-more"><summary>分配与风险口径</summary><div class="details-body">CPI ${fmt(m.economy.cpi, 2)}。民生指数以七类人群开局实际收入为基准、按人口加权；产权改革与比例税制会通过下一次分配改变它。财产税与奢侈税进入国库并放缓财富集中，土地年金按年额记录、按季支付四分之一。<br>国库耗尽后自动举债；债务按名义产值衡量，超过 60% 开始损害稳定，超过 250% 将导致财政危机。总预算 = 名义 GDP × 税率 + 国营上缴，付息优先扣除；各项占比合计不足 100% 时留存国库，过渡期超额则按比例压缩。</div></details>
     </div></div>
     <div class="card" style="margin-top:16px"><div class="card-head"><div class="title-row"><span class="title-ico">${iconSVG("landmark")}</span><h3>政策工具箱</h3></div><span class="small muted">消耗政治资本与国库，部分带冷却或目标群体</span></div><div class="tool-grid">${content.tools.map((t) => toolCardHTML(t, ctx)).join("")}</div></div>
     <div class="card" style="margin-top:16px"><details class="details-more details-inline"><summary>阶层收入、税负与岗位 <span class="small muted">${content.counts.groups} 类人群 · 点击数值查看计算</span></summary><div class="details-body table-wrap"><table><thead><tr><th>阶层</th><th class="num">人口（万）</th><th class="num">税前总收入</th><th class="num">税额</th><th class="num">人均实际收入</th><th class="num">民生指数</th><th class="num">失业率</th><th class="num">财富</th></tr></thead><tbody>${content.groups.map((def) => {
@@ -7036,6 +7517,7 @@
     const powers = snapshot.metrics.powers;
     const regime2 = content.getLaw("polity", state.laws.polity);
     const election = content.getLaw("election", state.laws.election);
+    const regimeForm = effectiveRegimeLabel(state);
     const relationSummary = content.sectors.map((sector) => {
       const rel = content.getRelation(sector.id, state.sectors[sector.id]?.relation);
       return `${sector.name}「${rel?.name ?? "—"}」`;
@@ -7054,9 +7536,9 @@
     <div class="identity-card">
       ${portraitHTML("narrator", { size: "sm" })}
       <div class="identity-main">
-        <div class="identity-head"><span class="tiny muted">国号</span><strong>${esc(identity.country)}</strong><span class="tiny muted">·</span><span class="tiny muted">中央机构</span><strong>${esc(identity.centralOrgan)}</strong>${badge(identity.eraLabel, "neutral")}</div>
+        <div class="identity-head"><span class="tiny muted">国号</span><strong>${esc(identity.country)}</strong><span class="tiny muted">·</span><span class="tiny muted">中央机构</span><strong>${esc(identity.centralOrgan)}</strong>${badge(identity.eraLabel, "neutral")}${regimeForm ? badge(regimeForm, regimeForm.includes("二元") ? "warn" : "neutral") : ""}</div>
         <div class="ministry-grid">${ministries.map(([label, name]) => `<div class="ministry-chip"><span class="tiny muted">${label}</span><strong>${esc(name)}</strong></div>`).join("")}</div>
-        <div class="tiny muted">国号与部会名称只按现行政体归入帝国档 / 共和国档 / 社会主义共和国档；同档政体变化（如君主专制 → 君主立宪）不改变名称，跨档时写入历史日志。</div>
+        <div class="tiny muted">国号与部会名称只按现行政体归入帝国档 / 共和国档 / 社会主义共和国档；同档政体变化（如君主专制 → 君主立宪）不改变名称，跨档时写入历史日志。君主专制下地主与资本家权力之和保障为至少 50.1%：无选举时为“纯粹君主专制”，有选举时为“皇帝至上的二元制”。</div>
       </div>
     </div>
     ${pendingHTML(state)}<div class="law-grid">${content.lawGroups.map((group) => {
@@ -7127,10 +7609,12 @@
     const art = sectorArtSVG(sectorDef?.art ?? (isAg ? "farm" : "factory"), state);
     const cd = state.relationCooldowns?.[sectorId] ?? 0;
     const regimeName = content.getLaw("polity", state.laws.polity)?.name ?? "—";
+    const regimeForm = effectiveRegimeLabel(state);
+    const regimeLabel = regimeForm ? `${regimeName}（${regimeForm}）` : regimeName;
     const electionName = content.getLaw("election", state.laws.election)?.name ?? "无选举（世袭任命）";
     const currentRelationsText = content.sectors.map((sector) => `${sector.name}「${getActiveRelation(state, sector.id, content).name}」`).join("、");
     const floor = reformSupportFloor("relation", sectorId);
-    return `<div class="modal-head"><div class="modal-title-row"><div class="sector-art sm">${art}</div><div><h2>调整${esc(sectorDef?.name ?? sectorId)}生产关系</h2><p class="help-text">承载条件须先满足行政/教育；改革后冷却 16 季（4 年）。当前政体：${esc(regimeName)}；当前选举制度：${esc(electionName)}（无选举时权重仅按经济收入贡献前二分配，非前二群体各自份额≤5%）；现行生产关系：${esc(currentRelationsText)}。政体、选举制度与现行生产关系共同塑造权力份额与精英否决：生产关系的上层建筑倍率直接放大或压缩特定阶层权力，进而影响各选项的加权支持、通过概率与成本；每次尝试先扣全额政治资本，并按加权支持率判定通过概率（下限 10%、上限 90%），未通过不退资本并进入 2 季冷却；低于 ${REFORM_SUPPORT_FLOOR}% 支持门槛的选项无法启动（政体变更除外）。非现行选项下方预览推行后七类人群权力份额变化。</p></div></div><button class="close" data-action="close-modal" aria-label="关闭">×</button></div>${pendingHTML(state)}${cd > 0 ? `<div class="notice warn">本领域改革冷却中，剩余 ${cd} 季。</div>` : ""}<div class="option-grid">${Object.keys(bucket).map((id) => {
+    return `<div class="modal-head"><div class="modal-title-row"><div class="sector-art sm">${art}</div><div><h2>调整${esc(sectorDef?.name ?? sectorId)}生产关系</h2><p class="help-text">承载条件须先满足行政/教育；改革后冷却 16 季（4 年）。当前政体：${esc(regimeLabel)}；当前选举制度：${esc(electionName)}（无选举时权重仅按经济收入贡献前二分配，非前二群体各自份额≤5%）；现行生产关系：${esc(currentRelationsText)}。政体、选举制度与现行生产关系共同塑造权力份额与精英否决：生产关系的上层建筑倍率直接放大或压缩特定阶层权力，进而影响各选项的加权支持、通过概率与成本；每次尝试先扣全额政治资本，并按加权支持率判定通过概率（下限 10%、上限 90%），未通过不退资本并进入 2 季冷却；低于 ${REFORM_SUPPORT_FLOOR}% 支持门槛的选项无法启动（政体变更除外）。非现行选项下方预览推行后七类人群权力份额变化。</p></div></div><button class="close" data-action="close-modal" aria-label="关闭">×</button></div>${pendingHTML(state)}${cd > 0 ? `<div class="notice warn">本领域改革冷却中，剩余 ${cd} 季。</div>` : ""}<div class="option-grid">${Object.keys(bucket).map((id) => {
       const r = getActiveRelation(state, sectorId, content, id);
       const fit = relationFit(state, sectorId, id, content);
       const support = supportFor(state, "relation", sectorId, id, content, snapshot.rules);
@@ -7154,7 +7638,7 @@
       }).join("");
       const powerTags = relationPowerTagsHTML(r, content);
       const preview = !isCurrent ? previewRelationPowers(state, content, sectorId, id) : null;
-      return `<div class="option-card ${isCurrent ? "current" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${esc(r.name)}</h3>${topBadge}</div><p>${esc(r.desc)}</p>${powerTags}<div class="relation-summary"><div><span>当前适配 ${explainBtn(`prod:${isAg ? "fitA" : "fitI"}`)}</span><strong>${Math.round(fit.value * 100)}%</strong></div><div><span>适配区间</span><strong>${r.min}—${r.max}</strong></div><div><span>劳动份额 ${explainBtn(isAg ? "prod:agRel" : "prod:indRel")}</span><strong>${Math.round(effShare * 100)}%</strong></div><div><span>利润投资率</span><strong>${Math.round(r.investment * 100)}%</strong></div></div><div class="option-tags">${distTags}${badge(`创新 ×${r.innovation}`, "neutral")}${adminReq ? badge(`行政 ${adminReq}`, state.admin >= adminReq ? "good" : "warn") : ""}${eduReq ? badge(`教育 ${eduReq}`, state.education >= eduReq ? "good" : "warn") : ""}${badge(`剩余归属：${ownerName}`, "neutral")}</div>${preview ? powerPreviewHTML(content.groups, preview.before, preview.after, r.name) : ""}<div class="support-box"><span>权力加权支持 ${Math.round(support)}% · 通过概率 ${Math.round(chance * 100)}% ${explainBtn(`relation:${sectorId}:support:${id}`)}</span>${bar(support, support < 40 ? "red" : support < 55 ? "amber" : "")}${lowSupportNote}</div><div class="option-foot"><span class="tiny muted">政治资本 ${cost} · ${duration} 季</span><button class="btn btn-small ${isCurrent || !met || blockedByCooldown || lowSupport ? "" : "btn-dark"}" data-action="choose-relation" data-sector="${esc(sectorId)}" data-relation="${esc(id)}" ${isCurrent || !met || state.pendingReform || blockedByCooldown || lowSupport || state.politicalCapital < cost ? "disabled" : ""}>${label}</button></div></div>`;
+      return `<div class="option-card ${isCurrent ? "current" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${esc(r.name)} ${badge(`第 ${r.stage ?? 1} 阶`, "neutral")}</h3>${topBadge}</div><p>${esc(r.desc)}</p>${powerTags}<div class="relation-summary"><div><span>当前适配 ${explainBtn(`prod:${isAg ? "fitA" : "fitI"}`)}</span><strong>${Math.round(fit.value * 100)}%</strong></div><div><span>适配区间</span><strong>${r.min}—${r.max}</strong></div><div><span>劳动份额 ${explainBtn(isAg ? "prod:agRel" : "prod:indRel")}</span><strong>${Math.round(effShare * 100)}%</strong></div><div><span>利润投资率</span><strong>${Math.round(r.investment * 100)}%</strong></div></div><div class="option-tags">${distTags}${badge(`创新 ×${r.innovation}`, "neutral")}${adminReq ? badge(`行政 ${adminReq}`, state.admin >= adminReq ? "good" : "warn") : ""}${eduReq ? badge(`教育 ${eduReq}`, state.education >= eduReq ? "good" : "warn") : ""}${badge(`剩余归属：${ownerName}`, "neutral")}</div>${preview ? powerPreviewHTML(content.groups, preview.before, preview.after, r.name) : ""}<div class="support-box"><span>权力加权支持 ${Math.round(support)}% · 通过概率 ${Math.round(chance * 100)}% ${explainBtn(`relation:${sectorId}:support:${id}`)}</span>${bar(support, support < 40 ? "red" : support < 55 ? "amber" : "")}${lowSupportNote}</div><div class="option-foot"><span class="tiny muted">政治资本 ${cost} · ${duration} 季</span><button class="btn btn-small ${isCurrent || !met || blockedByCooldown || lowSupport ? "" : "btn-dark"}" data-action="choose-relation" data-sector="${esc(sectorId)}" data-relation="${esc(id)}" ${isCurrent || !met || state.pendingReform || blockedByCooldown || lowSupport || state.politicalCapital < cost ? "disabled" : ""}>${label}</button></div></div>`;
     }).join("")}</div>`;
   }
 
@@ -7172,8 +7656,11 @@
     const electionName = election?.name ?? "无选举（世袭任命）";
     const floor = reformSupportFloor("law", groupId);
     const floorNote = floor > 0 ? `加权支持低于 ${floor}% 的选项无法启动，低于 45% 强推会损耗稳定。` : `政体变更可由强制力推动，不设支持门槛；加权支持低于 ${REFORM_SUPPORT_FLOOR}% 时其它改革无法启动。`;
-    const electionNote = groupId === "election" ? ` 各选项下方预览七类人群权力份额的即时再分配。` : "";
+    const electionNote = groupId === "election" ? ` 各选项下方预览七类人群权力份额的即时再分配。君主专制下地主与资本家合计份额保障至少 50.1%：无选举即“纯粹君主专制”，有选举即“皇帝至上的二元制”。` : "";
+    const regimeForm = effectiveRegimeLabel(state);
+    const electionStateNote = groupId === "election" && regimeForm ? `<div class="notice">当前实际政体形态：<strong>${esc(regimeForm)}</strong>（君主专制下地主与资本家合计权力始终为简单多数）。</div>` : "";
     return `<div class="modal-head"><div><div class="title-row"><span class="title-ico">${iconSVG(group.icon)}</span><h2>${esc(group.name)}改革</h2></div><p class="help-text">${esc(group.desc)} 共 ${group.options.length} 项，按由落后到先进分阶排列 · 推行约 ${duration} 季，改革后冷却 8 季；当前政体：${esc(regime2?.name ?? "—")}；当前选举制度：${esc(electionName)}（无选举时权重仅按经济收入贡献前二分配，非前二群体各自份额≤5%）。政体、选举制度与现行农业/工业生产关系共同决定权力份额与精英否决，从而影响各选项的加权支持、通过概率、成本与时长；每次尝试先扣全额政治资本，并按加权支持率判定通过概率（下限 10%、上限 90%），未通过不退资本并进入 2 季冷却。${floorNote}${electionNote}</p></div><button class="close" data-action="close-modal" aria-label="关闭">×</button></div>
+    ${electionStateNote}
     <div class="law-stages" aria-label="制度演进阶段">${group.options.map((o, i) => `<span class="law-stage ${o.id === current ? "active" : ""}"><em>${o.stage ?? i + 1}</em>${esc(o.name)}</span>`).join('<i class="law-stage-arrow">→</i>')}</div>
     ${pendingHTML(state)}${cd > 0 ? `<div class="notice warn">本组法律改革冷却中，剩余 ${cd} 季。</div>` : ""}<div class="option-grid">${group.options.map((r) => {
       const support = supportFor(state, "law", groupId, r.id, content, snapshot.rules);
@@ -7526,6 +8013,14 @@
         return "请先查阅本季施政报告";
       case "pending_reform":
         return "已有改革正在推行";
+      case "pending_policy":
+        return "该政策已有待决调整，请等待审议或过渡完成";
+      case "same_as_target":
+        return "目标值与当前目标相同";
+      case "budget_exceeded":
+        return "预算占比合计超过 100%";
+      case "policy_locked":
+        return "该政策已锁定，请先解锁";
       case "not_found":
         return "未找到对应内容";
       case "same_as_current":
@@ -7550,8 +8045,6 @@
         return "无效选择";
       case "invalid_target":
         return "请选择有效目标群体";
-      case "policy_locked":
-        return "该政策已锁定，请先解锁";
       case "cooldown":
         return "仍在冷却中";
       case "tool_unavailable":
@@ -7632,16 +8125,29 @@
         store.setUi({ modal: null });
       }
     };
-    const refreshBudgetPreview = () => {
+    const refreshBudgetPreview = (overrides = {}) => {
       const preview = document.getElementById("budget-preview");
       if (!preview) return;
       const { state } = store.get();
       try {
         const rules = resolveRules(state, content);
-        const e = computeEconomy(state, content, rules, currentMacro(state, content).gdp);
+        const previewState = { ...state, policies: { ...state.policies, ...overrides } };
+        const e = computeEconomy(previewState, content, rules, currentMacro(state, content).gdp);
         preview.innerHTML = budgetPreviewHTML(e);
       } catch {
       }
+    };
+    const collectEnabledDrafts = () => {
+      const out = {};
+      document.querySelectorAll('input[type="range"][data-policy]').forEach((el) => {
+        if (el.disabled) return;
+        const def = content.getPolicy(el.dataset.policy || "");
+        const raw = Number(el.value);
+        if (!def || !Number.isFinite(raw)) return;
+        const clamped = Math.max(def.min, Math.min(def.max, raw));
+        out[def.key] = Number((def.min + Math.round((clamped - def.min) / def.step) * def.step).toFixed(4));
+      });
+      return out;
     };
     const onClick = (ev) => {
       const target = ev.target;
@@ -7785,6 +8291,19 @@
           toast(failText(res.reason));
           store.refresh();
         }
+      } else if (action === "submit-policy") {
+        const key = btn.dataset.policy || "";
+        const range = document.querySelector(`input[type="range"][data-policy="${key}"]`);
+        const num = document.querySelector(`input[data-policy-num="${key}"]`);
+        const raw = range?.value ?? num?.value ?? "";
+        const res = commandSetPolicy(state, key, Number(raw), content);
+        if (res.ok) {
+          store.refresh({ persist: true });
+          toast(res.notifications?.[0] ?? "政策调整已提交审议");
+        } else {
+          toast(failText(res.reason));
+          store.refresh();
+        }
       } else if (action === "toggle-policy-lock") {
         const key = btn.dataset.policy || "";
         const locked = !state.policyLocks?.[key];
@@ -7811,35 +8330,54 @@
         exportJson(store);
       }
     };
-    const applyPolicyValue = (key, raw, inputEl) => {
+    const updatePolicyDraft = (key, raw) => {
       const { state } = store.get();
-      const res = commandSetPolicy(state, key, Number(raw), content);
-      if (!res.ok) {
-        toast(failText(res.reason));
-        if (inputEl) inputEl.value = String(state.policies[key]);
-        return;
-      }
       const def = content.getPolicy(key);
-      const step = def && def.step < 1 ? 1 : 0;
-      const value = state.policies[key];
+      if (!def) return;
+      const n = Number(raw);
+      if (!Number.isFinite(n)) return;
+      const clamped = Math.max(def.min, Math.min(def.max, n));
+      const value = Number((def.min + Math.round((clamped - def.min) / def.step) * def.step).toFixed(4));
       const range = document.querySelector(`input[type="range"][data-policy="${key}"]`);
-      if (range) range.value = String(value);
       const num = document.querySelector(`input[data-policy-num="${key}"]`);
+      if (range) range.value = String(value);
       if (num && document.activeElement !== num) num.value = String(value);
-      const valueEl = document.getElementById(`policy-value-${key}`);
-      if (valueEl) valueEl.textContent = `${fmt(value, step)}${def?.unit ?? "%"}`;
-      refreshBudgetPreview();
+      const current = state.policies[key] ?? def.defaultValue;
+      const target = state.policyTargets?.[key] ?? current;
+      const rules = resolveRules(state, content);
+      const drafts = collectEnabledDrafts();
+      let budgetSum = 0;
+      for (const p of content.policies) {
+        if (policyKind(p) !== "budget") continue;
+        const el = document.querySelector(`input[type="range"][data-policy="${p.key}"]`);
+        budgetSum += el ? Number(el.value) : state.policyTargets?.[p.key] ?? state.policies[p.key] ?? p.defaultValue;
+      }
+      const overBudget = policyKind(def) === "budget" && budgetSum > 100 + 1e-6;
+      const changed = Math.abs(value - target) > 1e-9;
+      const cost = policyChangeCost(def, target, value, rules);
+      const chance = policyPassChance(state, def, target, value);
+      const review = policyReviewQuarters(def, rules);
+      const phase = policyPhaseQuarters(def, target, value);
+      const hint = document.getElementById(`policy-hint-${key}`);
+      if (hint) {
+        hint.textContent = overBudget ? `预算占比合计 ${fmt(budgetSum, 1)}%，超过 100%，请先下调其他支出项。` : !changed ? `现行 ${fmt(current, 1)}${def.unit}，目标 ${fmt(target, 1)}${def.unit}；拖动后提交。` : `草稿：${fmt(target, 1)}${def.unit} → ${fmt(value, 1)}${def.unit}；预计扣政治资本 ${cost}，通过率 ${Math.round(chance * 100)}%，审议 ${review} 季${chance > 0 ? `，通过后过渡 ${phase} 季` : ""}。提交前不生效。`;
+      }
+      const submit = document.querySelector(`button[data-action="submit-policy"][data-policy="${key}"]`);
+      if (submit) submit.disabled = !changed || overBudget || !!state.policyLocks?.[key] || !!state.policyPlans?.[key];
+      refreshBudgetPreview(drafts);
+      const note = document.getElementById("budget-draft-note");
+      if (note) note.textContent = `预算预览为拟定草稿试算：预算占比合计 ${fmt(budgetSum, 1)}%${overBudget ? "（超额，无法提交）" : ""}；未提交前不改变引擎数值。`;
     };
     const onInput = (ev) => {
       const target = ev.target;
       if (!target) return;
       if (target.dataset?.policy) {
-        applyPolicyValue(target.dataset.policy, target.value, target);
+        updatePolicyDraft(target.dataset.policy, target.value);
         return;
       }
       if (target.dataset?.policyNum) {
         if (target.value === "" || target.value === "-") return;
-        applyPolicyValue(target.dataset.policyNum, target.value, target);
+        updatePolicyDraft(target.dataset.policyNum, target.value);
         return;
       }
       if (target.dataset?.toolTarget) {
@@ -7852,14 +8390,9 @@
       const target = ev.target;
       if (!target) return;
       if (target.dataset?.policy) {
-        applyPolicyValue(target.dataset.policy, target.value, target);
-        store.refresh({ persist: true });
+        updatePolicyDraft(target.dataset.policy, target.value);
       } else if (target.dataset?.policyNum) {
-        const key = target.dataset.policyNum;
-        applyPolicyValue(key, target.value, target);
-        const num = document.querySelector(`input[data-policy-num="${key}"]`);
-        if (num) num.value = String(store.get().state.policies[key]);
-        store.refresh({ persist: true });
+        if (target.value !== "" && target.value !== "-") updatePolicyDraft(target.dataset.policyNum, target.value);
       } else if (target.dataset?.toolTarget) {
         const id = target.dataset.toolTarget;
         const { ui } = store.get();

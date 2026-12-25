@@ -5,7 +5,8 @@ import { P } from '../prefs';
 const regime = (
   pop: number, wealth: number, org: number,
   legitimacyMult: number, reformCostMult: number, reformDurationMod: number, toolCostMult: number,
-  stabilityBonus: number, repression: number, eliteVeto: number, consensus: number, coupRisk: number
+  stabilityBonus: number, repression: number, eliteVeto: number, consensus: number, coupRisk: number,
+  eliteMajorityFloor = 0
 ): Modifier[] => [
   { key: 'elections.popWeight', op: 'set', value: pop },
   { key: 'elections.wealthWeight', op: 'set', value: wealth },
@@ -18,7 +19,8 @@ const regime = (
   { key: 'regime.repression', op: 'set', value: repression },
   { key: 'regime.eliteVeto', op: 'set', value: eliteVeto },
   { key: 'regime.consensus', op: 'set', value: consensus },
-  { key: 'regime.coupRisk', op: 'set', value: coupRisk }
+  { key: 'regime.coupRisk', op: 'set', value: coupRisk },
+  ...(eliteMajorityFloor > 0 ? [{ key: 'regime.eliteMajorityFloor' as const, op: 'set' as const, value: eliteMajorityFloor }] : [])
 ];
 
 const law = (
@@ -34,7 +36,7 @@ export const POLITY: LawGroupDef = {
       regime(0.05, 1.25, 0.25, 0.55, 0.75, -1, 0.80, -1, 1.0, 0.30, 0.0, 0.08), { stage: 1 }),
     law('monarchyAbs', '君主专制', '君主掌握立法、行政与军队，依赖官僚与乡绅治理。', '默认政体 · 地主与资本权重高 · 合法性 ×0.75 · 精英否决强',
       P(0, 8, 40, -8, -2, -6, 18),
-      regime(0.10, 1.30, 0.40, 0.75, 1.00, 0, 1.00, 0, 0.60, 0.50, 0.20, 0.04), { stage: 2 }),
+      regime(0.10, 1.30, 0.40, 0.75, 1.00, 0, 1.00, 0, 0.60, 0.50, 0.20, 0.04, 50.1), { stage: 2 }),
     law('constitutional', '君主立宪制', '君主统而不治，议会与内阁掌握实权，宪法保障基本权利。', '合法性 ×0.95 · 稳定 +2 · 改革阻力中等',
       P(6, 8, -18, 18, 22, 26, 8),
       regime(0.55, 0.90, 0.70, 0.95, 1.05, 0, 1.05, 2, 0.20, 0.35, 0.40, 0.02), { stage: 3 }),

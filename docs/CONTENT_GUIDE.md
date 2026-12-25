@@ -17,7 +17,7 @@ src/content/packs/*  ──►  buildContentRegistry(packs)  ──►  validate
             resolveRules / 系统 / explain   视图、弹窗、SVG 全部遍历注册表
                      │
                      ▼
-                 GameState  ──►  src/persistence（v6 信封 + v5/v4/v3 迁移 + reconcile）
+                 GameState  ──►  src/persistence（v7 信封 + v6/v5/v4/v3 迁移 + reconcile）
 ```
 
 - `src/shared/`：共享类型、`Modifier` / `Condition` / `Effect` DSL 类型、修正键、图标键、格式化。
@@ -42,14 +42,14 @@ interface ContentPack {
   techs: TechDef[];
   events: EventDef[];
   tools: ToolDef[];            // 政策工具箱
-  policies: PolicyDef[];       // 财政滑杆（税率、支出占比、投资分配）
+  policies: PolicyDef[];       // 财政政策（1 项税率 + 占总预算比例的预算项）
   promises?: PromiseDef[];     // 可选：每四年施政报告可选的施政承诺
   endings: EndingContent;      // 结局文案与标签
   help: HelpContent;           // 帮助弹窗
 }
 ```
 
-当前基础包位于 `src/content/packs/base/`，各数组在 `packs/base/index.ts` 中汇总，`DEFAULT_PACKS = [BASE_PACK]`。当前规模（2.6.0）：7 人群、2 部门、8 生产关系、9 组 40 法律（分阶，含五档选举制度）、3 分支 24 科技、27 事件、6 工具、6 政策、6 施政承诺。人物立绘 URL 单独维护在 `src/content/packs/base/portraits.ts`（8 个角色 id），不属于 `ContentPack`，由 `src/app/components/portrait.ts` 读取。
+当前基础包位于 `src/content/packs/base/`，各数组在 `packs/base/index.ts` 中汇总，`DEFAULT_PACKS = [BASE_PACK]`。当前规模（2.7.0）：7 人群、2 部门、8 生产关系（部门内 `stage` 1—4）、9 组 40 法律（分阶，含五档选举制度）、3 分支 24 科技、27 事件、6 工具、10 政策（1 税率 + 9 预算占比）、6 施政承诺。人物立绘 URL 单独维护在 `src/content/packs/base/portraits.ts`（8 个角色 id），不属于 `ContentPack`，由 `src/app/components/portrait.ts` 读取。
 
 ## 3. 常见修改
 
@@ -85,7 +85,7 @@ interface ContentPack {
 - 政体组的选项 ID 会进入政体画像（合法性与压制、改革成本/时长、工具成本倍率）；新增政体时同时检查 `src/engine/rules/modifiers.ts` 与 `src/engine/systems/politics.ts`。
 - 选举组（`laws/election.ts`）是权重覆盖型法律组的范例：选项用 `elections.popWeight/wealthWeight/orgWeight`（`op: 'set'`）覆盖三项权重，用 `elections.groupMult`（`op: 'mul'`, `group: <GroupId>`）给特定人群乘选举倍率；默认 `none` 不覆盖权重、不加倍率，但声明 `elections.incomeTopTwoOnly`（启用开关）与 `elections.incomeTopTwoCap`（非前二各群体最终份额上限，基础内容为 5%）。无选举下 `computePowers` 先按常规 raw 归一，再按 `computeEconomy(...).incomes`（税前总收入）取前二，非前二取 `min(rawShare, cap)`，余额按前二 raw 比例分配；前二随农业生产关系与经济结构变化。权力份额公式会归一化，**不要加对所有人群同乘的全局参数**（如 turnout），它会在 `raw/Σraw` 中抵消。新增或调整这类选项后，用 `previewPowers(state, content, 'election', lawId)` 核对各人群 delta，并同步 `effect` 文案中的倍率/权重、`README.md`/`游戏设计说明.md` 的标定表与 `tests/engine/elections.test.ts` 的规则/预览断言。
 - 言论组当前四档：`prohibit` 禁止出版（stage 1）、`censorship` 出版审查（stage 2）、`license` 出版许可（stage 3）、`free` 出版与结社自由（stage 4）。`prohibit` 仍是默认选项，旧 v3/v4 存档的 `expression='censorship'` 在迁移层落到 `prohibit`，不要改动这一历史映射。
-- 法律选项的 `prefs` 会经当前权力结构加权得到支持率（权重基础来自政体/选举制度，并乘以现行农业与工业生产关系的 `power` 倍率；无选举时仅经济收入前二占主导、其余各自至多 5%）；加权支持低于 `REFORM_SUPPORT_FLOOR`（25%）的选项会被 `startReform` 以 `support_too_low` 拒绝，弹窗标「支持不足」并禁用。`polity` 政体组豁免门槛（可由强制力推动），但仍同样参与通过概率判定。达到门槛且资本足够后，每次尝试先扣全额政治资本，按 `reformPassChance(support) = clamp(support / 100, 10%, 90%)` 判定：确定性掷值 `reformRoll(state.seed, state.turn, kind, key, target)` 不小于概率时返回 `reform_rejected`，不退资本、不损耗稳定、该法律组/部门冷却 2 季。政体、选举制度与生产关系通过权力份额、精英否决影响支持率与通过概率，因此不需要为选项声明额外制度字段；新增高争议选项时可用 `supportFor` 检查其在极化政体/选举制度/生产关系组合下是否仍可启动、并估算通过概率。v2.3 引入通过概率机制、v2.4 调整生产关系权力倍率、v2.6 引入无选举收入前二规则后，22 场景黄金基线均已重建，`goldenScenarios` 对 `reform_rejected` 在冷却后重试。
+- 法律选项的 `prefs` 会经当前权力结构加权得到支持率（权重基础来自政体/选举制度，并乘以现行农业与工业生产关系的 `power` 倍率；无选举时仅经济收入前二占主导、其余各自至多 5%）；加权支持低于 `REFORM_SUPPORT_FLOOR`（25%）的选项会被 `startReform` 以 `support_too_low` 拒绝，弹窗标「支持不足」并禁用。`polity` 政体组豁免门槛（可由强制力推动），但仍同样参与通过概率判定。达到门槛且资本足够后，每次尝试先扣全额政治资本，按 `reformPassChance(support) = clamp(support / 100, 10%, 90%)` 判定：确定性掷值 `reformRoll(state.seed, state.turn, kind, key, target)` 不小于概率时返回 `reform_rejected`，不退资本、不损耗稳定、该法律组/部门冷却 2 季。政体、选举制度与生产关系通过权力份额、精英否决影响支持率与通过概率，因此不需要为选项声明额外制度字段；新增高争议选项时可用 `supportFor` 检查其在极化政体/选举制度/生产关系组合下是否仍可启动、并估算通过概率。v2.3 引入通过概率机制、v2.4 调整生产关系权力倍率、v2.6 引入无选举收入前二规则、v2.7 重构预算/放慢科技/加入政策审议过渡与君主专制精英多数后，22 场景黄金基线均已重建，`goldenScenarios` 对 `reform_rejected` 在冷却后重试。
 
 ### 新增施政承诺
 
@@ -158,7 +158,7 @@ interface ContentPack {
 
 ```ts
 {
-  id: 'agriCorp', sector: 'agriculture', name: '农产公司', owner: 'capitalists',
+  id: 'agriCorp', sector: 'agriculture', stage: 3, name: '农产公司', owner: 'capitalists',
   desc: '资本租购连片土地，雇工经营。',
   ideal: 68, min: 42, max: 90,
   laborShare: 0.30, investment: 0.42, innovation: 1.45,
@@ -174,8 +174,8 @@ interface ContentPack {
 }
 ```
 
-- `owner` 决定剩余归属；`distribution` 声明部门净收入在人群、国家与留存之间的分配（可被劳动法再划转）；`requirements` 是硬前置；`power` / `orgGrowth` / `adminDrag` 由引擎按数据驱动，不要恢复对关系 ID 的硬编码分支。
-- **`power` 必须为非空声明（v2.4 起 8 条基础关系全部声明）**：表示该生产关系对上层建筑阶层力量的乘数，取值须为正数，可写多个人群（如租佃庄园 `{ landlords: 1.35, farmLaborers: 0.90 }`）；农业与工业关系倍率在 `computePowers` 中相乘后计入权力份额，未列人群按 1 计。无选举规则下生产关系还会通过收入分配改变经济收入前二（如小农制→自耕农/工人、农业合作社→自耕农/雇农、农业公司→资本家/工人、股份公司或工人合作社→地主/工人、国营工业→地主/自耕农），进而重排最终权力份额。不要写只作用于单个部门的无意义倍率；`power` 直接改变支持率、精英否决、通过概率与稳定，新增/修改后必须同步 `tests/engine/relationPower.test.ts`（非 `none` 选举下纯倍率传导 + 无选举下前二与 5% 封顶）、`tests/engine/elections.test.ts` 与 `游戏设计说明.md` 倍率表，并重建黄金基线。
+- `stage` 为部门内唯一正整数（v2.7 起必填，校验会要求）：农业 `estate 1 / smallholder 2 / agriCorp 3 / coop 4`，工业 `workshop 1 / corporate 2 / coopInd 3 / stateInd 4`。注册表按部门内 stage 升序输出，生产关系弹窗显示“第 N 阶”，因此**农业合作社排在农产公司之后**（更成熟的合作形态）；新增/调整关系时同步 `stage`、弹窗阶数与测试断言，不要把顺序改回声明序。\n- `owner` 决定剩余归属；`distribution` 声明部门净收入在人群、国家与留存之间的分配（可被劳动法再划转）；`requirements` 是硬前置；`power` / `orgGrowth` / `adminDrag` 由引擎按数据驱动，不要恢复对关系 ID 的硬编码分支。
+- **`power` 必须为非空声明（v2.4 起 8 条基础关系全部声明）**：表示该生产关系对上层建筑阶层力量的乘数，取值须为正数，可写多个人群（如租佃庄园 `{ landlords: 1.35, farmLaborers: 0.90 }`）；农业与工业关系倍率在 `computePowers` 中相乘后计入权力份额，未列人群按 1 计。无选举规则下生产关系还会通过收入分配改变经济收入前二（如小农制→自耕农/工人、农业合作社→自耕农/雇农、农业公司→资本家/工人、股份公司或工人合作社→地主/工人、国营工业→地主/自耕农），进而重排最终权力份额。君主专制（`monarchyAbs`）另有 `regime.eliteMajorityFloor = 50.1`：在全部常规分配之后，若地主与资本家合计低于 50.1% 则按原比例抬到 50.1%、其余五类按原比例压到 49.9%；因此该政体下任何选举制度的预览份额都必须满足地主+资本家 ≥ 50.1%，且界面显示 `effectiveRegimeLabel`（无选举「纯粹君主专制」/ 有选举「皇帝至上的二元制」）。不要写只作用于单个部门的无意义倍率；`power` 直接改变支持率、精英否决、通过概率与稳定，新增/修改后必须同步 `tests/engine/relationPower.test.ts`（非 `none` 选举下纯倍率传导 + 无选举下前二与 5% 封顶）、`tests/engine/elections.test.ts` 与 `游戏设计说明.md` 倍率表，并重建黄金基线。
 - 界面不需要自定义关系代码：`relationPowerTagsHTML` 自动渲染倍率标签，`modals/relation.ts` 对每个非现行选项调用 `previewRelationPowers(state, content, sectorId, relationId)` 渲染七人群推演（纯函数、不改状态）；群体档案调用 `relationPowerFactor` 显示合计倍率。
 - 涉及年金、资产折价、人口流动等产权转型时，用 `onEnter` 声明（`landSettlement`、`clearLandAnnuity`、`popShift`、`wealthLevy` 等）；新增 `duration` 可覆盖生产关系默认 3 季。
 - 农业与工业关系视觉由 `src/app/svg/sectorArt.ts` 按关系 ID 呈现，新增关系时补充对应插画分支。
@@ -203,7 +203,7 @@ interface ContentPack {
 
 - **人群**：`GroupDef` 包含 `id/name/short/role/color/pop/wealth/save/consumption/initial`。新增 ID 需同步 `src/shared/types.ts` 的 `GroupId`、`modifierKeys` 中按人群展开的修正键、每个法律选项的 `prefs`、每个关系的 `prefs/power/orgGrowth/distribution`、事件与工具目标；并确认界面（环形图、政治页 7 群体网格、财政页阶层表）能通过注册表动态渲染。人口基准为 6,480 万、财富 9,450 百万元，修改初始人口总和时需同步黄金基线。
 - **部门**：`SectorDef` 目前引擎按 `role: 'agriculture' | 'industry'` 与 `SectorId` 处理经济，新增未建模部门属于引擎扩展，不只是内容改动。
-- **政策**：`PolicyDef` 的 `key` 必须被引擎 `currentPolicy` / 财政与规则逻辑读取；`min/max/step/unit/defaultValue/help` 驱动滑杆、数字输入、锁定与预算预览。
+- **政策（v2.7）**：`PolicyDef` 字段包括 `key/title/category/min/max/step/unit/defaultValue/help/linkage/reviewQuarters?/phaseQuarters?`。`category` 为 `tax`（只允许综合税率 `tax`，决定法定总预算）或 `budget`（占总预算比例的预算项）；`linkage` 显示在财政页说明该预算与哪些系统联动。九项预算项的默认值之和应 ≤ 100（当前 63），超出时 `commandSetPolicy` 拒绝（`budget_exceeded`）。新增/删除预算项须同步 `src/engine/systems/economy.ts` 的 `Spending` 与分配、`src/engine/systems/advance.ts` 的联动、`src/engine/systems/policies.ts` 的默认审议/过渡季数（缺省 2/3 季，实际按政体时长修正与变动比例增减）、`src/persistence/migrations.ts` 的旧档换算与 `tests/engine/budget.test.ts`。`commandSetPolicy` 不再即时改 `state.policies`：先扣政治资本并登记 `policyTargets`/`policyPlans`，经审议掷值 `policyRoll(seed, turn, key, target)`（通过概率 `clamp(0.25 + 行政÷250 + 合法性÷300 + 稳定÷600 − 0.35×变动比例, 10%, 90%)`）后进入线性过渡，`policies` 始终表示实际生效值。
 
 ### 更换/新增人物立绘
 

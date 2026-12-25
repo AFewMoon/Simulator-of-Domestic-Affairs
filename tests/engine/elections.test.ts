@@ -71,6 +71,7 @@ test('election law: five staged options; none allocates power to economic-income
 
 test('election preview: non-none systems reweight groups; previewing none from universal restores income-top-two shares', () => {
   const s = fresh();
+  s.laws.polity = 'constitutional';
   const before = JSON.stringify(s);
   const check = (lawId: string, expectedOrder: string[]) => {
     const preview = previewPowers(s, registry, 'election', lawId);
@@ -105,6 +106,7 @@ test('election preview: non-none systems reweight groups; previewing none from u
 
   // 从普选制预览回到无选举：前二按收入夺回主导份额，其余群体各自 ≤5%，且与实装一致。
   const universal = fresh();
+  universal.laws.polity = 'constitutional';
   universal.laws.election = 'universal';
   const uBefore = JSON.stringify(universal);
   const back = previewPowers(universal, registry, 'election', 'none');
@@ -127,8 +129,10 @@ test('election preview: non-none systems reweight groups; previewing none from u
 
 test('election law changes weighted reform support and power explanations', () => {
   const landed = fresh();
+  landed.laws.polity = 'constitutional';
   landed.laws.election = 'landed';
   const universal = fresh();
+  universal.laws.polity = 'constitutional';
   universal.laws.election = 'universal';
   const supportUniversalUnderLanded = supportFor(landed, 'law', 'election', 'universal', registry, resolveRules(landed, registry));
   const supportUniversalUnderUniversal = supportFor(universal, 'law', 'election', 'universal', registry, resolveRules(universal, registry));
@@ -137,6 +141,7 @@ test('election law changes weighted reform support and power explanations', () =
 
   const laborLanded = supportFor(landed, 'law', 'labor', 'bargaining', registry, resolveRules(landed, registry));
   const dc = fresh();
+  dc.laws.polity = 'constitutional';
   dc.laws.election = 'democraticCentralism';
   const laborDc = supportFor(dc, 'law', 'labor', 'bargaining', registry, resolveRules(dc, registry));
   assert.ok(laborDc > laborLanded, `pro-worker reform support under democratic centralism ${laborDc} > landed ${laborLanded}`);
@@ -169,6 +174,7 @@ test('election law changes weighted reform support and power explanations', () =
 test('election system moves another policy across the reform support floor', () => {
   const make = (election: string): GameState => {
     const s = fresh({ politicalCapital: 100, admin: 100, education: 100, stability: 70 });
+    s.laws.polity = 'constitutional';
     s.laws.election = election;
     return s;
   };

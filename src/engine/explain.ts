@@ -7,6 +7,7 @@ import {
 } from './systems/production';
 import { computePowers, REFORM_PASS_CHANCE_MAX, REFORM_PASS_CHANCE_MIN, REFORM_SUPPORT_FLOOR, reformCost, reformDuration, reformPassChance, reformSupportFloor, relationPowerFactor, supportFor, toolCost } from './systems/politics';
 import { techPointGain } from './systems/tech';
+import { policyKind } from './systems/policies';
 import { describeEffects } from '../shared/effectTargets';
 import { namingFromRegistry } from '../content/format';
 
@@ -209,9 +210,8 @@ function fertilityOf(id: string): number {
   return map[id] ?? 1;
 }
 
-function collectionRate(state: GameState, snapshot: WorldSnapshot): number {
-  const rules = snapshot.rules;
-  return Math.min(1.25, Math.max(0.45, 0.75 + state.admin / 200 + rules.tax.collectionMod + rules.tech.collection)) * rules.tax.collectionMul;
+function collectionRate(_state: GameState, snapshot: WorldSnapshot): number {
+  return snapshot.economy.collection;
 }
 
 function agricultureShare(id: string, state: GameState, content: ContentRegistry, rules: WorldSnapshot['rules']): number {
@@ -362,14 +362,18 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
         { label: '当前政治资本', value: P(state.politicalCapital, 0) },
         { label: '每季增量', value: P(1.4 + state.admin / 50 + state.legitimacy / 80, 2) },
         { label: '合法性', value: P(state.legitimacy, 1) },
-        { label: '行政', value: P(state.admin, 1), note: `行政每季趋向目标 ${P(20 + state.education * 0.6 + state.policies.education * 4, 1)}` }
+        { label: '行政', value: P(state.admin, 1), note: `行政每季趋向目标 ${P(8 + (12 + state.education * 0.6 + (state.policies.education ?? 0) * 1) * Math.min(1, e.adminFundingPct / 3.5) + e.adminFundingPct, 1)}` }
       ]);
     case 'kpi:techPoints':
       const gain = techPointGain(state, rules);
-      return make(key, '科技点', P(state.techPoints, 0), '点', '每季 =（2.2 +（教育 ÷ 14 + 教育支出 × 0.5）× 教育倍率 + 知识分子 ÷ 25 + 节点加成）× 科研倍率 + 科研固定加成', '科技点由教育、知识分子与科研制度共同产生。', [
-        { label: '教育贡献', value: P((state.education / 14 + state.policies.education * 0.5) * rules.education.tpMult, 2) },
-        { label: '知识分子贡献', value: P((state.groups.intellectuals?.pop ?? 0) / 25, 2) },
-        { label: '科技/科研修正', value: P(2.2 + rules.tech.tpRate, 2) },
+      const eduPart = (state.education / 70 + (state.policies.education ?? 0) * 0.034) * rules.education.tpMult;
+      const intelPart = 0.77 * Math.sqrt((state.groups.intellectuals?.pop ?? 0) / 200);
+      const researchPart = (state.policies.research ?? 0) * 0.10;
+      return make(key, '科技点', P(state.techPoints, 0), '点', '每季 =（0.34 +（教育 ÷ 70 + 教育占比 × 0.034）× 教育倍率 + 0.77 × √（知识分子 ÷ 200）+ 科研占比 × 0.10 + 科技加成 × 0.17）× 科研倍率 + 科研固定加成', '科技产出随教育、科研预算和知识分子增长而边际递减；2.7 起整体放慢，高阶层科技成本更高。', [
+        { label: '教育贡献', value: P(eduPart, 2), note: `教育 ${P(state.education, 1)}，教育占总预算 ${P(state.policies.education ?? 0, 1)}%` },
+        { label: '知识分子贡献', value: P(intelPart, 2), note: `知识分子 ${P(state.groups.intellectuals?.pop ?? 0, 0)} 万，按平方根递减` },
+        { label: '科研预算贡献', value: P(researchPart, 2), note: `科研占总预算 ${P(state.policies.research ?? 0, 1)}%` },
+        { label: '基础与科技加成', value: P(0.34 + rules.tech.tpRate * 0.17, 2), note: `科技点修正 +${P(rules.tech.tpRate, 2)}` },
         { label: '科研制度倍率', value: `×${P(rules.research.tpMult, 2)}` },
         { label: '每季合计', value: P(gain, 2) }
       ]);
@@ -502,7 +506,7 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
       return make(key, '工业品市场', `满足率 ${pct(e.goodsAccess)}`, '', '总需求 = 家庭消费 + 维护 + 投资 + 出口；满足率 =（产出 + 库存）÷ 需求', '工业品需求来自家庭消费、设备维护、投资与出口；短缺让投资打折落地。', [
         { label: '家庭消费', value: P(e.householdGoods), note: 'Σ 税后可支配收入 × 消费倾向 ÷ 工业品价格' },
         { label: '维护需求', value: P(e.maintenanceGoods) },
-        { label: '投资需求', value: P(e.investmentGoods), note: '（私人投资 + 公共投资 + 基建×55%）÷ 工业品价格' },
+        { label: '投资需求', value: P(e.investmentGoods), note: '（私人投资 + 农业/工业投资 + 基建×55%）÷ 工业品价格' },
         { label: '出口需求', value: P(e.exports), note: '工业潜在产出 × 4.5% ×（1 + 出口加成）×（1 + 铁路×3%）' },
         { label: '总需求', value: P(e.goodsDemand) },
         { label: '实际产出', value: P(e.indOutput) },
@@ -533,14 +537,20 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
         { label: '合计', value: P(e.stateProfit) }
       ]);
     case 'fin:expenses':
-      return make(key, '财政支出', P(e.expenses), '百万元', '教育 + 福利 + 基建 + 公共投资（均占名义 GDP 比例）+ 行政固定成本 + 债务利息', '支出绝大部分随名义 GDP 自动浮动；债务利息按余额 1.5%/季计。', [
-        { label: '教育支出', value: P(e.spending.education), note: `占 GDP ${state.policies.education}%` },
-        { label: '社会福利', value: P(e.spending.welfare), note: `占 GDP ${state.policies.welfare}%` },
-        { label: '基础设施', value: P(e.spending.infrastructure), note: `占 GDP ${state.policies.infrastructure}%` },
-        { label: '公共产业投资', value: P(e.spending.publicInvestment), note: `占 GDP ${state.policies.publicInvestment}%，投向农业 ${state.policies.investmentAg}%` },
-        { label: '行政固定支出', value: P(e.spending.admin), note: `名义 GDP × 5% × 行政成本乘数 ${P(rules.admin.costMult, 2)}` },
-        { label: '债务利息', value: P(e.spending.interest), note: '债务 × 1.5%/季' },
-        { label: '合计', value: P(e.expenses) }
+      return make(key, '财政支出', P(e.expenses), '百万元', '法定债务付息 + 各预算项支出；总预算 = 名义 GDP × 税率 + 国营上缴，各项占总预算比例之和不足 100% 时留存国库', '总预算先付息，再按九类支出占总预算比例分配；过渡期超额时按比例压缩。', [
+        { label: '法定总预算', value: P(e.totalBudget), note: `名义 GDP × ${state.policies.tax}% + 国营上缴 ${P(e.stateProfit)}` },
+        { label: '债务利息', value: P(e.spending.interest), note: '法定优先项：债务 × 1.5%/季' },
+        { label: '行政与治理', value: P(e.spending.admin), note: `占总预算 ${state.policies.admin}%` },
+        { label: '教育', value: P(e.spending.education), note: `占总预算 ${state.policies.education}%` },
+        { label: '科研', value: P(e.spending.research), note: `占总预算 ${state.policies.research}%` },
+        { label: '公共卫生', value: P(e.spending.health), note: `占总预算 ${state.policies.health}%` },
+        { label: '社会福利', value: P(e.spending.welfare), note: `占总预算 ${state.policies.welfare}%` },
+        { label: '基础设施', value: P(e.spending.infrastructure), note: `占总预算 ${state.policies.infrastructure}%` },
+        { label: '农业投资', value: P(e.spending.agriInvestment), note: `占总预算 ${state.policies.agriInvestment}%` },
+        { label: '工业投资', value: P(e.spending.industrialInvestment), note: `占总预算 ${state.policies.industrialInvestment}%` },
+        { label: '公共秩序', value: P(e.spending.order), note: `占总预算 ${state.policies.order}%` },
+        { label: '预算结余', value: P(e.unallocatedBudget), note: '未分配预算留存国库' },
+        { label: '合计支出', value: P(e.expenses) }
       ]);
     case 'fin:treasuryNet':
       return make(key, '财政净额', P(e.treasuryNet), '百万元', '税收收入 + 国营上缴 − 财政支出', '正数增加国库；负数先耗尽国库再自动转为债务。', [
@@ -557,12 +567,12 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
         { label: '本季净额', value: P(e.treasuryNet), note: state.treasury > 180 ? '国库超 180，优先偿债' : '暂不偿债' }
       ]);
     case 'fin:collection':
-      return make(key, '税收征收效率', P(collectionRate(state, snapshot), 2), '倍率', 'clamp(0.75 + 行政 ÷ 200 + 税制修正 + 科技征收修正, 0.45, 1.25) × 税制征收乘数', '征收效率直接乘在所得税与财产税上；行政能力与制度决定漏损。', [
-        { label: '基础征收率', value: '0.75' },
-        { label: '行政加成', value: P(state.admin / 200, 3), note: `行政 ${P(state.admin, 1)}` },
+      return make(key, '税收征收效率', P(collectionRate(state, snapshot), 2), '倍率', 'clamp(0.70 + 行政 ÷ 220 + 行政资金占 GDP × 0.025 + 税制/科技修正, 0.45, 1.25) × 税制征收乘数', '征收效率直接乘在所得税与财产税上；行政能力、行政预算资金与制度决定漏损。', [
+        { label: '基础征收率', value: '0.70' },
+        { label: '行政加成', value: P(state.admin / 220, 3), note: `行政 ${P(state.admin, 1)}` },
+        { label: '行政资金加成', value: P(e.adminFundingPct * 0.025, 3), note: `有效行政资金占名义 GDP ${P(e.adminFundingPct, 2)}%` },
         { label: '税制修正', value: P(rules.tax.collectionMod, 3), note: content.getLaw('tax', state.laws.tax)?.name ?? '—' },
         { label: '科技征收修正', value: P(rules.tech.collection, 3) },
-        { label: '征收乘数', value: `×${P(rules.tax.collectionMul, 2)}` },
         { label: '最终效率', value: P(collectionRate(state, snapshot), 2) }
       ]);
     // 科技
@@ -587,38 +597,55 @@ export function explainMetric(key: string, state: GameState, snapshot: WorldSnap
       const val = state.policies[policyKey] ?? def.defaultValue;
       const eMap: Record<string, ExplanationTerm[]> = {
         tax: [
-          { label: '所得税税率', value: `${val}%`, note: '按人群倍率与征收效率乘算' },
-          { label: '预计税收', value: P(e.taxRevenue) },
-          { label: '当前征收效率', value: P(collectionRate(state, snapshot), 2) }
+          { label: '所得税税率', value: `${val}%`, note: '按人群倍率与征收效率乘算；同时决定总预算规模' },
+          { label: '法定总预算', value: P(e.totalBudget), note: '名义 GDP × 税率 + 国营上缴' },
+          { label: '预计税收', value: P(e.taxRevenue), note: `当前征收效率 ${P(collectionRate(state, snapshot), 2)}` }
+        ],
+        admin: [
+          { label: '预算占比', value: `${val}%`, note: `支出 ${P(e.spending.admin)} 百万元` },
+          { label: '有效行政资金', value: `占名义 GDP ${P(e.adminFundingPct, 2)}%`, note: `行政成本倍率 ×${P(rules.admin.costMult, 2)}` },
+          { label: '联动', value: '征收效率、行政目标与稳定' }
         ],
         education: [
-          { label: '占名义 GDP', value: `${val}%`, note: `支出 ${P(e.spending.education)} 百万元` },
-          { label: '教育成长', value: '（教育支出 − 1.2）× 0.07 × 教育制度倍率' },
+          { label: '预算占比', value: `${val}%`, note: `支出 ${P(e.spending.education)} 百万元` },
+          { label: '联动', value: '教育存量增长、知识分子培养、科技点与行政目标', note: `教育制度倍率 ×${P(rules.education.growthMult, 2)}` },
           { label: '当前教育', value: P(state.education, 1) }
         ],
+        research: [
+          { label: '预算占比', value: `${val}%`, note: `支出 ${P(e.spending.research)} 百万元` },
+          { label: '联动', value: '科技点每 1% 约 +0.10 基础点；提高农业与工业技术扩散', note: `科研制度倍率 ×${P(rules.research.tpMult, 2)}` }
+        ],
+        health: [
+          { label: '预算占比', value: `${val}%`, note: `支出 ${P(e.spending.health)} 百万元` },
+          { label: '联动', value: '提高人口自然增长、支持率并压低激进主义' }
+        ],
         welfare: [
-          { label: '占名义 GDP', value: `${val}%`, note: `支出 ${P(e.spending.welfare)} 百万元` },
+          { label: '预算占比', value: `${val}%`, note: `支出 ${P(e.spending.welfare)} 百万元` },
           { label: '按人口转移', value: '每群体获得 福利支出 × 人口 ÷ 总人口' },
           { label: '稳定/支持效果', value: `福利制度倍率 ×${P(rules.welfare.mult, 2)}` }
         ],
         infrastructure: [
-          { label: '占名义 GDP', value: `${val}%`, note: `支出 ${P(e.spending.infrastructure)} 百万元` },
-          { label: '基建目标', value: '每季 + 支出 × 6% + 公共投资 × 1% − 折旧 0.15%' },
-          { label: '当前基建', value: P(state.infrastructure, 1), note: `含铁路等效 +${state.railLevel * 5}` }
+          { label: '预算占比', value: `${val}%`, note: `支出 ${P(e.spending.infrastructure)} 百万元` },
+          { label: '联动', value: '提高基础设施存量与投资品需求，改善市场整合', note: `当前基建 ${P(state.infrastructure, 1)}，含铁路等效 +${state.railLevel * 5}` }
         ],
-        publicInvestment: [
-          { label: '占名义 GDP', value: `${val}%`, note: `支出 ${P(e.spending.publicInvestment)} 百万元` },
-          { label: '投向农业', value: `${state.policies.investmentAg}%`, note: `农业 ${P(e.publicA)} / 工业 ${P(e.publicI)}` },
-          { label: '资本形成', value: '× 投资落地率 × 部门资本转化率' }
+        agriInvestment: [
+          { label: '预算占比', value: `${val}%`, note: `支出 ${P(e.spending.agriInvestment)} 百万元` },
+          { label: '农业公共资本', value: P(e.publicA), note: '经投资落地率 × 农业资本转化率形成资本' },
+          { label: '联动', value: '粮食供给、农业岗位承载与农地维护' }
         ],
-        investmentAg: [
-          { label: '公共投资农业占比', value: `${val}%` },
-          { label: '农业公共投资', value: P(e.publicA) },
-          { label: '工业公共投资', value: P(e.publicI) }
+        industrialInvestment: [
+          { label: '预算占比', value: `${val}%`, note: `支出 ${P(e.spending.industrialInvestment)} 百万元` },
+          { label: '工业公共资本', value: P(e.publicI), note: '经投资落地率 × 工业资本转化率形成资本' },
+          { label: '联动', value: '工业产出、就业吸纳、出口供给' }
+        ],
+        order: [
+          { label: '预算占比', value: `${val}%`, note: `支出 ${P(e.spending.order)} 百万元` },
+          { label: '联动', value: '压低激进主义并提高稳定；占比超过 6% 后损伤支持率与合法性' }
         ]
       };
       return make(key, `政策 · ${def.title}`, `${val}${def.unit}`, `范围 ${def.min}—${def.max}${def.unit}`,
-        `政策工具“${def.title}”：${def.help}`, `调整后于下一季财政演算生效；可锁定防误触，也可直接输入数字。`, eMap[policyKey] ?? []);
+        policyKind(def) === 'tax' ? '税率决定法定总预算规模，实际征收受税制与效率影响。' : `占总预算 ${val}%，${def.help}`,
+        `${def.linkage ?? def.help}。提交调整立即扣政治资本，先经审议判定，通过后再分季过渡；可锁定防误触。`, eMap[policyKey] ?? []);
     }
   }
 

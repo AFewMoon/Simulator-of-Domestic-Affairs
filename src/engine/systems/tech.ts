@@ -8,9 +8,12 @@ import { formatTechEffect } from '../../content/format';
 import { fmt } from '../../shared/format';
 
 export function techPointGain(state: GameState, rules: RuleSnapshot): number {
-  const eduPart = (state.education / 14 + state.policies.education * 0.5) * rules.education.tpMult;
-  const raw = 2.2 + eduPart + (state.groups.intellectuals?.pop ?? 0) / 25 + rules.tech.tpRate;
-  return Math.max(0.5, raw * rules.research.tpMult + rules.research.tpFlat);
+  const eduShare = Math.max(0, state.policies.education ?? 0);
+  const researchShare = Math.max(0, state.policies.research ?? 0);
+  const eduPart = (state.education / 70 + eduShare * 0.034) * rules.education.tpMult;
+  const intelPart = 0.77 * Math.sqrt(Math.max(0, state.groups.intellectuals?.pop ?? 0) / 200);
+  const raw = 0.34 + eduPart + intelPart + researchShare * 0.10 + rules.tech.tpRate * 0.17;
+  return Math.max(0.2, raw * rules.research.tpMult + rules.research.tpFlat);
 }
 
 export function researchTech(state: GameState, techId: string, content: ContentRegistry): CommandResult {

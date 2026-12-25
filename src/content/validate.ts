@@ -170,6 +170,9 @@ function validateLaw(law: LawDef, ctx: ValidationContext, where: string): void {
 }
 
 function validateRelation(rel: RelationDef, ctx: ValidationContext, where: string): void {
+  if (rel.stage !== undefined && (!isFiniteNumber(rel.stage) || !Number.isInteger(rel.stage) || rel.stage < 1)) {
+    err(ctx, `${where}：stage 必须为正整数`);
+  }
   if (!ctx.registry.sectorMap[rel.sector]) err(ctx, `${where}：未知部门 ${rel.sector}`);
   if (rel.owner !== 'state' && !ctx.registry.groupMap[rel.owner]) err(ctx, `${where}：未知剩余归属 ${rel.owner}`);
   validatePrefs(rel.prefs, ctx, where);
@@ -237,6 +240,8 @@ export function validateRegistry(registry: ContentRegistry): ContentIssue[] {
   registry.sectors.forEach((sector) => {
     const relations = registry.relationsBySector[sector.id] ?? {};
     Object.values(relations).forEach((rel) => validateRelation(rel, ctx, `生产关系 ${sector.id}/${rel.id}`));
+    const stages = Object.values(relations).map((rel) => rel.stage ?? 0).filter((s) => s > 0);
+    if (new Set(stages).size !== stages.length) err(ctx, `部门 ${sector.id}：生产关系 stage 不可重复`);
   });
 
   for (const group of registry.lawGroups) {

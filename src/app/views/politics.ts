@@ -1,7 +1,7 @@
 import type { ViewContext } from '../context';
 import { fmt } from '../../shared/format';
 import { lawReqMet } from '../../engine/rules/requirements';
-import { REFORM_SUPPORT_FLOOR } from '../../engine/systems/politics';
+import { REFORM_SUPPORT_FLOOR, effectiveRegimeLabel } from '../../engine/systems/politics';
 import { resolveIdentity } from '../../engine/identity';
 import { iconSVG } from '../svg/icons';
 import { badge, bar, esc, explainBtn, pendingHTML } from '../components/primitives';
@@ -12,6 +12,7 @@ export function politicsView(ctx: ViewContext): string {
   const powers = snapshot.metrics.powers;
   const regime = content.getLaw('polity', state.laws.polity);
   const election = content.getLaw('election', state.laws.election);
+  const regimeForm = effectiveRegimeLabel(state);
   const relationSummary = content.sectors.map((sector) => {
     const rel = content.getRelation(sector.id, state.sectors[sector.id]?.relation);
     return `${sector.name}「${rel?.name ?? '—'}」`;
@@ -30,9 +31,9 @@ export function politicsView(ctx: ViewContext): string {
     <div class="identity-card">
       ${portraitHTML('narrator', { size: 'sm' })}
       <div class="identity-main">
-        <div class="identity-head"><span class="tiny muted">国号</span><strong>${esc(identity.country)}</strong><span class="tiny muted">·</span><span class="tiny muted">中央机构</span><strong>${esc(identity.centralOrgan)}</strong>${badge(identity.eraLabel, 'neutral')}</div>
+        <div class="identity-head"><span class="tiny muted">国号</span><strong>${esc(identity.country)}</strong><span class="tiny muted">·</span><span class="tiny muted">中央机构</span><strong>${esc(identity.centralOrgan)}</strong>${badge(identity.eraLabel, 'neutral')}${regimeForm ? badge(regimeForm, regimeForm.includes('二元') ? 'warn' : 'neutral') : ''}</div>
         <div class="ministry-grid">${ministries.map(([label, name]) => `<div class="ministry-chip"><span class="tiny muted">${label}</span><strong>${esc(name)}</strong></div>`).join('')}</div>
-        <div class="tiny muted">国号与部会名称只按现行政体归入帝国档 / 共和国档 / 社会主义共和国档；同档政体变化（如君主专制 → 君主立宪）不改变名称，跨档时写入历史日志。</div>
+        <div class="tiny muted">国号与部会名称只按现行政体归入帝国档 / 共和国档 / 社会主义共和国档；同档政体变化（如君主专制 → 君主立宪）不改变名称，跨档时写入历史日志。君主专制下地主与资本家权力之和保障为至少 50.1%：无选举时为“纯粹君主专制”，有选举时为“皇帝至上的二元制”。</div>
       </div>
     </div>
     ${pendingHTML(state)}<div class="law-grid">${content.lawGroups.map((group) => { const current = content.getLaw(group.id, state.laws[group.id]); if (!current) return ''; const met = lawReqMet(state, current); const cd = state.lawCooldowns?.[group.id] ?? 0; return `<div class="law-card"><div class="law-top"><span class="law-ico">${iconSVG(group.icon)}</span><span class="law-group">${esc(group.name)}</span></div><h3>${esc(current.name)} ${explainBtn(`law:${group.id}:support:${current.id}`)}</h3><div class="law-effect">${esc(current.effect)}</div>${met ? '' : '<div class="tiny" style="color:var(--red)">承载条件已不满足</div>'}${cd > 0 ? `<div class="tiny muted">改革冷却剩余 ${cd} 季</div>` : ''}<button class="btn btn-small" data-action="open-law" data-law="${esc(group.id)}" ${state.pendingReform || state.gameOver ? 'disabled' : ''}>推动法律改革</button></div>`; }).join('')}</div>

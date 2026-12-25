@@ -215,8 +215,8 @@ function upgradeLegacyState(raw: Record<string, unknown>, content: ContentRegist
   legacy.logSeq = legacyLogs.length;
 
   const migratedV5 = legacy as unknown as GameState;
-  normalizeState(migratedV5, content);
-  const finalState = migrateV5ToV6(migratedV5 as unknown as Record<string, unknown>, content);
+  // 先保留旧 policies 供 v6→v7 换算，再由迁移函数统一 normalizeState。
+  const finalState = migrateV5ToV6(legacy, content);
 
   // 7) 以新经济口径重设民生基准，保证迁移后 living=100，并更新 reference 与历史末点。
   try {
@@ -238,10 +238,60 @@ function upgradeLegacyState(raw: Record<string, unknown>, content: ContentRegist
   return finalState;
 }
 
-/** v5 → v6：保留全部 v5 字段与内容，只补充报告/承诺相关默认字段并升版本。 */
-export function migrateV5ToV6(rawV5State: Record<string, unknown>, content: ContentRegistry): GameState {
-  const legacy = cloneRecord(rawV5State);
-  legacy.schemaVersion = 6;
+/** v6 旧的 GDP 比例政策 → v7“税率决定总预算、支出项按占比”口径。 */
+function convertPoliciesToV7(legacy: Record<string, any>, content: ContentRegistry): void {
+  const old = legacy.policies && typeof legacy.policies === 'object' ? legacy.policies as Record<string, unknown> : {};
+  const num = (v: unknown, fallback: number): number => (isFiniteNumber(v) ? v : fallback);
+  const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
+  const tax = clamp(num(old.tax, 18), 5, 45);
+  // 旧口径按“占 GDP”支出；新总预算约为税率 + 国营上缴（约 5% GDP）。
+  // 旧固定行政支出 5% GDP 拆入行政、科研、卫生与公共秩序四项新预算。
+  const denom = Math.max(tax + 5, 5);
+  const pctOfBudget = (v: number): number => Math.max(0, v) / denom * 100;
+  const pub = Math.max(0, num(old.publicInvestment, 1.5));
+  const agRatio = clamp(num(old.investmentAg, 45), 0, 100) / 100;
+  const policies: Record<string, number> = {
+    tax,
+    admin: pctOfBudget(3.6),
+    education: pctOfBudget(Math.max(0, num(old.education, 2))),
+    research: pctOfBudget(0.6),
+    health: pctOfBudget(0.5),
+    welfare: pctOfBudget(Math.max(0, num(old.welfare, 1.5))),
+    infrastructure: pctOfBudget(Math.max(0, num(old.infrastructure, 1.5))),
+    agriInvestment: pctOfBudget(pub * agRatio),
+    industrialInvestment: pctOfBudget(pub * (1 - agRatio)),
+    order: pctOfBudget(0.3)
+  };
+  // 换算后可能超过 100%，等比压缩并尊重各内容项上下限。
+  for (let pass = 0; pass < 3; pass++) {
+    let total = 0;
+    for (const def of content.policies) {
+      if (def.key === 'tax') continue;
+      const safe = clamp(Number(policies[def.key] ?? def.defaultValue) || 0, def.min, def.max);
+      policies[def.key] = safe;
+      total += safe;
+    }
+    if (total <= 100 + 1e-6) break;
+    const scale = 100 / total;
+    for (const def of content.policies) {
+      if (def.key === 'tax') continue;
+      policies[def.key] = Math.max(0, (policies[def.key] ?? 0) * scale);
+    }
+  }
+  for (const def of content.policies) {
+    const value = clamp(Number(policies[def.key] ?? def.defaultValue) || 0, def.min, def.max);
+    policies[def.key] = Number(value.toFixed(4));
+  }
+  legacy.policies = policies;
+  legacy.policyTargets = { ...policies };
+  legacy.policyPlans = {};
+}
+
+/** v6 → v7：保留 v6 内容，把旧预算比例换算为总预算占比并加入目标/方案字段。 */
+export function migrateV6ToV7(rawV6State: Record<string, unknown>, content: ContentRegistry): GameState {
+  const legacy = cloneRecord(rawV6State);
+  legacy.schemaVersion = 7;
+  convertPoliciesToV7(legacy, content);
   if (!Array.isArray(legacy.reports)) legacy.reports = [];
   if (!('pendingReport' in legacy)) legacy.pendingReport = null;
   if (!('reportBaseline' in legacy)) legacy.reportBaseline = null;
@@ -250,6 +300,18 @@ export function migrateV5ToV6(rawV5State: Record<string, unknown>, content: Cont
   const state = legacy as unknown as GameState;
   normalizeState(state, content);
   return state;
+}
+
+/** v5 → v6/v7：先补报告/承诺字段，再按 v6→v7 迁移预算政策。 */
+export function migrateV5ToV6(rawV5State: Record<string, unknown>, content: ContentRegistry): GameState {
+  const legacy = cloneRecord(rawV5State);
+  legacy.schemaVersion = 6;
+  if (!Array.isArray(legacy.reports)) legacy.reports = [];
+  if (!('pendingReport' in legacy)) legacy.pendingReport = null;
+  if (!('reportBaseline' in legacy)) legacy.reportBaseline = null;
+  if (!('activePromise' in legacy)) legacy.activePromise = null;
+  if (!Array.isArray(legacy.promiseHistory)) legacy.promiseHistory = [];
+  return migrateV6ToV7(legacy, content);
 }
 
 export function migrateV4ToV5(rawV4State: Record<string, unknown>, content: ContentRegistry): GameState {

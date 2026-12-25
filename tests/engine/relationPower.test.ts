@@ -6,7 +6,7 @@ import { buildContentRegistry } from '../../src/content/registry';
 import { BASE_PACK } from '../../src/content/packs/base/index';
 import type { ContentPack } from '../../src/content/schema';
 import {
-  computePowers, createInitialState, eliteVetoPenalty, previewRelationPowers, reformPassChance,
+  computePowers, createInitialState, effectiveRegimeLabel, eliteVetoPenalty, previewPowers, previewRelationPowers, reformPassChance,
   relationPowerFactor, resolveRules, supportFor, type GameState
 } from '../../src/engine/index';
 
@@ -82,6 +82,7 @@ test('computePowers reflects estate, smallholder, cooperative and industrial rel
 test('no election routes superstructure power to the economic-income top two, driven by agricultural and industrial relations', () => {
   const power = (ag?: string, ind?: string) => {
     const s = fresh();
+    s.laws.polity = 'constitutional';
     if (ag) s.sectors.agriculture.relation = ag;
     if (ind) s.sectors.industry.relation = ind;
     const p = computePowers(s, registry, resolveRules(s, registry));
@@ -204,4 +205,54 @@ test('production relations shift weighted reform support, pass chance and elite 
   const coopSupport = supportFor(coopInd, 'law', 'labor', 'bargaining', registry, resolveRules(coopInd, registry));
   assert.ok(coopSupport > corpSupport, `pro-worker reform support under coopInd ${coopSupport} > corporate ${corpSupport}`);
   assert.ok(reformPassChance(coopSupport) > reformPassChance(corpSupport), 'worker coop raises pro-worker pass chance');
+});
+test('production relations: cooperative agriculture is a later stage than agri-corporation', () => {
+  const ag = registry.relationsBySector.agriculture;
+  assert.deepEqual(Object.keys(ag), ['estate', 'smallholder', 'agriCorp', 'coop']);
+  const agriCorp = ag.agriCorp;
+  const coop = ag.coop;
+  assert.ok((coop.stage ?? 0) > (agriCorp.stage ?? 0), 'coop comes after agriCorp');
+  assert.ok((coop.requirements?.admin ?? 0) > (agriCorp.requirements?.admin ?? 0));
+  assert.ok((coop.requirements?.education ?? 0) > (agriCorp.requirements?.education ?? 0));
+  assert.ok(coop.innovation > agriCorp.innovation, 'coop has stronger long-run innovation');
+  assert.ok(coop.ideal > agriCorp.ideal, 'coop has a higher productive-force ideal');
+  assert.ok(coop.investment < agriCorp.investment, 'agriCorp keeps the capital-intensity advantage');
+});
+
+test('absolute monarchy guarantees landlord + capitalist simple majority under every election system', () => {
+  const options = ['none', 'landed', 'wealth', 'universal', 'democraticCentralism'];
+  const base = createInitialState(registry);
+  assert.equal(base.laws.polity, 'monarchyAbs');
+  assert.equal(effectiveRegimeLabel(base), '纯粹君主专制');
+  for (const election of options) {
+    const preview = previewPowers(base, registry, 'election', election);
+    for (const shares of [preview.before, preview.after]) {
+      const elite = shares.landlords + shares.capitalists;
+      assert.ok(elite >= 50.1 - 1e-6, `${election}: elite sum ${elite} should be at least 50.1`);
+      assert.ok(elite > 50, `${election}: elite sum is a strict majority`);
+      const total = Object.values(shares).reduce((a, b) => a + b, 0);
+      assert.ok(Math.abs(total - 100) < 1e-6, `${election}: shares sum to 100`);
+    }
+    const applied = structuredClone(base);
+    applied.laws.election = election;
+    const actual = computePowers(applied, registry, resolveRules(applied, registry)).shares;
+    for (const g of registry.groups) {
+      assert.ok(Math.abs(actual[g.id] - preview.after[g.id]) < 1e-9, `${election}/${g.id} preview matches applied`);
+    }
+    assert.equal(effectiveRegimeLabel(applied), election === 'none' ? '纯粹君主专制' : '皇帝至上的二元制');
+  }
+  // 选举并非装饰：普选制改变非精英内部份额，但不会突破精英多数保障。
+  const universal = structuredClone(base);
+  universal.laws.election = 'universal';
+  const u = computePowers(universal, registry, resolveRules(universal, registry)).shares;
+  const noElection = computePowers(base, registry, resolveRules(base, registry)).shares;
+  assert.ok(u.workers > u.pettyBourgeois, 'universal suffrage orders workers above the petty bourgeoisie');
+  assert.ok(Math.abs(u.workers - noElection.workers) > 1, 'election still changes non-elite shares');
+  // 非君主专制政体不触发精英多数保障。
+  const republic = structuredClone(base);
+  republic.laws.polity = 'constitutional';
+  republic.laws.election = 'universal';
+  const r = computePowers(republic, registry, resolveRules(republic, registry)).shares;
+  assert.ok(r.landlords + r.capitalists < 50, 'constitutional polity is not bound by the monarchy floor');
+  assert.equal(effectiveRegimeLabel(republic), '');
 });

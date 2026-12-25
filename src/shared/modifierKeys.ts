@@ -14,6 +14,7 @@ export type ModifierKey =
   | 'regime.eliteVeto'
   | 'regime.consensus'
   | 'regime.coupRisk'
+  | 'regime.eliteMajorityFloor'
   | 'labor.wageMod'
   | 'labor.orgGrowth'
   | 'labor.approvalPenalty'
@@ -67,6 +68,7 @@ export const MODIFIER_KEYS: Record<ModifierKey, ModifierKeyMeta> = {
   'regime.eliteVeto': { label: '精英否决强度' },
   'regime.consensus': { label: '共识门槛' },
   'regime.coupRisk': { label: '政变风险' },
+  'regime.eliteMajorityFloor': { label: '地主与资本家权力下限（%）' },
   'labor.wageMod': { label: '工资份额修正' },
   'labor.orgGrowth': { label: '组织成长修正' },
   'labor.approvalPenalty': { label: '劳动者支持惩罚' },

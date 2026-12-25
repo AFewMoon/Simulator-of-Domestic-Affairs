@@ -61,6 +61,8 @@ export interface RelationDef {
   sector: SectorId;
   name: string;
   desc: string;
+  /** 部门内演进程次（1 起步，越大越社会化/复杂），按升序展示与排序。 */
+  stage?: number;
   ideal: number;
   min: number;
   max: number;
@@ -177,12 +179,20 @@ export interface ToolDef {
 export interface PolicyDef {
   key: string;
   title: string;
+  /** tax 为税率；budget 为占总预算的比例。 */
+  category?: 'tax' | 'budget';
   min: number;
   max: number;
   step: number;
   unit: string;
   defaultValue: number;
   help: string;
+  /** 调整提交后走程序的季数（默认 2）。 */
+  reviewQuarters?: number;
+  /** 通过后从原值平滑过渡到目标值的基础季数（默认 3）。 */
+  phaseQuarters?: number;
+  /** 与其他系统的联动说明。 */
+  linkage?: string;
 }
 
 export type EndingKey =

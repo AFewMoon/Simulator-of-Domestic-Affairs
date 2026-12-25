@@ -27,7 +27,7 @@ export function productionView(ctx: ViewContext): string {
         <div class="metric-row"><span>农地指数 / 开垦 ${explainBtn('prod:agriLand')}</span><strong>${fmt(state.agLand, 1)}</strong></div>
         <div class="metric-row"><span>经营净剩余 ${explainBtn('prod:agRel')}</span><strong>${fmt(e.netRevenueA)}</strong></div>
         <div class="relation-summary">${shareRow('雇农', e.distributionA.farmLaborers ?? 0)}${shareRow('自耕农', e.distributionA.peasants ?? 0)}${shareRow('地主', e.distributionA.landlords ?? 0)}${shareRow('留存再投资', e.distributionA.retained ?? 0)}</div>
-        <div class="split-mini"><span>私人留存投资<strong>${fmt(e.privateA)}</strong></span><span>公共投资<strong>${fmt(e.publicA)}</strong></span></div>
+        <div class="split-mini"><span>私人留存投资<strong>${fmt(e.privateA)}</strong></span><span>农业公共投资<strong>${fmt(e.publicA)}</strong></span></div>
       </div>
       <div class="card card-flat"><div class="card-head"><h3>工业产出拆解 ${explainBtn('prod:indOutput')}</h3>${badge(`创新 ×${indRel.innovation}`, 'neutral')}</div>
         <div class="metric-row"><span>技术 / 资本 / 劳动 ${explainBtn('prod:laborI')}</span><strong>${fmt(ind.tech)} / ${fmt(ind.capital)} / ${fmt(e.laborI)}</strong></div>
@@ -36,7 +36,7 @@ export function productionView(ctx: ViewContext): string {
         <div class="metric-row"><span>铁路等级 ${explainBtn('prod:railLevel')}</span><strong>${state.railLevel} / 5</strong></div>
         <div class="metric-row"><span>经营净剩余 ${explainBtn('prod:indRel')}</span><strong>${fmt(e.netRevenueI)}</strong></div>
         <div class="relation-summary">${shareRow('工人', e.distributionI.workers ?? 0)}${shareRow('资本家', e.distributionI.capitalists ?? 0)}${shareRow('国家', e.distributionI.state ?? 0)}${shareRow('留存再投资', e.distributionI.retained ?? 0)}</div>
-        <div class="split-mini"><span>私人留存投资<strong>${fmt(e.privateI)}</strong></span><span>公共投资<strong>${fmt(e.publicI)}</strong></span></div>
+        <div class="split-mini"><span>私人留存投资<strong>${fmt(e.privateI)}</strong></span><span>工业公共投资<strong>${fmt(e.publicI)}</strong></span></div>
       </div>
     </div>
     <div class="card card-flat" style="margin-top:16px"><div class="card-head"><h3>服务与出口</h3><span class="tiny muted">知识服务按 56% / 44% 分给知识分子与小市民</span></div><div class="metric-row"><span>服务产出 ${explainBtn('prod:service')}</span><strong>${fmt(e.serviceOutput)}</strong></div><div class="metric-row"><span>出口需求 ${explainBtn('market:goods')}</span><strong>${fmt(e.exports)}</strong></div><div class="metric-row"><span>工业品总投资需求</span><strong>${fmt(e.investmentGoods)}</strong></div></div>

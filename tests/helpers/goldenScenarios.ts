@@ -37,10 +37,42 @@ export const IND_TECHS = ALL_TECHS;
 export const AG_TECHS = ALL_TECHS;
 export const KNOW_TECHS = ALL_TECHS;
 
+/** 把旧的“占 GDP”配置折算为新的“占总预算”配置，便于场景对照；新键场景原样使用。 */
+export function normalizeScenarioPolicies(input: Record<string, number>): Record<string, number> {
+  const out: Record<string, number> = { ...input };
+  const tax = out.tax ?? 18;
+  if ('publicInvestment' in out || 'investmentAg' in out) {
+    // 旧口径按“占 GDP”；新总预算约为税率 + 国营上缴（约 5% GDP）。
+    // 旧固定行政支出 5% GDP 拆入行政、科研、卫生与公共秩序四项新预算。
+    const denom = Math.max(tax + 5, 5);
+    const pct = (v: number): number => Math.max(0, v) / denom * 100;
+    const pub = Math.max(0, out.publicInvestment ?? 0);
+    const ag = Math.max(0, Math.min(100, out.investmentAg ?? 45)) / 100;
+    out.admin = out.admin ?? pct(3.6);
+    out.education = pct(out.education ?? 2);
+    out.welfare = pct(out.welfare ?? 1.5);
+    out.infrastructure = pct(out.infrastructure ?? 1.5);
+    out.agriInvestment = pct(pub * ag);
+    out.industrialInvestment = pct(pub * (1 - ag));
+    out.research = out.research ?? pct(0.6);
+    out.health = out.health ?? pct(0.5);
+    out.order = out.order ?? pct(0.3);
+    delete out.publicInvestment;
+    delete out.investmentAg;
+    let sum = Object.entries(out).reduce((a, [k, v]) => a + (k === 'tax' ? 0 : Math.max(0, v)), 0);
+    if (sum > 100) {
+      const scale = 100 / sum;
+      for (const k of Object.keys(out)) if (k !== 'tax') out[k] *= scale;
+    }
+  }
+  return out;
+}
+
 export const CASES: Record<string, ScenarioConfig> = {
   noAction: { policies: {}, reforms: [], techs: [], turns: 320 },
   A: {
-    policies: { tax: 22, education: 5, welfare: 2.5, infrastructure: 3, publicInvestment: 2.5, investmentAg: 38 },
+    // 高投资协同路径：农业小额公共投资、工业高投入、教育/福利并重（新预算占比口径）。
+    policies: { tax: 22, admin: 13.333, education: 18.519, research: 2.222, health: 1.852, welfare: 9.259, infrastructure: 11.111, agriInvestment: 3.519, industrialInvestment: 19.648, order: 1.111 },
     reforms: [
       { turn: 0, kind: 'relation', key: 'industry', target: 'corporate' }, { turn: 4, kind: 'law', key: 'education', target: 'public' },
       { turn: 8, kind: 'law', key: 'research', target: 'patent' }, { turn: 12, kind: 'relation', key: 'agriculture', target: 'smallholder' },
@@ -121,7 +153,7 @@ export const CASES: Record<string, ScenarioConfig> = {
       { turn: 8, kind: 'relation', key: 'agriculture', target: 'smallholder' }, { turn: 14, kind: 'law', key: 'labor', target: 'tolerate' },
       { turn: 20, kind: 'law', key: 'research', target: 'patent' }, { turn: 26, kind: 'law', key: 'admin', target: 'exam' },
       { turn: 32, kind: 'law', key: 'tax', target: 'income' }, { turn: 38, kind: 'law', key: 'welfare', target: 'poor' },
-      { turn: 44, kind: 'relation', key: 'agriculture', target: 'coop' }, { turn: 110, kind: 'relation', key: 'agriculture', target: 'agriCorp' }
+      { turn: 44, kind: 'relation', key: 'agriculture', target: 'agriCorp' }, { turn: 110, kind: 'relation', key: 'agriculture', target: 'coop' }
     ],
     techs: AG_TECHS
   },
@@ -149,7 +181,7 @@ export const CASES: Record<string, ScenarioConfig> = {
   },
   J: { policies: { tax: 18, education: 2, welfare: 1, infrastructure: 1, publicInvestment: 1, investmentAg: 50 }, reforms: [], techs: KNOW_TECHS },
   K: {
-    policies: { tax: 12, education: 3.5, welfare: 0.5, infrastructure: 3, publicInvestment: 3, investmentAg: 28 },
+    policies: { tax: 45, admin: 0, education: 18, research: 5, health: 3, welfare: 10, infrastructure: 14, agriInvestment: 5, industrialInvestment: 9, order: 3 },
     reforms: [
       { turn: 0, kind: 'relation', key: 'industry', target: 'corporate' }, { turn: 4, kind: 'law', key: 'education', target: 'public' },
       { turn: 8, kind: 'law', key: 'research', target: 'patent' }, { turn: 12, kind: 'law', key: 'admin', target: 'exam' },
@@ -160,7 +192,7 @@ export const CASES: Record<string, ScenarioConfig> = {
     techs: IND_TECHS
   },
   L: {
-    policies: { tax: 16, education: 4, welfare: 1, infrastructure: 4, publicInvestment: 4, investmentAg: 25 },
+    policies: { tax: 38, admin: 1, education: 11, research: 4, health: 3, welfare: 11, infrastructure: 20, agriInvestment: 7, industrialInvestment: 17, order: 3 },
     reforms: [
       { turn: 0, kind: 'relation', key: 'industry', target: 'corporate' }, { turn: 4, kind: 'law', key: 'education', target: 'public' },
       { turn: 8, kind: 'law', key: 'research', target: 'patent' }, { turn: 12, kind: 'law', key: 'admin', target: 'exam' },
@@ -206,7 +238,9 @@ export function snapshotForGolden(state: GameState, snapshot: WorldSnapshot, ext
 
 export function runScenario(cfg: ScenarioConfig): Record<string, unknown> {
   const state = createInitialState(registry);
-  Object.assign(state.policies, cfg.policies || {});
+  const normalizedPolicies = normalizeScenarioPolicies(cfg.policies || {});
+  Object.assign(state.policies, normalizedPolicies);
+  state.policyTargets = { ...state.policies };
   const log: string[] = [];
   const techOrder = cfg.techs || [];
   function pickTech(): void {

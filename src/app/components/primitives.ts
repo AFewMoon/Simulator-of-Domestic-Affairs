@@ -101,7 +101,7 @@ export function logFilterHTML(active: string): string {
 
 /** 预算预览：可直接传入实时 computeEconomy 的结果，也可用于整页渲染。 */
 export function budgetPreviewHTML(e: EconomyDetail): string {
-  return `<div><span>预计税收及国营上缴 ${explainBtn('fin:taxRevenue')}</span><strong>${fmt(e.taxRevenue + e.stateProfit)}</strong></div><div><span>预计总支出 ${explainBtn('fin:expenses')}</span><strong>${fmt(e.expenses)}</strong></div><div><span>预计财政净额 ${explainBtn('fin:treasuryNet')}</span><strong class="${e.treasuryNet >= 0 ? 'delta-up' : 'delta-down'}">${e.treasuryNet >= 0 ? '+' : ''}${fmt(e.treasuryNet)}</strong></div>`;
+  return `<div><span>法定总预算 ${explainBtn('fin:expenses')}</span><strong>${fmt(e.totalBudget)}</strong></div><div><span>税收及国营上缴 ${explainBtn('fin:taxRevenue')}</span><strong>${fmt(e.taxRevenue + e.stateProfit)}</strong></div><div><span>预算支出（含付息）</span><strong>${fmt(e.expenses)}</strong></div><div><span>预算结余</span><strong>${fmt(e.unallocatedBudget)}</strong></div><div><span>预计财政净额 ${explainBtn('fin:treasuryNet')}</span><strong class="${e.treasuryNet >= 0 ? 'delta-up' : 'delta-down'}">${e.treasuryNet >= 0 ? '+' : ''}${fmt(e.treasuryNet)}</strong></div>`;
 }
 
 export function relationCard(sectorId: string, ctx: ViewContext): string {

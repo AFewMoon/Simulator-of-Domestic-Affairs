@@ -63,7 +63,7 @@ export function diagnose(
   }
   const debtRatio = state.debt / Math.max(m.gdpNom || m.gdp, 1);
   if (debtRatio > 0.6) {
-    push(debtRatio > 0.9 ? 95 : 84, debtRatio > 0.9 ? 'bad' : 'warn', '债务压力上升', `债务已达产值 ${fmt(debtRatio * 100, 0)}%，利息挤占公共投资并侵蚀稳定。`, 'finance', '调整预算');
+    push(debtRatio > 0.9 ? 95 : 84, debtRatio > 0.9 ? 'bad' : 'warn', '债务压力上升', `债务已达产值 ${fmt(debtRatio * 100, 0)}%，利息挤占可选预算支出并侵蚀稳定。`, 'finance', '调整预算');
   } else if (e.treasuryNet < 0 && state.treasury < 40) {
     push(70, 'warn', '财政余量不足', `本季净额 ${fmt(e.treasuryNet)}，国库 ${fmt(state.treasury)}；持续赤字将转入债务并抬高利息。`, 'finance', '调整预算');
   }

@@ -27,3 +27,7 @@ export const reformRoll = (
   key: string,
   target: string
 ): number => nextSeed(fnv1a(`${seed}|${turn}|${kind}|${key}|${target}`)) / 4294967296;
+
+/** 政策调整审议判定掷值：同样只读存档 seed，不推进事件 seed。 */
+export const policyRoll = (seed: number, turn: number, key: string, target: number): number =>
+  nextSeed(fnv1a(`${seed}|${turn}|policy|${key}|${target.toFixed(4)}`)) / 4294967296;

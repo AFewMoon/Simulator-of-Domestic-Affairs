@@ -24,6 +24,21 @@ export interface PolicyState {
   [key: string]: number;
 }
 
+export interface PolicyPlan {
+  key: string;
+  name: string;
+  from: number;
+  to: number;
+  phase: 'review' | 'phasein';
+  /** 当前阶段剩余季数；审议阶段降到 0 时判定，过渡阶段逐季推进。 */
+  remaining: number;
+  reviewTotal: number;
+  phaseTotal: number;
+  cost: number;
+  passChance: number;
+  submittedTurn: number;
+}
+
 export interface PendingReform {
   kind: 'law' | 'relation';
   key: string;
@@ -186,7 +201,7 @@ export interface PolicyPromise {
 }
 
 export interface GameState {
-  schemaVersion: 6;
+  schemaVersion: 7;
   turn: number;
   maxTurns: number;
   year: number;
@@ -212,6 +227,10 @@ export interface GameState {
   gameOver: boolean;
   ending: EndingState | null;
   policies: Record<string, number>;
+  /** 玩家已提交的目标值；无待决时等于现行有效值。 */
+  policyTargets: Record<string, number>;
+  /** 每项政策各自的审议/过渡方案。 */
+  policyPlans: Record<string, PolicyPlan>;
   policyLocks: Record<string, boolean>;
   laws: Record<string, string>;
   lawCooldowns: Record<string, number>;
@@ -254,6 +273,8 @@ export interface RuleSnapshot {
     eliteVeto: number;
     consensus: number;
     coupRisk: number;
+    /** 地主与资本家合计权力份额下限（%）；0 表示不设保障。 */
+    eliteMajorityFloor: number;
   };
   labor: {
     wageMod: number;
@@ -317,11 +338,15 @@ export interface Capacities {
 }
 
 export interface Spending {
+  admin: number;
   education: number;
+  research: number;
+  health: number;
   welfare: number;
   infrastructure: number;
-  publicInvestment: number;
-  admin: number;
+  agriInvestment: number;
+  industrialInvestment: number;
+  order: number;
   interest: number;
 }
 
@@ -340,6 +365,9 @@ export interface EconomyDetail {
   privateI: number;
   publicA: number;
   publicI: number;
+  totalBudget: number;
+  unallocatedBudget: number;
+  adminFundingPct: number;
   stateProfit: number;
   netRevenueA: number;
   netRevenueI: number;
@@ -356,6 +384,7 @@ export interface EconomyDetail {
   perCap: Record<string, number>;
   spending: Spending;
   expenses: number;
+  collection: number;
   treasuryNet: number;
   foodDemand: number;
   goodsDemand: number;
@@ -450,6 +479,9 @@ export type CommandFailReason =
   | 'pending_event'
   | 'pending_report'
   | 'pending_reform'
+  | 'pending_policy'
+  | 'same_as_target'
+  | 'budget_exceeded'
   | 'not_found'
   | 'same_as_current'
   | 'requirement_unmet'
