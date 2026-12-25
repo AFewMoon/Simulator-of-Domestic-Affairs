@@ -171,6 +171,12 @@ export interface StateReport {
   groups: GroupReport[];
   highlights: string[];
   promiseOutcome?: PromiseOutcome;
+  /** 上一四年周期是否设过执政目标（旧存档缺省时按无记录处理）。 */
+  hadPromise?: boolean;
+  /** 本报告推荐并抛出的下期执政目标编号；末份报告不设置。 */
+  nextPromiseIds?: string[];
+  /** 本期报告中玩家选定的下期执政目标编号。 */
+  chosenPromiseId?: string;
   createdAtTurn: number;
 }
 

@@ -18,8 +18,11 @@ test('election law: five staged options; none allocates power to economic-income
   assert.deepEqual(group!.options.map((o) => o.stage), [1, 2, 3, 4, 5]);
 
   const s = fresh();
+  s.laws.polity = 'constitutional';
+  s.laws.election = 'none';
   const base = recalculateSnapshot(s, registry);
   const explicit = fresh();
+  explicit.laws.polity = 'constitutional';
   explicit.laws.election = 'none';
   const explicitSnap = recalculateSnapshot(explicit, registry);
   assert.deepEqual(explicitSnap.metrics.powers, base.metrics.powers);
@@ -154,21 +157,38 @@ test('election law changes weighted reform support and power explanations', () =
   assert.ok(exp.terms.some((t) => /人群选举倍率/.test(t.label)));
   assert.ok(exp.terms.some((t) => /地产选举制/.test(t.note ?? '')));
 
-  // 无选举及经济收入前二规则在群体权力解释与改革解释中显式出现。
+  // 君主专制按税收贡献分配权力：群体解释展示税收贡献、近似档规则与精英多数下限。
   const baseState = fresh();
   const baseSnap = recalculateSnapshot(baseState, registry);
   const landlordExp = explainMetric('group:landlords:power', baseState, baseSnap, registry);
-  assert.ok(landlordExp.terms.some((t) => t.label === '经济收入贡献' && /%/.test(t.value)));
-  assert.ok(landlordExp.terms.some((t) => t.label === '无选举分配规则' && t.value === '经济收入前二'));
-  assert.match(landlordExp.formula, /无选举/);
-  const workerExp = explainMetric('group:workers:power', baseState, baseSnap, registry);
-  assert.ok(workerExp.terms.some((t) => t.label === '无选举分配规则' && t.value === '份额上限 5%'));
+  assert.ok(landlordExp.terms.some((t) => t.label === '税收贡献' && /百万元/.test(t.value)));
+  assert.ok(landlordExp.terms.some((t) => t.label === '税收贡献占比' && /%/.test(t.value)));
+  assert.ok(landlordExp.terms.some((t) => t.label === '近似档优先规则'));
+  assert.ok(landlordExp.terms.some((t) => t.label === '精英多数下限' && /50\.1/.test(t.value)));
+  assert.match(landlordExp.summary, /税收贡献/);
   const reformExp = explainMetric('law:labor:support:bargaining', baseState, baseSnap, registry);
-  assert.match(reformExp.formula, /无选举/);
-  assert.match(reformExp.summary, /无选举/);
-  assert.match(reformExp.summary, /经济收入前二/);
+  assert.match(reformExp.formula, /税收贡献/);
+  assert.match(reformExp.summary, /税收贡献/);
   const electionTerm = reformExp.terms.find((t) => t.label === '当前选举制度');
-  assert.ok(electionTerm && /经济收入贡献前二/.test(electionTerm.note ?? ''));
+  assert.ok(electionTerm && /君主专制/.test(electionTerm.note ?? ''));
+
+  // 非君主专制的无选举仍按经济收入前二与 5% 上限分配，并在解释中显式出现。
+  const repState = fresh();
+  repState.laws.polity = 'constitutional';
+  repState.laws.election = 'none';
+  const repSnap = recalculateSnapshot(repState, registry);
+  const repLandlordExp = explainMetric('group:landlords:power', repState, repSnap, registry);
+  assert.ok(repLandlordExp.terms.some((t) => t.label === '经济收入贡献' && /%/.test(t.value)));
+  assert.ok(repLandlordExp.terms.some((t) => t.label === '无选举分配规则' && t.value === '经济收入前二'));
+  assert.match(repLandlordExp.formula, /无选举/);
+  const repWorkerExp = explainMetric('group:workers:power', repState, repSnap, registry);
+  assert.ok(repWorkerExp.terms.some((t) => t.label === '无选举分配规则' && t.value === '份额上限 5%'));
+  const repReformExp = explainMetric('law:labor:support:bargaining', repState, repSnap, registry);
+  assert.match(repReformExp.formula, /无选举/);
+  assert.match(repReformExp.summary, /无选举/);
+  assert.match(repReformExp.summary, /经济收入前二/);
+  const repElectionTerm = repReformExp.terms.find((t) => t.label === '当前选举制度');
+  assert.ok(repElectionTerm && /经济收入贡献前二/.test(repElectionTerm.note ?? ''));
 });
 
 test('election system moves another policy across the reform support floor', () => {

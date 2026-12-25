@@ -1,7 +1,7 @@
 import type { ContentRegistry } from '../content/schema';
 import type { GameState, MacroPoint, MacroReference, MetricsSnapshot, RuleSnapshot, WorldSnapshot } from './types';
 import { resolveRules } from './rules/modifiers';
-import { computeEconomy, makeMetrics } from './systems/economy';
+import { computeEconomy, makeMetrics, taxContributions } from './systems/economy';
 import { computePowers } from './systems/politics';
 
 export function macroPoint(metrics: MetricsSnapshot, stability: number): MacroPoint {
@@ -12,7 +12,7 @@ export function selectSnapshot(state: GameState, content: ContentRegistry): Worl
   const rules = resolveRules(state, content);
   const ref = state.reference;
   const economy = computeEconomy(state, content, rules, ref ? ref.capacityGdp : 100);
-  const powers = computePowers(state, content, rules, undefined, economy.incomes).shares;
+  const powers = computePowers(state, content, rules, undefined, economy.incomes, taxContributions(economy)).shares;
   const metrics = makeMetrics(state, economy, ref ? ref.previous : null, content, rules, powers);
   return { rules, economy, metrics };
 }
@@ -48,7 +48,7 @@ export function recalculateSnapshot(
   const prev = currentMacro(state, content);
   const rules = suppliedRules ?? resolveRules(state, content);
   const economy = computeEconomy(state, content, rules, prev.gdp);
-  const powers = computePowers(state, content, rules, undefined, economy.incomes).shares;
+  const powers = computePowers(state, content, rules, undefined, economy.incomes, taxContributions(economy)).shares;
   const metrics = makeMetrics(state, economy, prev, content, rules, powers);
   state.reference = buildReference(metrics, prev, prev.gdp, state.stability);
   return { rules, economy, metrics };
@@ -63,7 +63,7 @@ export function settleSnapshot(
 ): WorldSnapshot {
   const rules = resolveRules(state, content);
   const economy = computeEconomy(state, content, rules, capacityGdp);
-  const powers = computePowers(state, content, rules, undefined, economy.incomes).shares;
+  const powers = computePowers(state, content, rules, undefined, economy.incomes, taxContributions(economy)).shares;
   const metrics = makeMetrics(state, economy, previous, content, rules, powers);
   state.reference = buildReference(metrics, previous, capacityGdp, state.stability);
   return { rules, economy, metrics };

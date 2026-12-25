@@ -4,7 +4,7 @@ import { clamp, fmt } from '../../shared/format';
 import { addLog } from '../state';
 import { currentMacro, settleSnapshot } from '../selectors';
 import { resolveRules } from '../rules/modifiers';
-import { computeEconomy, historyPoint } from './economy';
+import { computeEconomy, historyPoint, taxContributions } from './economy';
 import { computePowers } from './politics';
 import { getActiveRelation, getCapacities } from './production';
 import { getCoreSectorIds } from '../sectorUtils';
@@ -129,7 +129,7 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
   });
   const popGrowth = Object.values(state.groups).reduce((s, g) => s + g.pop, 0) - popBefore;
 
-  const prePowers = computePowers(state, content, rules, undefined, e.incomes).shares;
+  const prePowers = computePowers(state, content, rules, undefined, e.incomes, taxContributions(e)).shares;
   const totalPopForRep = Object.values(state.groups).reduce((a, x) => a + x.pop, 0) || 1;
   const prevApprovals: Record<string, number> = {};
   const prevLiving: Record<string, number> = {};
@@ -259,7 +259,7 @@ export function advanceQuarter(state: GameState, content: ContentRegistry): Comm
   }
 
   // 全国政治态势。
-  const powers = computePowers(state, content, rules, undefined, e.incomes).shares;
+  const powers = computePowers(state, content, rules, undefined, e.incomes, taxContributions(e)).shares;
   let weightedApproval = 0;
   let weightedRad = 0;
   let popUnrest = 0;

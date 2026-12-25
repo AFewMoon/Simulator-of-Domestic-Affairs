@@ -855,8 +855,64 @@ test('v6 policy promises: fulfilled rewards and broken penalties apply only at n
     assert.equal(s.activePromise, null);
     assert.equal(s.promiseHistory.length, 1);
     assert.equal(s.promiseHistory[0].fulfilled, false);
+    assert.ok(Array.isArray(failed!.nextPromiseIds) && failed!.nextPromiseIds.length === 3, 'broken promise still offers next-term goals');
   }
 });
+
+test('v2.7 reports: first report has no prior-goal review; later reports pair previous outcome with next-term goals; endpoints omit next goals', () => {
+  const reach = (s: GameState, turns: number) => {
+    for (let i = 0; i < turns; i++) {
+      if (s.currentEvent) commandResolveEvent(s, 0, registry);
+      assert.equal(commandAdvanceTurn(s, registry).ok, true);
+    }
+  };
+  const s = fresh();
+  reach(s, 16);
+  assert.equal(s.turn, 16);
+  const r1 = s.pendingReport!;
+  assert.equal(r1.hadPromise, false);
+  assert.equal(r1.promiseOutcome, undefined);
+  assert.equal(r1.chosenPromiseId, undefined);
+  assert.ok(Array.isArray(r1.nextPromiseIds) && r1.nextPromiseIds.length === 3, 'first report still offers next-term goals');
+  assert.equal(recommendedIdsMatch(r1.nextPromiseIds!), true);
+  const chosen = registry.getPromise('educationDrive')!;
+  assert.equal(commandChoosePromise(s, 'educationDrive', registry).ok, true);
+  assert.equal(r1.chosenPromiseId, 'educationDrive', 'chosen goal is stored on the report');
+  commandDismissReport(s);
+
+  s.politicalCapital = 40;
+  reach(s, 15);
+  s.education = Math.max(s.education, s.activePromise!.baseline.education + 20);
+  reach(s, 1);
+  assert.equal(s.turn, 32);
+  const r2 = s.pendingReport!;
+  assert.equal(r2.hadPromise, true);
+  assert.ok(r2.promiseOutcome && r2.promiseOutcome.fulfilled, 'second report reviews the prior four-year goal');
+  assert.equal(r2.promiseOutcome!.title, chosen.title);
+  assert.ok(Array.isArray(r2.nextPromiseIds) && r2.nextPromiseIds.length === 3, 'second report also offers next-term goals');
+  assert.equal(commandChoosePromise(s, 'orderShield', registry).ok, true);
+  assert.equal(r2.chosenPromiseId, 'orderShield');
+  commandDismissReport(s);
+
+  // 提前终局：稳定崩溃同期的报告不再抛出下期目标。
+  const early = fresh({ turn: 16, year: 1854 });
+  early.stability = 5;
+  const earlyReport = maybeGenerateReport(early, registry, selectSnapshot(early, registry));
+  assert.ok(earlyReport, 'report generated at terminal quarter');
+  assert.equal(earlyReport!.nextPromiseIds, undefined, 'terminal early report offers no next-term goals');
+
+  // 任期末份报告（第 320 季）不再设定下期目标。
+  const fin = fresh({ turn: 319, year: 1929, quarter: 4 });
+  assert.equal(commandAdvanceTurn(fin, registry).ok, true);
+  assert.equal(fin.turn, 320);
+  assert.ok(fin.pendingReport, 'final report generated');
+  assert.equal(fin.pendingReport!.nextPromiseIds, undefined, 'last report has no next-term goals');
+  assert.equal(fin.ending?.kind, 'full');
+});
+
+function recommendedIdsMatch(ids: string[]): boolean {
+  return ids.every((id) => Boolean(registry.getPromise(id))) && new Set(ids).size === ids.length;
+}
 
 test('v2.5 identity: three fixed country tiers with matching institutions', () => {
   const expected = {

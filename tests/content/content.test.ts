@@ -163,9 +163,16 @@ test('election law modal previews seven-group power redistribution and politics 
   assert.match(html, /当前选举制度：无选举（世袭任命）/);
   assert.match(html, /权力份额推演/);
   assert.match(html, /现行 → 普选制/);
-  assert.match(html, /主要受益：自耕农/);
-  assert.match(html, /自耕农/);
+  assert.match(html, /君主专制下政治权力按各群体税收贡献分配/);
+  assert.match(html, /相对现行制度无人获益/);
+  assert.doesNotMatch(html, /主要受益：自耕农/);
   assert.match(html, /合计 100%/);
+  // 非君主专制政体下，不同选举制度仍会改变份额并标出主要受益群体。
+  const republic = structuredClone(state);
+  republic.laws.polity = 'constitutional';
+  const republicHtml = renderModal({ type: 'law', groupId: 'election' }, { state: republic, snapshot: selectSnapshot(republic, content), content })?.html ?? '';
+  assert.match(republicHtml, /主要受益：自耕农/);
+
   const page = politicsView({ ...ctx, ui: { logFilter: 'all', toolTargets: {} } } as any);
   assert.match(page, /选举制度「无选举（世袭任命）」/);
   assert.match(page, /按政治权力从高到低/);
@@ -255,17 +262,34 @@ test('relation modal previews superstructure power shifts; cards, group modal an
 
   const snap = selectSnapshot(state, content);
   const powerEx = explainMetric('group:landlords:power', state, snap, content);
-  assert.ok(powerEx.terms.some((t) => t.label === '农业关系倍率' && /地主租佃庄园/.test(t.note ?? '')));
-  assert.ok(powerEx.terms.some((t) => t.label === '工业关系倍率' && /手工业作坊/.test(t.note ?? '')));
-  assert.ok(powerEx.terms.some((t) => t.label === '合计生产关系倍率'));
-  assert.match(powerEx.summary, /生产关系/);
-  assert.match(powerEx.notes.join(' '), /地主租佃庄园放大地主/);
+  assert.ok(powerEx.terms.some((t) => t.label === '税收贡献' && /百万元/.test(t.value)));
+  assert.ok(powerEx.terms.some((t) => t.label === '税收贡献占比' && /%/.test(t.value)));
+  assert.ok(powerEx.terms.some((t) => t.label === '近似档优先规则'));
+  assert.ok(powerEx.terms.some((t) => t.label === '精英多数下限' && /50\.1/.test(t.value)));
+  assert.match(powerEx.summary, /税收贡献/);
+  assert.match(powerEx.notes.join(' '), /税收贡献/);
 
   const relEx = explainMetric('relation:industry:support:coopInd', state, snap, content);
   assert.ok(relEx.terms.some((t) => t.label === '现行生产关系' && /农业/.test(t.value) && /工业/.test(t.value)));
-  assert.match(relEx.formula, /生产关系权力倍率/);
+  assert.match(relEx.formula, /税收贡献/);
   assert.match(relEx.summary, /现行生产关系/);
-  assert.match(relEx.notes.join(' '), /现行生产关系/);
+  assert.match(relEx.terms.find((t) => t.label === '当前选举制度')!.note ?? '', /君主专制/);
+
+  // 非君主专制下解释器仍展示上层建筑倍率与生产关系倍率公式。
+  const constState = structuredClone(state);
+  constState.laws.polity = 'constitutional';
+  constState.laws.election = 'universal';
+  const constSnap = selectSnapshot(constState, content);
+  const constPowerEx = explainMetric('group:landlords:power', constState, constSnap, content);
+  assert.ok(constPowerEx.terms.some((t) => t.label === '农业关系倍率' && /地主租佃庄园/.test(t.note ?? '')));
+  assert.ok(constPowerEx.terms.some((t) => t.label === '工业关系倍率' && /手工业作坊/.test(t.note ?? '')));
+  assert.ok(constPowerEx.terms.some((t) => t.label === '合计生产关系倍率'));
+  assert.match(constPowerEx.summary, /生产关系/);
+  assert.match(constPowerEx.notes.join(' '), /地主租佃庄园放大地主/);
+  const constRelEx = explainMetric('relation:industry:support:coopInd', constState, constSnap, content);
+  assert.match(constRelEx.formula, /生产关系权力倍率/);
+  assert.match(constRelEx.summary, /现行生产关系/);
+  assert.match(constRelEx.notes.join(' '), /现行生产关系/);
 
   const groupHtml = renderModal({ type: 'group', groupId: 'workers' }, ctx)?.html ?? '';
   assert.match(groupHtml, /生产关系倍率 ×/);
@@ -374,4 +398,92 @@ test('v2.7 copy cleanup: political power sorted high to low, no visible English 
     const blob = JSON.stringify(ex);
     assert.doesNotMatch(blob, banned, `解释器 ${key} 不应含英文缩写或函数名`);
   }
+});
+
+test('v2.7 four-year report modal pairs previous-goal verdict with next-term goals; endpoints and Gini colors follow rules', async () => {
+  const {
+    commandAdvanceTurn, commandChoosePromise, commandDismissReport, commandResolveEvent,
+    createInitialState, selectSnapshot
+  } = await import('../../src/engine/index');
+  const { renderModal } = await import('../../src/app/modals/registry');
+  const content = createBaseRegistry();
+  const s = createInitialState(content);
+  const advance = (turns: number) => {
+    for (let i = 0; i < turns; i++) {
+      if (s.currentEvent) commandResolveEvent(s, 0, content);
+      assert.equal(commandAdvanceTurn(s, content).ok, true);
+    }
+  };
+  const modal = (state = s, reportId?: string) => renderModal(
+    { type: 'report', ...(reportId ? { reportId } : {}) } as any,
+    { state, snapshot: selectSnapshot(state, content), content } as any
+  )?.html ?? '';
+
+  advance(16);
+  assert.equal(s.turn, 16);
+  assert.ok(s.pendingReport);
+  const firstHtml = modal();
+  assert.match(firstHtml, /后四年执政目标/);
+  assert.match(firstHtml, /施政承诺 · 任选一项（或跳过）· 4 年后验收/);
+  assert.match(firstHtml, /data-action="choose-promise"/);
+  assert.doesNotMatch(firstHtml, /上期执政目标/, 'first report has no prior-goal review');
+
+  const promise = content.getPromise('educationDrive')!;
+  assert.equal(commandChoosePromise(s, 'educationDrive', content).ok, true);
+  const chosenHtml = modal();
+  assert.ok(chosenHtml.includes(`新一期执政目标已选定：${promise.title}`));
+  assert.doesNotMatch(chosenHtml, /data-action="choose-promise"/, 'choices are replaced by the selected goal');
+  commandDismissReport(s);
+
+  s.politicalCapital = 40;
+  advance(15);
+  s.education = Math.max(s.education, s.activePromise!.baseline.education + 20);
+  advance(1);
+  assert.equal(s.turn, 32);
+  const second = s.pendingReport!;
+  const secondHtml = modal();
+  assert.ok(secondHtml.includes(`上期执政目标已兑现：${promise.title}`), 'second report shows prior outcome');
+  assert.match(secondHtml, /兑现奖励：/);
+  assert.match(secondHtml, /后四年执政目标/, 'second report simultaneously offers next-term goals');
+  assert.match(secondHtml, /data-action="choose-promise"/);
+
+  const firstArchive = modal(s, s.reports[0].id);
+  assert.ok(firstArchive.includes(`本期选定的下期执政目标：${promise.title}`), 'archive remembers the chosen next goal');
+
+  commandDismissReport(s);
+  const skippedArchive = modal(s, second.id);
+  assert.ok(skippedArchive.includes('本期未设定下期执政目标'), 'skipped archive explains no next goal was chosen');
+  assert.ok(skippedArchive.includes('已跳过'));
+  assert.match(skippedArchive, /上期执政目标已兑现/);
+
+  // 基尼系数下降为绿、上升为红（与越高越好的指标相反）。
+  const colorState = structuredClone(s);
+  const targetReport = colorState.reports.find((r) => r.id === second.id)!;
+  const colorCtx = { state: colorState, snapshot: selectSnapshot(colorState, content), content } as any;
+  const giniCard = (reportId: string) => {
+    const html = renderModal({ type: 'report', reportId } as any, colorCtx)?.html ?? '';
+    return html.split('<div class="report-metric">').find((chunk) => chunk.includes('基尼系数')) ?? '';
+  };
+  targetReport.prevMetrics.gini = 0.30;
+  targetReport.metrics.gini = 0.35;
+  assert.match(giniCard(targetReport.id), /class="delta-down">\+0\.050</, 'rising Gini is red');
+  targetReport.prevMetrics.gini = 0.35;
+  targetReport.metrics.gini = 0.30;
+  assert.match(giniCard(targetReport.id), /class="delta-up">−0\.050</, 'falling Gini is green');
+  targetReport.prevMetrics.gini = 0.30;
+  targetReport.metrics.gini = 0.30;
+  assert.match(giniCard(targetReport.id), /class="muted">持平</, 'unchanged Gini is neutral');
+
+  // 任期末份报告不再抛出下期目标。
+  const fin = createInitialState(content);
+  fin.turn = 319;
+  fin.year = 1929;
+  fin.quarter = 4;
+  assert.equal(commandAdvanceTurn(fin, content).ok, true);
+  assert.equal(fin.turn, 320);
+  assert.ok(fin.pendingReport);
+  const lastHtml = modal(fin);
+  assert.match(lastHtml, /任期结束，不再设定下期目标/);
+  assert.doesNotMatch(lastHtml, /后四年执政目标/);
+  assert.doesNotMatch(lastHtml, /data-action="choose-promise"/);
 });

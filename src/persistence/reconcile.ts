@@ -127,6 +127,14 @@ export function reconcileState(state: GameState, content: ContentRegistry): stri
   });
   if (validReports.length !== state.reports.length) warnings.push('已清理字段不完整或引用未知群体的施政报告。');
   state.reports = validReports.slice(-24);
+  for (const r of state.reports) {
+    if (r.nextPromiseIds !== undefined) {
+      r.nextPromiseIds = Array.isArray(r.nextPromiseIds)
+        ? r.nextPromiseIds.filter((id) => typeof id === 'string' && Boolean(content.getPromise(id)))
+        : [];
+    }
+    if (r.chosenPromiseId !== undefined && !content.getPromise(r.chosenPromiseId)) delete r.chosenPromiseId;
+  }
   if (state.pendingReport) {
     const match = state.reports.find((r) => r.id === state.pendingReport?.id);
     if (!match) {

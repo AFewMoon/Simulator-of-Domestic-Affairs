@@ -113,8 +113,10 @@
     .report-highlights{margin:0;padding-left:18px;font-size:12px;line-height:1.7;color:#42534e}
     .report-promise-section{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
     .report-subhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+    .report-promise-stack{display:flex;flex-direction:column}
     .report-promise{margin-top:10px;border-radius:9px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--amber)}
     .report-promise.ok{border-left-color:var(--teal);background:#f0f6f0}.report-promise.fail{border-left-color:var(--red);background:#faf0ee}
+    .report-promise.neutral{border-left-color:#a8b3ad;background:#f7f8f5}
     .report-promise-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
     .promise-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
     .promise-options.all{grid-template-columns:repeat(3,minmax(0,1fr))}

@@ -190,8 +190,10 @@
     .report-highlights{margin:0;padding-left:18px;font-size:12px;line-height:1.7;color:#42534e}
     .report-promise-section{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
     .report-subhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+    .report-promise-stack{display:flex;flex-direction:column}
     .report-promise{margin-top:10px;border-radius:9px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--amber)}
     .report-promise.ok{border-left-color:var(--teal);background:#f0f6f0}.report-promise.fail{border-left-color:var(--red);background:#faf0ee}
+    .report-promise.neutral{border-left-color:#a8b3ad;background:#f7f8f5}
     .report-promise-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
     .promise-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
     .promise-options.all{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -3214,6 +3216,13 @@
       stockTarget
     });
   }
+  function taxContributions(e) {
+    const out = {};
+    for (const k of Object.keys(e.taxPaid ?? {})) {
+      out[k] = Math.max(0, (e.taxPaid[k] ?? 0) + (e.wealthTaxPaid?.[k] ?? 0) + (e.luxuryTaxPaid?.[k] ?? 0));
+    }
+    return out;
+  }
   function makeMetrics(state, e, prev, content, rules, powers) {
     const groupMetrics = {};
     Object.keys(state.groups).forEach((k) => {
@@ -3274,6 +3283,93 @@
   }
 
   // src/engine/systems/politics.ts
+  var MONARCHY_PRIORITY = {
+    landlords: 0,
+    capitalists: 1,
+    pettyBourgeois: 2,
+    peasants: 3
+  };
+  var MONARCHY_NEAR_GAP = 1;
+  var MONARCHY_TIE_STEP = 5e-3;
+  function applyEliteMajorityFloor(shares, groupIds, eliteFloor) {
+    const floor = clamp(eliteFloor, 0, 100);
+    if (floor <= 0) return;
+    const eliteIds = ["landlords", "capitalists"].filter((k) => groupIds.includes(k));
+    if (!eliteIds.length) return;
+    const nonEliteIds = groupIds.filter((k) => !eliteIds.includes(k));
+    if (!nonEliteIds.length) return;
+    const eliteSum = eliteIds.reduce((sum, k) => sum + (shares[k] ?? 0), 0);
+    const nonSum = nonEliteIds.reduce((sum, k) => sum + (shares[k] ?? 0), 0);
+    if (eliteSum >= floor - 1e-9) return;
+    if (eliteSum > 1e-12 && nonSum > 1e-12) {
+      const nonTarget = 100 - floor;
+      eliteIds.forEach((k) => {
+        shares[k] = (shares[k] ?? 0) / eliteSum * floor;
+      });
+      nonEliteIds.forEach((k) => {
+        shares[k] = (shares[k] ?? 0) / nonSum * nonTarget;
+      });
+    } else {
+      eliteIds.forEach((k) => {
+        shares[k] = floor / eliteIds.length;
+      });
+      nonEliteIds.forEach((k) => {
+        shares[k] = (100 - floor) / nonEliteIds.length;
+      });
+    }
+  }
+  function allocateMonarchyShares(groupIds, rawShares, taxes, eliteFloor) {
+    const order = new Map(groupIds.map((id, index) => [id, index]));
+    const taxPaid = {};
+    let taxTotal = 0;
+    groupIds.forEach((id) => {
+      taxPaid[id] = Math.max(0, taxes[id] ?? 0);
+      taxTotal += taxPaid[id];
+    });
+    const taxShares = {};
+    groupIds.forEach((id) => {
+      taxShares[id] = taxTotal > 1e-12 ? taxPaid[id] / taxTotal * 100 : 0;
+    });
+    const shares = {};
+    if (taxTotal <= 1e-12) {
+      let rawTotal = 0;
+      groupIds.forEach((id) => {
+        rawTotal += Math.max(0, rawShares[id] ?? 0);
+      });
+      groupIds.forEach((id) => {
+        shares[id] = rawTotal > 1e-12 ? Math.max(0, rawShares[id] ?? 0) / rawTotal * 100 : 100 / Math.max(groupIds.length, 1);
+      });
+      applyEliteMajorityFloor(shares, groupIds, eliteFloor);
+      const taxRank2 = [...groupIds].sort((a, b) => (taxShares[b] ?? 0) - (taxShares[a] ?? 0) || (order.get(a) ?? 0) - (order.get(b) ?? 0));
+      return { shares, taxShares, taxRank: taxRank2, usedFallback: true };
+    }
+    const taxRank = [...groupIds].sort((a, b) => taxShares[b] - taxShares[a] || (order.get(a) ?? 0) - (order.get(b) ?? 0));
+    const sorted = [...groupIds].sort((a, b) => taxShares[b] - taxShares[a] || (order.get(a) ?? 0) - (order.get(b) ?? 0));
+    const blocks = [];
+    for (const id of sorted) {
+      const last = blocks[blocks.length - 1];
+      if (last && taxShares[last[0]] - taxShares[id] <= MONARCHY_NEAR_GAP + 1e-9) last.push(id);
+      else blocks.push([id]);
+    }
+    const priority = (id) => MONARCHY_PRIORITY[id] ?? 4;
+    const base = {};
+    for (const block of blocks) {
+      const arranged = [...block].sort((a, b) => priority(a) - priority(b) || (order.get(a) ?? 0) - (order.get(b) ?? 0));
+      const values = block.map((id) => taxShares[id]).sort((a, b) => b - a);
+      const n = arranged.length;
+      const offsets = arranged.map((_, i) => (n - 1 - 2 * i) * MONARCHY_TIE_STEP);
+      const canPerturb = arranged.every((_, i) => values[i] + offsets[i] >= -1e-9);
+      arranged.forEach((id, i) => {
+        base[id] = Math.max(0, values[i] + (canPerturb ? offsets[i] : 0));
+      });
+    }
+    const baseTotal = groupIds.reduce((sum, id) => sum + (base[id] ?? 0), 0);
+    groupIds.forEach((id) => {
+      shares[id] = baseTotal > 1e-9 ? (base[id] ?? 0) / baseTotal * 100 : 0;
+    });
+    applyEliteMajorityFloor(shares, groupIds, eliteFloor);
+    return { shares, taxShares, taxRank, usedFallback: false };
+  }
   function relationPowerDetail(agRel, indRel, groupId) {
     const agMult = agRel.power?.[groupId] ?? 1;
     const indMult = indRel.power?.[groupId] ?? 1;
@@ -3291,12 +3387,13 @@
       groupId
     );
   }
-  function computePowers(state, content, rules, override, incomeOverride) {
+  function computePowers(state, content, rules, override, incomeOverride, taxContributionOverride) {
     const law3 = rules.elections;
     const totalWealth = Object.values(state.groups).reduce((a, g) => a + Math.max(g.wealth, 0), 0) || 1;
     const groupIds = Object.keys(state.groups);
     const order = new Map(groupIds.map((id, index) => [id, index]));
-    const incomes = incomeOverride ?? computeEconomy(state, content, rules, void 0, override).incomes;
+    const computedEconomy = incomeOverride ? void 0 : computeEconomy(state, content, rules, void 0, override);
+    const incomes = incomeOverride ?? computedEconomy.incomes;
     const totalIncome = groupIds.reduce((sum, k) => sum + Math.max(incomes[k] ?? 0, 0), 0) || 1;
     const incomeShares = {};
     groupIds.forEach((k) => {
@@ -3306,7 +3403,6 @@
       const diff = (incomes[b] ?? 0) - (incomes[a] ?? 0);
       return Math.abs(diff) > 1e-12 ? diff : (order.get(a) ?? 0) - (order.get(b) ?? 0);
     }).slice(0, 2);
-    const topTwoSet = new Set(topTwo);
     const raw = {};
     const { agId, indId } = getCoreSectorIds(content);
     const agRel = getActiveRelation(state, agId, content, override?.agriculture);
@@ -3327,54 +3423,88 @@
       rawShares[k] = raw[k] / total * 100;
     });
     const shares = {};
-    const applyTopTwo = (law3.incomeTopTwoOnly ?? 0) > 0.5;
-    if (applyTopTwo) {
-      const cap = Math.max(0, law3.incomeTopTwoCap ?? 100);
-      const nonTopShares = {};
-      let nonTopTotal = 0;
-      groupIds.forEach((k) => {
-        if (topTwoSet.has(k)) return;
-        nonTopShares[k] = Math.min(rawShares[k], cap);
-        nonTopTotal += nonTopShares[k];
-      });
-      if (nonTopTotal > 100) {
-        const scale = 100 / nonTopTotal;
-        groupIds.forEach((k) => {
-          if (!topTwoSet.has(k)) nonTopShares[k] *= scale;
-        });
-        nonTopTotal = 100;
-      }
-      const leaderPool = Math.max(0, 100 - nonTopTotal);
-      const topRawSum = topTwo.reduce((sum, k) => sum + raw[k], 0);
-      groupIds.forEach((k) => {
-        if (topTwoSet.has(k)) {
-          shares[k] = topRawSum > 0 ? leaderPool * raw[k] / topRawSum : leaderPool / Math.max(topTwo.length, 1);
-        } else {
-          shares[k] = nonTopShares[k];
-        }
-      });
-    } else {
-      groupIds.forEach((k) => {
-        shares[k] = rawShares[k];
-      });
-    }
     const eliteFloor = clamp(rules.regime.eliteMajorityFloor ?? 0, 0, 100);
-    if (eliteFloor > 0) {
-      const eliteIds = ["landlords", "capitalists"].filter((k) => groupIds.includes(k));
-      const eliteSum = eliteIds.reduce((sum, k) => sum + (shares[k] ?? 0), 0);
-      const nonEliteIds = groupIds.filter((k) => !eliteIds.includes(k));
-      const nonSum = nonEliteIds.reduce((sum, k) => sum + (shares[k] ?? 0), 0);
-      if (eliteSum < eliteFloor && eliteSum > 0 && nonSum > 0) {
-        const nonTarget = 100 - eliteFloor;
-        eliteIds.forEach((k) => {
-          shares[k] = (shares[k] ?? 0) / eliteSum * eliteFloor;
+    const absoluteMonarchy = state.laws?.polity === "monarchyAbs";
+    let applyTopTwo = false;
+    let monarchyTaxRule = false;
+    const taxPaid = {};
+    const taxShares = {};
+    groupIds.forEach((k) => {
+      taxPaid[k] = 0;
+      taxShares[k] = 0;
+    });
+    let taxRank = [...groupIds];
+    if (absoluteMonarchy) {
+      const taxEconomy = computedEconomy ?? (taxContributionOverride ? void 0 : computeEconomy(state, content, rules, void 0, override));
+      const taxes = taxContributionOverride ?? (taxEconomy ? taxContributions(taxEconomy) : {});
+      const allocated = allocateMonarchyShares(groupIds, rawShares, taxes, eliteFloor);
+      groupIds.forEach((k) => {
+        shares[k] = allocated.shares[k] ?? 0;
+        taxPaid[k] = Math.max(0, taxes[k] ?? 0);
+        taxShares[k] = allocated.taxShares[k] ?? 0;
+      });
+      taxRank = allocated.taxRank;
+      monarchyTaxRule = true;
+    } else {
+      applyTopTwo = (law3.incomeTopTwoOnly ?? 0) > 0.5;
+      if (applyTopTwo) {
+        const topTwoSet = new Set(topTwo);
+        const cap = Math.max(0, law3.incomeTopTwoCap ?? 100);
+        const nonTopShares = {};
+        let nonTopTotal = 0;
+        groupIds.forEach((k) => {
+          if (topTwoSet.has(k)) return;
+          nonTopShares[k] = Math.min(rawShares[k], cap);
+          nonTopTotal += nonTopShares[k];
         });
-        nonEliteIds.forEach((k) => {
-          shares[k] = (shares[k] ?? 0) / nonSum * nonTarget;
+        if (nonTopTotal > 100) {
+          const scale = 100 / nonTopTotal;
+          groupIds.forEach((k) => {
+            if (!topTwoSet.has(k)) nonTopShares[k] *= scale;
+          });
+          nonTopTotal = 100;
+        }
+        const leaderPool = Math.max(0, 100 - nonTopTotal);
+        const topRawSum = topTwo.reduce((sum, k) => sum + raw[k], 0);
+        groupIds.forEach((k) => {
+          if (topTwoSet.has(k)) {
+            shares[k] = topRawSum > 0 ? leaderPool * raw[k] / topRawSum : leaderPool / Math.max(topTwo.length, 1);
+          } else {
+            shares[k] = nonTopShares[k];
+          }
+        });
+      } else {
+        groupIds.forEach((k) => {
+          shares[k] = rawShares[k];
         });
       }
+      applyEliteMajorityFloor(shares, groupIds, eliteFloor);
+      if (taxContributionOverride || computedEconomy) {
+        const taxes = taxContributionOverride ?? taxContributions(computedEconomy);
+        let taxTotal = 0;
+        groupIds.forEach((k) => {
+          taxPaid[k] = Math.max(0, taxes[k] ?? 0);
+          taxTotal += taxPaid[k];
+        });
+        groupIds.forEach((k) => {
+          taxShares[k] = taxTotal > 1e-12 ? taxPaid[k] / taxTotal * 100 : 0;
+        });
+        taxRank = [...groupIds].sort((a, b) => taxShares[b] - taxShares[a] || (order.get(a) ?? 0) - (order.get(b) ?? 0));
+      }
     }
-    return { raw, shares, total, incomes, incomeShares, topTwo, incomeTopTwoRule: applyTopTwo };
+    return {
+      raw,
+      shares,
+      total,
+      incomes,
+      incomeShares,
+      topTwo,
+      incomeTopTwoRule: applyTopTwo,
+      taxContributions: taxPaid,
+      taxShares,
+      taxRank,
+      monarchyTaxRule
+    };
   }
   function effectiveRegimeLabel(state) {
     if (state.laws?.polity !== "monarchyAbs") return "";
@@ -3447,7 +3577,7 @@
     const rules = resolveRules(state, content);
     const ref = state.reference;
     const economy = computeEconomy(state, content, rules, ref ? ref.capacityGdp : 100);
-    const powers = computePowers(state, content, rules, void 0, economy.incomes).shares;
+    const powers = computePowers(state, content, rules, void 0, economy.incomes, taxContributions(economy)).shares;
     const metrics = makeMetrics(state, economy, ref ? ref.previous : null, content, rules, powers);
     return { rules, economy, metrics };
   }
@@ -3467,7 +3597,7 @@
     const prev = currentMacro(state, content);
     const rules = suppliedRules ?? resolveRules(state, content);
     const economy = computeEconomy(state, content, rules, prev.gdp);
-    const powers = computePowers(state, content, rules, void 0, economy.incomes).shares;
+    const powers = computePowers(state, content, rules, void 0, economy.incomes, taxContributions(economy)).shares;
     const metrics = makeMetrics(state, economy, prev, content, rules, powers);
     state.reference = buildReference(metrics, prev, prev.gdp, state.stability);
     return { rules, economy, metrics };
@@ -3475,7 +3605,7 @@
   function settleSnapshot(state, content, previous, capacityGdp) {
     const rules = resolveRules(state, content);
     const economy = computeEconomy(state, content, rules, capacityGdp);
-    const powers = computePowers(state, content, rules, void 0, economy.incomes).shares;
+    const powers = computePowers(state, content, rules, void 0, economy.incomes, taxContributions(economy)).shares;
     const metrics = makeMetrics(state, economy, previous, content, rules, powers);
     state.reference = buildReference(metrics, previous, capacityGdp, state.stability);
     return { rules, economy, metrics };
@@ -4325,6 +4455,12 @@
     });
     if (validReports.length !== state.reports.length) warnings.push("已清理字段不完整或引用未知群体的施政报告。");
     state.reports = validReports.slice(-24);
+    for (const r of state.reports) {
+      if (r.nextPromiseIds !== void 0) {
+        r.nextPromiseIds = Array.isArray(r.nextPromiseIds) ? r.nextPromiseIds.filter((id) => typeof id === "string" && Boolean(content.getPromise(id))) : [];
+      }
+      if (r.chosenPromiseId !== void 0 && !content.getPromise(r.chosenPromiseId)) delete r.chosenPromiseId;
+    }
     if (state.pendingReport) {
       const match = state.reports.find((r) => r.id === state.pendingReport?.id);
       if (!match) {
@@ -5380,6 +5516,7 @@
     if (state.turn % 16 !== 0) return null;
     const current = buildReportMetrics(state, snapshot, content);
     const prevMetrics = state.reportBaseline ?? defaultMetrics(state, snapshot, content);
+    const hadPromise = Boolean(state.activePromise);
     let promiseOutcome;
     if (state.activePromise) {
       const def = content.getPromise(state.activePromise.promiseId);
@@ -5399,6 +5536,8 @@
     const prevReport = state.reports[state.reports.length - 1];
     const year = state.year;
     const id = `R${year}-T${state.turn}`;
+    const terminalQuarter = state.turn >= state.maxTurns || state.stability <= 12 || state.debt > snapshot.economy.gdpNom * 2.5;
+    const nextPromiseIds = terminalQuarter ? void 0 : recommendedPromises(state, snapshot, content).map((p) => p.id);
     const report = {
       id,
       year,
@@ -5411,6 +5550,8 @@
       groups: buildGroupReports(state, content, snapshot, prevReport, current),
       highlights: buildHighlights(state, content, current, prevMetrics),
       promiseOutcome,
+      hadPromise,
+      ...nextPromiseIds ? { nextPromiseIds } : {},
       createdAtTurn: state.turn
     };
     state.reports.push(report);
@@ -5447,6 +5588,7 @@
       baseline: { ...report.metrics }
     };
     state.activePromise = promise;
+    report.chosenPromiseId = def.id;
     addLog(state, `政府许下「${def.title}」承诺：${def.desc}`, "important", {
       title: "施政承诺",
       category: "politics",
@@ -5577,7 +5719,7 @@
       g.pop = Math.max(1, g.pop * (1 + naturalRate * (FERTILITY[k] ?? 1)));
     });
     const popGrowth = Object.values(state.groups).reduce((s, g) => s + g.pop, 0) - popBefore;
-    const prePowers = computePowers(state, content, rules, void 0, e.incomes).shares;
+    const prePowers = computePowers(state, content, rules, void 0, e.incomes, taxContributions(e)).shares;
     const totalPopForRep = Object.values(state.groups).reduce((a, x) => a + x.pop, 0) || 1;
     const prevApprovals = {};
     const prevLiving = {};
@@ -5686,7 +5828,7 @@
       trained += move("peasants", "intellectuals", training * 0.15);
       trained += move("farmLaborers", "intellectuals", training * 0.1);
     }
-    const powers = computePowers(state, content, rules, void 0, e.incomes).shares;
+    const powers = computePowers(state, content, rules, void 0, e.incomes, taxContributions(e)).shares;
     let weightedApproval = 0;
     let weightedRad = 0;
     let popUnrest = 0;
@@ -6065,7 +6207,8 @@
         const totalWealth = Object.values(state.groups).reduce((a, x) => a + Math.max(x.wealth, 0), 0) || 1;
         const wealthShare = Math.max(g.wealth, 0) / totalWealth * 100;
         const factor = relationPowerFactor(state, content, id);
-        const powerInfo = computePowers(state, content, rules, void 0, e.incomes);
+        const powerInfo = computePowers(state, content, rules, void 0, e.incomes, taxContributions(e));
+        const groupCount = Object.keys(state.groups).length;
         const rankedIds = Object.keys(state.groups).sort((a, b) => {
           const diff = (powerInfo.incomes[b] ?? 0) - (powerInfo.incomes[a] ?? 0);
           return Math.abs(diff) > 1e-12 ? diff : Object.keys(state.groups).indexOf(a) - Object.keys(state.groups).indexOf(b);
@@ -6074,32 +6217,44 @@
         const topTwoNames = powerInfo.topTwo.map((k) => content.groupMap[k]?.name ?? k).join("、");
         const cap = rules.elections.incomeTopTwoCap;
         const isTopTwo = powerInfo.topTwo.includes(id);
+        const monarchyRule = powerInfo.monarchyTaxRule;
+        const taxRankIndex = powerInfo.taxRank.indexOf(id) + 1;
+        const taxRuleNote = monarchyRule ? `君主专制下政治权力按各群体实际税收贡献（所得税、财产与遗产税、奢侈税）分配；与档内最高占比相差不超过 1 个百分点的群体按「地主 > 资本家 > 小市民 > 自耕农 > 其他群体」优先排序，地主与资本家合计不低于 50.1%。现行选举制度只决定「纯粹君主专制 / 皇帝至上的二元制」形态标签，不改变权力份额。` : "";
         const ruleNote = powerInfo.incomeTopTwoRule ? `无选举时权重只在经济收入贡献前二（${topTwoNames}）中分配：前二按原始权重比例分享剩余份额，非前二群体各自最终份额至多 ${P2(cap, 0)}%。` : "";
-        const formula = powerInfo.incomeTopTwoRule ? `（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 人群选举倍率 × 生产关系权力倍率；无选举时仅经济收入贡献前二分配权重，其余群体各自份额 ≤${P2(cap, 0)}%` : "（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 人群选举倍率 × 生产关系权力倍率";
+        const formula = monarchyRule ? "税收贡献占比（所得税 + 财产与遗产税 + 奢侈税）为基础；与档内最高占比相差不超过 1 个百分点时按地主 > 资本家 > 小市民 > 自耕农优先配置档内份额；地主与资本家合计低于 50.1% 时按原比例放大至 50.1%，其余群体按原比例压缩" : powerInfo.incomeTopTwoRule ? `（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 人群选举倍率 × 生产关系权力倍率；无选举时仅经济收入贡献前二分配权重，其余群体各自份额 ≤${P2(cap, 0)}%` : "（人口 × 人口权重 + 财富份额 × 60 × 财富权重 + 组织度 × 0.35 × 组织权重）× 人群选举倍率 × 生产关系权力倍率";
+        const summary = monarchyRule ? `君主专制下${name}的政治权力由实际税收贡献决定：当前税收贡献占比 ${P2(powerInfo.taxShares[id] ?? 0)}%，排名第 ${taxRankIndex} / ${groupCount}；与档内最高占比相差不超过 1 个百分点的群体按地主 > 资本家 > 小市民 > 自耕农优先排列，地主与资本家合计保持 50.1% 以上的简单多数。生产关系与税收政策会改变各群体纳税贡献，进而影响权力份额、改革支持率与稳定。` : `权力份额由政体内置权重、现行选举制度与现行农业/工业生产关系共同决定；生产关系的上层建筑倍率放大或压缩该群体政治分量，进而影响改革支持率、精英否决、通过概率与稳定。${ruleNote}`;
+        const terms = monarchyRule ? [
+          { label: "税收贡献", value: `${P2(powerInfo.taxContributions[id] ?? 0)} 百万元`, note: "所得税 + 财产与遗产税 + 奢侈税" },
+          { label: "税收贡献占比", value: `${P2(powerInfo.taxShares[id] ?? 0)}%`, note: `税收贡献排名第 ${taxRankIndex} / ${groupCount}` },
+          { label: "近似档优先规则", value: "相差 ≤1 个百分点", note: "与档内最高税收占比相差不超过 1 个百分点时，按地主 > 资本家 > 小市民 > 自耕农优先配置档内份额；其他群体按注册表顺序" },
+          { label: "精英多数下限", value: "≥ 50.1%", note: "地主与资本家合计不足下限时按原比例放大，其余五类按原比例压缩" },
+          { label: "君主专制分配规则", value: "按税收贡献分配", note: `现行选举制度「${electionName}」只影响「纯粹君主专制 / 皇帝至上的二元制」形态标签，不改变权力份额` },
+          { label: "当前权力份额", value: `${P2(powers[id] ?? 0)}%` }
+        ] : [
+          { label: "人口", value: P2(g.pop, 0), note: `权重 ${P2(rules.elections.popWeight, 2)}` },
+          { label: "财富份额", value: `${P2(wealthShare)}%`, note: `财富权重 ${P2(rules.elections.wealthWeight, 2)}` },
+          { label: "组织度", value: P2(g.organization, 0), note: `权重 ${P2(rules.elections.orgWeight, 2)}` },
+          { label: "人群选举倍率", value: `×${P2(groupMult2, 2)}`, note: `根据「${electionName}」的选民基础` },
+          { label: "农业关系倍率", value: `×${P2(factor.agriculture.multiplier, 2)}`, note: `当前农业关系：${factor.agriculture.relationName}` },
+          { label: "工业关系倍率", value: `×${P2(factor.industry.multiplier, 2)}`, note: `当前工业关系：${factor.industry.relationName}` },
+          { label: "合计生产关系倍率", value: `×${P2(factor.total, 2)}`, note: "农业关系倍率 × 工业关系倍率，直接乘入政治权力原始权重" },
+          { label: "经济收入贡献", value: `${P2(powerInfo.incomeShares[id] ?? 0)}%`, note: `税前总收入 ${P2(powerInfo.incomes[id] ?? 0)} 百万元 · 排名第 ${incomeRank} / ${rankedIds.length}` },
+          ...powerInfo.incomeTopTwoRule ? [{
+            label: "无选举分配规则",
+            value: isTopTwo ? "经济收入前二" : `份额上限 ${P2(cap, 0)}%`,
+            note: isTopTwo ? `当前前二：${topTwoNames}；前二按各自原始权重比例分享剩余份额` : `当前前二：${topTwoNames}；非前二群体各自最终份额至多 ${P2(cap, 0)}%（原始份额低于上限则保留）`
+          }] : [],
+          { label: "当前权力份额", value: `${P2(powers[id] ?? 0)}%` }
+        ];
         return make(
           key,
           `${name} · 政治权力`,
           `${P2(powers[id] ?? 0)}%`,
           "份额",
           formula,
-          `权力份额由政体内置权重、现行选举制度与现行农业/工业生产关系共同决定；生产关系的上层建筑倍率放大或压缩该群体政治分量，进而影响改革支持率、精英否决、通过概率与稳定。${ruleNote}`,
-          [
-            { label: "人口", value: P2(g.pop, 0), note: `权重 ${P2(rules.elections.popWeight, 2)}` },
-            { label: "财富份额", value: `${P2(wealthShare)}%`, note: `财富权重 ${P2(rules.elections.wealthWeight, 2)}` },
-            { label: "组织度", value: P2(g.organization, 0), note: `权重 ${P2(rules.elections.orgWeight, 2)}` },
-            { label: "人群选举倍率", value: `×${P2(groupMult2, 2)}`, note: `根据「${electionName}」的选民基础` },
-            { label: "农业关系倍率", value: `×${P2(factor.agriculture.multiplier, 2)}`, note: `当前农业关系：${factor.agriculture.relationName}` },
-            { label: "工业关系倍率", value: `×${P2(factor.industry.multiplier, 2)}`, note: `当前工业关系：${factor.industry.relationName}` },
-            { label: "合计生产关系倍率", value: `×${P2(factor.total, 2)}`, note: "农业关系倍率 × 工业关系倍率，直接乘入政治权力原始权重" },
-            { label: "经济收入贡献", value: `${P2(powerInfo.incomeShares[id] ?? 0)}%`, note: `税前总收入 ${P2(powerInfo.incomes[id] ?? 0)} 百万元 · 排名第 ${incomeRank} / ${rankedIds.length}` },
-            ...powerInfo.incomeTopTwoRule ? [{
-              label: "无选举分配规则",
-              value: isTopTwo ? "经济收入前二" : `份额上限 ${P2(cap, 0)}%`,
-              note: isTopTwo ? `当前前二：${topTwoNames}；前二按各自原始权重比例分享剩余份额` : `当前前二：${topTwoNames}；非前二群体各自最终份额至多 ${P2(cap, 0)}%（原始份额低于上限则保留）`
-            }] : [],
-            { label: "当前权力份额", value: `${P2(powers[id] ?? 0)}%` }
-          ],
-          [`当前政体：${content.getLaw("polity", state.laws.polity)?.name ?? "—"}；选举制度：${electionName}；生产关系倍率直接进入上层建筑：地主租佃庄园放大地主、工人合作社放大工人，并经由权力份额影响改革支持与通过概率。`, ...ruleNote ? [ruleNote] : []]
+          summary,
+          terms,
+          monarchyRule ? [`当前政体：${content.getLaw("polity", state.laws.polity)?.name ?? "—"}；选举制度：${electionName}；${taxRuleNote}`] : [`当前政体：${content.getLaw("polity", state.laws.polity)?.name ?? "—"}；选举制度：${electionName}；生产关系倍率直接进入上层建筑：地主租佃庄园放大地主、工人合作社放大工人，并经由权力份额影响改革支持与通过概率。`, ...ruleNote ? [ruleNote] : []]
         );
       }
       case "wealth":
@@ -6179,7 +6334,7 @@
     const def = kind === "law" ? content.getLaw(groupOrSector, target) : content.getRelation(groupOrSector, target);
     if (!def) return null;
     const rules = snapshot.rules;
-    const powerInfo = computePowers(state, content, rules, void 0, snapshot.economy.incomes);
+    const powerInfo = computePowers(state, content, rules, void 0, snapshot.economy.incomes, taxContributions(snapshot.economy));
     const powers = powerInfo.shares;
     const support = supportFor(state, kind, groupOrSector, target, content, rules);
     const chance = reformPassChance(support);
@@ -6199,21 +6354,24 @@
       note: `态度 ${(def.prefs[k] ?? 0) >= 0 ? "+" : ""}${def.prefs[k] ?? 0}`
     }));
     const topTwoNames = powerInfo.topTwo.map((k) => content.groupMap[k]?.name ?? k).join("、");
-    const noElectionNote = powerInfo.incomeTopTwoRule ? `当前为无选举：权重只在经济收入贡献前二（${topTwoNames}）中分配，非前二群体各自最终份额至多 ${P2(rules.elections.incomeTopTwoCap, 0)}%；` : "以权重覆盖与人群选举倍率重排七类人群权力份额；";
-    const formula = powerInfo.incomeTopTwoRule ? `50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率（无选举时仅经济收入贡献前二分配权重，其余各自份额≤${P2(rules.elections.incomeTopTwoCap, 0)}%）；成本 =（12 + 取 55 与支持率之差的较大值（下限 0）× 0.65）× 政体倍率 × 共识系数；通过概率 = 将支持率限制在 10%—90%，先扣全额政治资本再掷值判定` : "50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率；成本 =（12 + 取 55 与支持率之差的较大值（下限 0）× 0.65）× 政体倍率 × 共识系数；通过概率 = 将支持率限制在 10%—90%，先扣全额政治资本再掷值判定";
+    const monarchyRule = powerInfo.monarchyTaxRule;
+    const noElectionNote = monarchyRule ? "当前为君主专制：权力按税收贡献占比分配，近似档按地主 > 资本家 > 小市民 > 自耕农优先，地主与资本家合计至少 50.1%；" : powerInfo.incomeTopTwoRule ? `当前为无选举：权重只在经济收入贡献前二（${topTwoNames}）中分配，非前二群体各自最终份额至多 ${P2(rules.elections.incomeTopTwoCap, 0)}%；` : "以权重覆盖与人群选举倍率重排七类人群权力份额；";
+    const formula = monarchyRule ? `50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 按税收贡献占比分配，税收占比接近（相差不超过 1 个百分点）时按地主 > 资本家 > 小市民 > 自耕农优先，地主与资本家合计不低于 50.1%；成本 =（12 + 取 55 与支持率之差的较大值（下限 0）× 0.65）× 政体倍率 × 共识系数；通过概率 = 将支持率限制在 10%—90%，先扣全额政治资本再掷值判定` : powerInfo.incomeTopTwoRule ? `50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率（无选举时仅经济收入贡献前二分配权重，其余各自份额≤${P2(rules.elections.incomeTopTwoCap, 0)}%）；成本 =（12 + 取 55 与支持率之差的较大值（下限 0）× 0.65）× 政体倍率 × 共识系数；通过概率 = 将支持率限制在 10%—90%，先扣全额政治资本再掷值判定` : "50 + Σ（群体权力份额 × 对制度的态度）− 精英否决惩罚；群体权力份额 = 人口/财富/组织 × 人群选举倍率 × 生产关系权力倍率；成本 =（12 + 取 55 与支持率之差的较大值（下限 0）× 0.65）× 政体倍率 × 共识系数；通过概率 = 将支持率限制在 10%—90%，先扣全额政治资本再掷值判定";
+    const monarchySummary = monarchyRule ? "当前君主专制按税收贡献分配权力，近似档满足地主 > 资本家 > 小市民 > 自耕农优先序，地主与资本家合计至少 50.1%；五档选举制度只决定政体形态标签，不改变权力份额。" : "";
     return make(
       key,
       `${def.name} · 改革支持与成本`,
       `${P2(support, 0)}%`,
       "支持率",
       formula,
-      `当前政体「${polityName}」、选举制度「${electionName}」与现行生产关系（农业「${agRelationName}」、工业「${indRelationName}」）共同决定七类人群的权力份额与精英否决强度，从而影响支持率、通过概率与所需成本；加权支持低于 ${REFORM_SUPPORT_FLOOR}% 的改革无法启动（政体变更除外）。${powerInfo.incomeTopTwoRule ? `无选举下经济收入前二（${topTwoNames}）占主导权重，非前二各自份额至多 ${P2(rules.elections.incomeTopTwoCap, 0)}%。` : ""}本次需要 ${cost} 政治资本、${duration} 季完成；按当前支持率，通过概率约 ${Math.round(chance * 100)}%，未通过仍消耗全额政治资本并进入 2 季冷却。`,
+      `当前政体「${polityName}」、选举制度「${electionName}」与现行生产关系（农业「${agRelationName}」、工业「${indRelationName}」）共同决定七类人群的权力份额与精英否决强度，从而影响支持率、通过概率与所需成本；加权支持低于 ${REFORM_SUPPORT_FLOOR}% 的改革无法启动（政体变更除外）。${monarchySummary || (powerInfo.incomeTopTwoRule ? `无选举下经济收入前二（${topTwoNames}）占主导权重，非前二各自份额至多 ${P2(rules.elections.incomeTopTwoCap, 0)}%。` : "")}本次需要 ${cost} 政治资本、${duration} 季完成；按当前支持率，通过概率约 ${Math.round(chance * 100)}%，未通过仍消耗全额政治资本并进入 2 季冷却。`,
       [
         ...terms,
         { label: "精英否决惩罚", value: `−${P2(50 + terms.reduce((s, t) => s + Number(t.value), 0) - support, 1)}`, note: `精英否决强度 ${P2(rules.regime.eliteVeto, 2)}（当前政体：${polityName}）` },
         { label: "当前政体", value: polityName, note: `设定基础权重与精英否决；成本倍率 ×${P2(rules.regime.reformCostMult, 2)}，时长修正 ${rules.regime.reformDurationMod >= 0 ? "+" : ""}${rules.regime.reformDurationMod} 季，共识门槛 ${P2(rules.regime.consensus, 2)}` },
         { label: "当前选举制度", value: electionName, note: `${noElectionNote}当前生效权重：人口 ${P2(rules.elections.popWeight, 2)} / 财富 ${P2(rules.elections.wealthWeight, 2)} / 组织 ${P2(rules.elections.orgWeight, 2)}` },
-        { label: "现行生产关系", value: `农业「${agRelationName}」 / 工业「${indRelationName}」`, note: "通过上层建筑倍率直接乘入各阶层权力份额，影响加权支持、精英否决与通过概率" },
+        ...monarchyRule ? [{ label: "君主专制分配规则", value: "按税收贡献与近似档优先序", note: "地主 + 资本家 ≥ 50.1%；五档选举只决定纯粹君主专制 / 皇帝至上的二元制形态标签" }] : [],
+        { label: "现行生产关系", value: `农业「${agRelationName}」 / 工业「${indRelationName}」`, note: monarchyRule ? "通过改变收入分配与税收贡献影响各阶层的税收占比，再进入君主专制权力分配" : "通过上层建筑倍率直接乘入各阶层权力份额，影响加权支持、精英否决与通过概率" },
         { label: "最低支持门槛", value: floor > 0 ? `${floor}%` : "不设门槛", note: floorNote },
         { label: "通过概率", value: `${Math.round(chance * 100)}%`, note: `= 加权支持率（下限 ${Math.round(REFORM_PASS_CHANCE_MIN * 100)}%、上限 ${Math.round(REFORM_PASS_CHANCE_MAX * 100)}%）；每次尝试先扣全额政治资本，再用确定性掷值判定，同存档同回合重试结果一致` },
         { label: "失败代价", value: `${cost} 政治资本 + 2 季冷却`, note: "政治资本不退；不损耗稳定、不进入待决改革；该法律组/部门冷却 2 季后可重新尝试" },
@@ -6222,6 +6380,7 @@
       ],
       [
         `同一改革会因当前政体、选举制度与现行生产关系决定的权力份额、精英否决不同而得到不同的加权支持与通过概率；低于 ${REFORM_SUPPORT_FLOOR}% 门槛时无法启动（政体变更除外）。`,
+        ...monarchyRule ? ["君主专制下五档选举统一按税收贡献分配权力，选举制度只改变「纯粹君主专制 / 皇帝至上的二元制」形态标签。"] : [],
         "每次尝试先扣全额政治资本：通过后进入推行，支持率低于 45% 会额外损耗稳定；未通过不退资本并进入 2 季冷却，但稳定不受损。",
         "改革完成后：法律组冷却 8 季，生产关系冷却 16 季。"
       ]
@@ -7524,7 +7683,7 @@
     const floor = reformSupportFloor("law", groupId);
     const floorNote = floor > 0 ? `加权支持低于 ${floor}% 的选项无法启动，低于 45% 强推会损耗稳定。` : "政体变更可由强制力推动，不设支持门槛。";
     const regimeForm = effectiveRegimeLabel(state);
-    const electionStateNote = groupId === "election" && regimeForm ? `<div class="notice">当前实际政体形态：<strong>${esc(regimeForm)}</strong>（地主与资本家合计至少 50.1%）。</div>` : "";
+    const electionStateNote = groupId === "election" && regimeForm ? `<div class="notice">当前实际政体形态：<strong>${esc(regimeForm)}</strong>（地主与资本家合计至少 50.1%）。君主专制下政治权力按各群体税收贡献分配：与档内最高占比相差不超过 1 个百分点的群体按「地主 > 资本家 > 小市民 > 自耕农」优先排序；改选举制度只改变形态标签，不改变权力份额。</div>` : "";
     return `<div class="modal-head"><div><div class="title-row"><span class="title-ico">${iconSVG(group.icon)}</span><h2>${esc(group.name)}改革</h2></div><p class="help-text">${esc(group.desc)} 共 ${group.options.length} 项，按由落后到先进分阶排列。</p><div class="tiny muted">当前政体：${esc(regime2?.name ?? "—")} · 当前选举制度：${esc(electionName)} · 现行农业/工业生产关系：${esc(currentRelationsText)}。</div><div class="tiny muted" style="margin-top:3px">推行约 ${duration} 季，改革后冷却 8 季；${floorNote}每次尝试先扣全额政治资本，按通过概率（10%—90%）判定，未通过不退资本并进入 2 季冷却。</div></div><button class="close" data-action="close-modal" aria-label="关闭">×</button></div>
     ${electionStateNote}
     <div class="law-stages" aria-label="制度演进阶段">${group.options.map((o, i) => `<span class="law-stage ${o.id === current ? "active" : ""}"><em>${o.stage ?? i + 1}</em>${esc(o.name)}</span>`).join('<i class="law-stage-arrow">→</i>')}</div>
@@ -7619,13 +7778,14 @@
   }
 
   // src/app/modals/report.ts
-  function deltaText(cur, prev, digits = 1, suffix = "") {
+  function deltaText(cur, prev, digits = 1, suffix = "", lowerIsBetter = false) {
     const d = cur - prev;
     if (Math.abs(d) < 1e-4) return { delta: "持平", tone: "neutral" };
     const up = d > 0;
+    const good = lowerIsBetter ? !up : up;
     return {
       delta: `${up ? "+" : "−"}${fmt(Math.abs(d), digits)}${suffix}`,
-      tone: up ? "good" : "bad"
+      tone: good ? "good" : "bad"
     };
   }
   function reportModal(ctx, reportId) {
@@ -7645,7 +7805,7 @@
       { label: "全国稳定", prev: fmt(prev.stability), cur: fmt(cur.stability), ...deltaText(cur.stability, prev.stability, 1), key: "kpi:stability" },
       { label: "国库", prev: fmt(prev.treasury), cur: fmt(cur.treasury), ...deltaText(cur.treasury, prev.treasury, 1), key: "kpi:treasury" },
       { label: "债务率", prev: `${fmt(prev.debtRatio * 100, 1)}%`, cur: `${fmt(cur.debtRatio * 100, 1)}%`, ...deltaText(cur.debtRatio * 100, prev.debtRatio * 100, 1, " 点") },
-      { label: "基尼系数", prev: fmt(prev.gini, 3), cur: fmt(cur.gini, 3), ...deltaText(cur.gini, prev.gini, 3) },
+      { label: "基尼系数", prev: fmt(prev.gini, 3), cur: fmt(cur.gini, 3), ...deltaText(cur.gini, prev.gini, 3, "", true) },
       { label: "出口", prev: fmt(prev.exports), cur: fmt(cur.exports), ...deltaText(cur.exports, prev.exports, 1) },
       { label: "教育", prev: fmt(prev.education), cur: fmt(cur.education), ...deltaText(cur.education, prev.education, 1) },
       { label: "行政", prev: fmt(prev.admin), cur: fmt(cur.admin), ...deltaText(cur.admin, prev.admin, 1) },
@@ -7658,9 +7818,16 @@
     const outcome = report.promiseOutcome;
     const active = state.activePromise;
     const canChoose = isPending && !state.gameOver && !active;
-    const recommended = recommendedPromises(state, snapshot, content);
-    const recommendedIds = new Set(recommended.map((p) => p.id));
     const reportYear = report.year;
+    const isFirstReport = report.turn <= 16;
+    const endOfTerm = report.turn >= state.maxTurns || state.gameOver && state.turn === report.turn;
+    const hasStoredOffer = Array.isArray(report.nextPromiseIds);
+    const offersNext = hasStoredOffer ? report.nextPromiseIds.length > 0 : isPending && !endOfTerm;
+    const chosenId = report.chosenPromiseId ?? (active && active.chosenTurn === report.turn ? active.promiseId : void 0);
+    const chosenDef = chosenId ? content.getPromise(chosenId) : void 0;
+    const storedRecommended = (report.nextPromiseIds ?? []).map((id) => content.getPromise(id)).filter((p) => Boolean(p));
+    const recommended = storedRecommended.length ? storedRecommended : recommendedPromises(state, snapshot, content);
+    const recommendedIds = new Set(recommended.map((p) => p.id));
     const dismissedBtn = isPending ? `<button class="btn btn-primary" data-action="dismiss-report">阅毕，继续施政 →</button>` : "";
     const groupsHTML = report.groups.map((g) => {
       const def = content.groupMap[g.groupId];
@@ -7675,12 +7842,26 @@
       </div>
     </article>`;
     }).join("");
-    const promiseSection = (() => {
+    const goalReviewHTML = (() => {
       if (outcome) {
-        return `<div class="report-promise ${outcome.fulfilled ? "ok" : "fail"}"><div class="report-promise-head"><strong>${outcome.fulfilled ? "上期承诺已兑现" : "上期承诺未兑现"}：${esc(outcome.title)}</strong>${badge(outcome.fulfilled ? "兑现" : "失信", outcome.fulfilled ? "good" : "bad")}</div><div class="small">${esc(outcome.summary)}</div><div class="tiny muted">${esc(outcome.rewardText)}</div></div>`;
+        return `<div class="report-promise ${outcome.fulfilled ? "ok" : "fail"}"><div class="report-promise-head"><strong>${outcome.fulfilled ? "上期执政目标已兑现" : "上期执政目标未兑现"}：${esc(outcome.title)}</strong>${badge(outcome.fulfilled ? "兑现" : "失信", outcome.fulfilled ? "good" : "bad")}</div><div class="small">${esc(outcome.summary)}</div><div class="tiny muted">${esc(outcome.rewardText)}</div></div>`;
       }
-      if (active) {
-        return `<div class="report-promise"><div class="report-promise-head"><strong>施政承诺施行中：${esc(active.title)}</strong>${badge(`至 ${active.dueYear} 年`, "neutral")}</div><div class="small">${esc(active.desc)}</div></div>`;
+      if (isFirstReport) return "";
+      return `<div class="report-promise neutral"><div class="report-promise-head"><strong>上期执政目标：未设定</strong>${badge("未设定", "neutral")}</div><div class="small">上一四年周期未许下施政承诺，本期无兑现或失信结算。</div></div>`;
+    })();
+    const nextGoalHTML = (() => {
+      if (chosenDef) {
+        const label = isPending ? "新一期执政目标已选定" : "本期选定的下期执政目标";
+        return `<div class="report-promise ok"><div class="report-promise-head"><strong>${label}：${esc(chosenDef.title)}</strong>${badge(`至 ${reportYear + 4} 年`, "neutral")}</div><div class="small">${esc(chosenDef.desc)}</div><div class="tiny muted">验收周期：${reportYear}—${reportYear + 4} 年</div></div>`;
+      }
+      if (hasStoredOffer && !isPending && !endOfTerm) {
+        return `<div class="report-promise neutral"><div class="report-promise-head"><strong>本期未设定下期执政目标</strong>${badge("已跳过", "neutral")}</div><div class="small">本期报告未许下新的四年执政目标。</div></div>`;
+      }
+      if (!offersNext) {
+        if (endOfTerm) {
+          return `<div class="report-promise neutral"><div class="report-promise-head"><strong>任期结束，不再设定下期目标</strong></div><div class="small">本期报告为任期末份施政纪要。</div></div>`;
+        }
+        return "";
       }
       if (!canChoose) return "";
       const card = (id, compact = false) => {
@@ -7690,13 +7871,13 @@
         const gname = def.groupId ? content.groupMap[def.groupId]?.name : "";
         return `<div class="promise-option ${compact ? "compact" : ""} ${rec ? "reco" : ""}">${rec ? badge("推荐", "good") : ""}<strong>${esc(def.title)}</strong><p>${esc(def.desc)}</p><div class="tiny muted">${gname ? `关联群体：${esc(gname)} · ` : ""}任期：${reportYear}—${reportYear + 4} 年</div><button class="btn btn-small ${rec ? "btn-dark" : ""}" data-action="choose-promise" data-promise="${esc(def.id)}">许下承诺</button></div>`;
       };
-      return `<div class="report-promise-section"><div class="report-subhead"><strong>新一期施政承诺</strong><span class="tiny muted">任选一项（或跳过）· 4 年后验收</span></div><div class="promise-options">${recommended.map((p) => card(p.id)).join("")}</div><details class="details-more"><summary>查看全部 ${content.promises.length} 项承诺</summary><div class="details-body"><div class="promise-options all">${content.promises.map((p) => card(p.id, true)).join("")}</div></div></details></div>`;
+      return `<div class="report-promise-section"><div class="report-subhead"><strong>后四年执政目标</strong><span class="tiny muted">施政承诺 · 任选一项（或跳过）· 4 年后验收</span></div><div class="promise-options">${recommended.map((p) => card(p.id)).join("")}</div><details class="details-more"><summary>查看全部 ${content.promises.length} 项承诺</summary><div class="details-body"><div class="promise-options all">${content.promises.map((p) => card(p.id, true)).join("")}</div></div></details></div>`;
     })();
     return `<div class="modal-head"><div><div class="title-row"><span class="title-ico">${iconSVG("book")}</span><h2>${reportYear} 年施政报告</h2>${badge(`${report.periodLabel} 年`, "neutral")}</div><p class="help-text">${esc(report.country)} · ${esc(report.centralOrgan)} · 每 4 年例行发布 · 第 ${report.turn} 季</p></div>${isPending ? "" : '<button class="close" data-action="close-modal" aria-label="关闭">×</button>'}</div>
     <div class="report-banner">${portraitHTML("narrator", { size: "mini" })}<div><strong>《${esc(report.country)}四年施政纪要》</strong><div class="small">${esc(report.highlights[0] ?? "")}</div><div class="tiny muted">${esc(report.highlights[1] ?? "")}</div></div></div>
     <div class="report-metrics">${metricCards.map((m) => `<div class="report-metric"><span class="tiny muted">${esc(m.label)}${m.key ? ` ${explainBtn(m.key)}` : ""}</span><strong>${m.cur}</strong><div class="tiny"><span class="muted">${m.prev} → </span><span class="${m.tone === "good" ? "delta-up" : m.tone === "bad" ? "delta-down" : "muted"}">${esc(m.delta)}</span></div></div>`).join("")}</div>
     <details class="details-more" open><summary>本期宏观变化摘要 <span class="small muted">${report.highlights.length} 条</span></summary><div class="details-body"><ul class="report-highlights">${report.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></div></details>
-    ${promiseSection}
+    <div class="report-promise-stack">${goalReviewHTML}${nextGoalHTML}</div>
     <div class="report-subhead" style="margin-top:12px"><strong>${report.groups.length} 类群体的感悟与期许</strong></div>
     <div class="report-groups">${groupsHTML}</div>
     <div class="modal-foot report-foot">${dismissedBtn}</div>`;

@@ -281,7 +281,8 @@ test('reconcileState aligns v7 state after content removal, validates tools/lock
       id: 'good', year: 1854, turn: 16, periodLabel: '1850—1854', country: '澜川帝国', centralOrgan: '内政署',
       metrics: createInitialState(content).reportBaseline!, prevMetrics: createInitialState(content).reportBaseline!,
       groups: [{ groupId: 'workers', name: '工人', popShare: 0.1, power: 10, approval: 50, approvalDelta: 0, radicalism: 10, radicalismDelta: 0, realIncome: 1, incomeDeltaPct: 0, organization: 20, mood: '观望', sentiment: 'x', expectation: 'y' }],
-      highlights: ['h'], createdAtTurn: 16
+      highlights: ['h'], createdAtTurn: 16,
+      hadPromise: true, nextPromiseIds: ['educationDrive', 'removedPromise'], chosenPromiseId: 'removedPromise'
     },
     {
       id: 'badGroup', year: 1858, turn: 32, periodLabel: '1854—1858', country: '澜川帝国', centralOrgan: '内政署',
@@ -296,6 +297,9 @@ test('reconcileState aligns v7 state after content removal, validates tools/lock
   const warnings = reconcileState(state, content);
   assert.equal(state.schemaVersion, 7);
   assert.deepEqual(state.reports.map((r) => r.id), ['good']);
+  assert.deepEqual(state.reports[0].nextPromiseIds, ['educationDrive'], 'unknown next-term goal references cleaned');
+  assert.equal(state.reports[0].chosenPromiseId, undefined, 'unknown chosen goal cleaned');
+  assert.equal(state.reports[0].hadPromise, true, 'hadPromise survives reconcile');
   assert.equal(state.pendingReport, null, 'pending report pointing to removed report is cleared');
   assert.equal(state.activePromise, null, 'unknown promise cleared');
   assert.ok(warnings.length >= 6, 'warnings=' + warnings.length);

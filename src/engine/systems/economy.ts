@@ -303,6 +303,17 @@ export function computeEconomy(
   });
 }
 
+/** 各群体实际税收贡献（所得税 + 财产与遗产税 + 奢侈税），供君主专制权力分配与解释器复用。 */
+export function taxContributions(
+  e: Pick<EconomyDetail, 'taxPaid' | 'wealthTaxPaid' | 'luxuryTaxPaid'>
+): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const k of Object.keys(e.taxPaid ?? {})) {
+    out[k] = Math.max(0, (e.taxPaid[k] ?? 0) + (e.wealthTaxPaid?.[k] ?? 0) + (e.luxuryTaxPaid?.[k] ?? 0));
+  }
+  return out;
+}
+
 export function makeMetrics(
   state: GameState,
   e: EconomyDetail,

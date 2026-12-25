@@ -285,6 +285,7 @@ export function maybeGenerateReport(state: GameState, content: ContentRegistry, 
   if (state.turn % 16 !== 0) return null;
   const current = buildReportMetrics(state, snapshot, content);
   const prevMetrics = state.reportBaseline ?? defaultMetrics(state, snapshot, content);
+  const hadPromise = Boolean(state.activePromise);
   let promiseOutcome: PromiseOutcome | undefined;
   if (state.activePromise) {
     const def = content.getPromise(state.activePromise.promiseId);
@@ -304,6 +305,10 @@ export function maybeGenerateReport(state: GameState, content: ContentRegistry, 
   const prevReport = state.reports[state.reports.length - 1];
   const year = state.year;
   const id = `R${year}-T${state.turn}`;
+  const terminalQuarter = state.turn >= state.maxTurns || state.stability <= 12 || state.debt > snapshot.economy.gdpNom * 2.5;
+  const nextPromiseIds = terminalQuarter
+    ? undefined
+    : recommendedPromises(state, snapshot, content).map((p) => p.id);
   const report: StateReport = {
     id,
     year,
@@ -316,6 +321,8 @@ export function maybeGenerateReport(state: GameState, content: ContentRegistry, 
     groups: buildGroupReports(state, content, snapshot, prevReport, current),
     highlights: buildHighlights(state, content, current, prevMetrics),
     promiseOutcome,
+    hadPromise,
+    ...(nextPromiseIds ? { nextPromiseIds } : {}),
     createdAtTurn: state.turn
   };
   state.reports.push(report);
@@ -353,6 +360,7 @@ export function commandChoosePromise(state: GameState, promiseId: string, conten
     baseline: { ...report.metrics }
   };
   state.activePromise = promise;
+  report.chosenPromiseId = def.id;
   addLog(state, `政府许下「${def.title}」承诺：${def.desc}`, 'important', {
     title: '施政承诺',
     category: 'politics',
